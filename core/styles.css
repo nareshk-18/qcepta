@@ -887,8 +887,7 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(3px);
+  background: rgba(0, 0, 0, 0.55);
 }
 .formula-backdrop[hidden] { display: none; }
 
