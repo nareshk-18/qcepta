@@ -80,7 +80,7 @@
     }
 
     .nav-inner {
-      max-width: 1080px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 14px 24px;
       display: flex;
@@ -88,6 +88,124 @@
       justify-content: space-between;
       gap: 16px;
     }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .hub-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      align-items: start;
+    }
+
+    .hub-sidebar {
+      position: sticky;
+      top: 67px;
+      height: calc(100vh - 67px);
+      overflow-y: auto;
+      padding: 28px 18px 32px 24px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .side-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .side-group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .side-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .side-item:hover {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+    .side-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .side-count {
+      font-size: 0.74rem;
+      opacity: 0.8;
+    }
+
+    .side-progress {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .side-progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .side-progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .side-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .hub-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(3px);
+    }
+    .hub-backdrop[hidden] { display: none; }
 
     .logo {
       display: inline-flex;
@@ -142,9 +260,10 @@
     .container {
       position: relative;
       z-index: 1;
-      max-width: 1080px;
+      max-width: 1040px;
+      width: 100%;
       margin: 0 auto;
-      padding: 56px 24px 80px;
+      padding: 44px 28px 64px;
     }
 
     .hero {
@@ -454,17 +573,87 @@
 
     footer {
       margin-top: 64px;
-      padding-top: 24px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 24px;
+    }
+    .footer-brand {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .footer-desc {
+      margin: 0;
+      max-width: 380px;
+      line-height: 1.6;
+    }
+    .footer-col-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin: 0 0 10px;
+    }
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .footer-bottom {
+      padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      font-size: 0.84rem;
-      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .open-source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--green);
+      font-weight: 600;
+      font-size: 0.76rem;
     }
     footer a { color: var(--text); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 960px) {
+      .menu-toggle { display: inline-flex; }
+      .hub-shell { grid-template-columns: 1fr; }
+      .hub-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(290px, 85vw);
+        height: 100vh;
+        z-index: 45;
+        background: var(--bg);
+        padding: 18px 16px 28px;
+        transform: translateX(-105%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow);
+      }
+      .hub-sidebar.open { transform: translateX(0); }
+      .side-head { display: flex; }
+      .footer-grid { grid-template-columns: 1fr; gap: 20px; }
+    }
 
     @media (max-width: 640px) {
       .nav-inner { padding: 12px 16px; }
@@ -482,16 +671,19 @@
 
   <header class="navbar">
     <div class="nav-inner">
-      <a class="logo" href="./">
-        <span class="logo-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
-        </span>
-        <span>qcepta</span>
-      </a>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button id="btn-hub-menu" class="icon-btn menu-toggle" type="button" aria-label="Open menu">☰</button>
+        <a class="logo" href="./">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </span>
+          <span>qcepta</span>
+        </a>
+      </div>
 
       <div class="nav-actions">
         <a class="icon-btn" href="https://github.com/nareshk-18/qcepta" target="_blank" rel="noopener noreferrer">
@@ -502,7 +694,36 @@
     </div>
   </header>
 
-  <main class="container">
+  <div id="hub-backdrop" class="hub-backdrop" hidden></div>
+  <div class="hub-shell">
+    <aside id="hub-sidebar" class="hub-sidebar" aria-label="Browse modules">
+      <div class="side-head">
+        <strong>Browse qcepta</strong>
+        <button id="btn-close-hub-menu" class="icon-btn" type="button" aria-label="Close menu">✕</button>
+      </div>
+
+      <div>
+        <p class="side-group-title">Categories</p>
+        <div id="side-categories" class="side-list"></div>
+      </div>
+
+      <div>
+        <p class="side-group-title">Quick Jump</p>
+        <div id="side-modules" class="side-list"></div>
+      </div>
+
+      <div class="side-progress">
+        <div class="side-progress-head">
+          <span>Overall Progress</span>
+          <span id="side-progress-text">0 / 0</span>
+        </div>
+        <div class="side-progress-bar">
+          <div id="side-progress-fill" class="side-progress-fill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="container">
     <section class="hero">
       <div class="eyebrow">
         <span class="eyebrow-dot" aria-hidden="true"></span>
@@ -542,10 +763,44 @@
     </section>
 
     <footer>
-      <span>qcepta • Interactive Concept Lab</span>
-      <a href="https://github.com/nareshk-18/qcepta" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">qcepta</div>
+          <p class="footer-desc">
+            Interactive 2D &amp; 3D mathematics lab turning abstract proofs into step-by-step visual explorations. 100% offline-ready with zero external dependencies.
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-col-title">Modules</p>
+          <div class="footer-links">
+            <a href="./maths/direction-cosines/">Direction Cosines &amp; Ratios</a>
+            <a href="./maths/vectors-3d/">3D Vectors</a>
+            <a href="./maths/straight-lines/">Straight Lines</a>
+            <a href="./maths/differentiation/">Differentiation</a>
+          </div>
+        </div>
+
+        <div>
+          <p class="footer-col-title">Project</p>
+          <div class="footer-links">
+            <a href="./maths/matrices/">Matrices &amp; Systems</a>
+            <a href="./maths/trigonometry-transformations/">Trigonometry</a>
+            <a href="https://github.com/nareshk-18/qcepta" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+            <a href="https://github.com/nareshk-18/qcepta/tree/main/docs" target="_blank" rel="noopener noreferrer">Roadmap &amp; Docs</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Designed &amp; built by <strong>Naresh K</strong> (<a href="https://github.com/nareshk-18" target="_blank" rel="noopener noreferrer">@nareshk-18</a>) · Interactive 3D &amp; 2D Concept Lab</span>
+        <a class="open-source-badge" href="https://github.com/nareshk-18/qcepta" target="_blank" rel="noopener noreferrer">
+          ★ Open Source on GitHub
+        </a>
+      </div>
     </footer>
   </main>
+  </div>
 
   <script type="module">
     import { MODULES } from './modules.js';
@@ -723,10 +978,69 @@
         btn.addEventListener('click', () => {
           activeCategory = cat;
           renderFilters();
+          renderSidebar();
           renderGrid();
         });
         filterPillsEl.appendChild(btn);
       });
+    };
+
+    const sideCatsEl = document.getElementById('side-categories');
+    const sideModsEl = document.getElementById('side-modules');
+    const sideProgText = document.getElementById('side-progress-text');
+    const sideProgFill = document.getElementById('side-progress-fill');
+    const hubSidebar = document.getElementById('hub-sidebar');
+    const hubBackdrop = document.getElementById('hub-backdrop');
+    const btnHubMenu = document.getElementById('btn-hub-menu');
+    const btnCloseHubMenu = document.getElementById('btn-close-hub-menu');
+
+    const setMenuOpen = (open) => {
+      if (hubSidebar) hubSidebar.classList.toggle('open', open);
+      if (hubBackdrop) hubBackdrop.hidden = !open;
+    };
+    if (btnHubMenu) btnHubMenu.addEventListener('click', () => setMenuOpen(true));
+    if (btnCloseHubMenu) btnCloseHubMenu.addEventListener('click', () => setMenuOpen(false));
+    if (hubBackdrop) hubBackdrop.addEventListener('click', () => setMenuOpen(false));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    });
+
+    const renderSidebar = () => {
+      if (sideCatsEl) {
+        sideCatsEl.innerHTML = '';
+        const flaggedTotal = MODULES.reduce((sum, m) => sum + getReviewCount(m.id), 0);
+        const cats = flaggedTotal > 0 ? [...categories, 'Flagged'] : categories;
+        cats.forEach((cat) => {
+          const count = cat === 'All'
+            ? MODULES.length
+            : cat === 'Flagged'
+              ? flaggedTotal
+              : MODULES.filter((m) => m.category === cat).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `side-item ${cat === activeCategory ? 'active' : ''}`;
+          btn.innerHTML = `<span>${cat === 'Flagged' ? '⚑ Flagged' : cat}</span><span class="side-count">${count}</span>`;
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            renderFilters();
+            renderSidebar();
+            renderGrid();
+            setMenuOpen(false);
+          });
+          sideCatsEl.appendChild(btn);
+        });
+      }
+
+      if (sideModsEl) {
+        sideModsEl.innerHTML = MODULES.map((m) => {
+          const done = Math.min(getCompletedCount(m.id), m.problemCount);
+          return `<a class="side-item" href="${m.path}"><span>${m.title}</span><span class="side-count">${done}/${m.problemCount}</span></a>`;
+        }).join('');
+      }
+
+      const totalDone = MODULES.reduce((sum, m) => sum + Math.min(getCompletedCount(m.id), m.problemCount), 0);
+      if (sideProgText) sideProgText.textContent = `${totalDone} / ${totalProblems}`;
+      if (sideProgFill) sideProgFill.style.width = totalProblems ? `${(totalDone / totalProblems) * 100}%` : '0%';
     };
 
     const renderGrid = () => {
@@ -789,6 +1103,7 @@
 
     renderResumeBanner();
     renderFilters();
+    renderSidebar();
     renderGrid();
 
     // Refresh theme and progress/review badges when restored from browser bfcache (Back button)
@@ -799,6 +1114,7 @@
       syncLabel();
       renderResumeBanner();
       renderFilters();
+      renderSidebar();
       renderGrid();
     });
   </script>
