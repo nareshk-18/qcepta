@@ -52,7 +52,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient background glow */
     .bg-glow {
       position: fixed;
       inset: 0;
@@ -63,7 +62,6 @@
         radial-gradient(500px circle at 85% 20%, rgba(56, 189, 248, 0.10), transparent 60%);
     }
 
-    /* Sticky Top Navbar */
     .navbar {
       position: sticky;
       top: 0;
@@ -134,7 +132,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Main Container */
     .container {
       position: relative;
       z-index: 1;
@@ -143,10 +140,9 @@
       padding: 56px 24px 80px;
     }
 
-    /* Hero */
     .hero {
       max-width: 720px;
-      margin-bottom: 48px;
+      margin-bottom: 44px;
     }
 
     .eyebrow {
@@ -230,16 +226,13 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
+    .stat-item strong { color: var(--text); font-weight: 600; }
 
-    .stat-item strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    /* Section */
-    .section-header {
+    /* Toolbar */
+    .toolbar {
       display: flex;
-      align-items: baseline;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 18px;
@@ -254,7 +247,54 @@
       margin: 0;
     }
 
-    /* Featured Module Card */
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      min-height: 38px;
+      min-width: 210px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--muted); }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 34px;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Module Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -274,7 +314,6 @@
       box-shadow: var(--shadow);
       transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     }
-
     .card:hover {
       background: var(--card-hover);
       border-color: var(--border-strong);
@@ -300,14 +339,30 @@
       flex: 1;
     }
 
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .tag {
       display: inline-block;
-      align-self: flex-start;
       font-size: 0.74rem;
       font-weight: 600;
       color: var(--accent);
       background: var(--accent-soft);
       padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 3px 9px;
       border-radius: 999px;
     }
 
@@ -350,6 +405,15 @@
       color: var(--accent-2);
     }
 
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 32px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+
     footer {
       margin-top: 64px;
       padding-top: 24px;
@@ -361,20 +425,17 @@
       font-size: 0.84rem;
       color: var(--muted);
     }
-
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-    }
+    footer a { color: var(--text); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
     @media (max-width: 640px) {
       .nav-inner { padding: 12px 16px; }
       .container { padding: 32px 16px 56px; }
-      .hero { margin-bottom: 36px; }
+      .hero { margin-bottom: 32px; }
       .btn-primary { width: 100%; }
       .grid { grid-template-columns: 1fr; }
       .stats-row { gap: 12px 20px; }
+      .filter-controls, .search-input { width: 100%; }
     }
   </style>
 </head>
@@ -398,7 +459,7 @@
         <a class="icon-btn" href="https://github.com/nareshk-18/qcepta" target="_blank" rel="noopener noreferrer">
           GitHub
         </a>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">Light</button>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">☀ Light</button>
       </div>
     </div>
   </header>
@@ -416,60 +477,28 @@
         Explore spatial geometry with interactive 3D canvases, toggleable construction layers, and clean algebraic proofs—built to work smoothly on desktop and mobile.
       </p>
       <div class="hero-cta">
-        <a class="btn-primary" href="./maths/direction-cosines/">
+        <a id="primary-cta" class="btn-primary" href="./maths/direction-cosines/">
           <span>Launch Direction Cosines Lab</span>
           <span aria-hidden="true">→</span>
         </a>
       </div>
       <div class="stats-row">
-        <div class="stat-item"><strong>8</strong> Interactive 3D Problems</div>
-        <div class="stat-item"><strong>Touch &amp; Mouse</strong> Orbit + Zoom</div>
+        <div class="stat-item"><strong id="stat-problems">8</strong> Interactive 3D Problems</div>
+        <div class="stat-item"><strong>Touch &amp; Mouse</strong> Orbit + Pinch Zoom</div>
         <div class="stat-item"><strong>100% Offline</strong> Zero Dependencies</div>
       </div>
     </section>
 
     <section aria-labelledby="topics-heading">
-      <div class="section-header">
+      <div class="toolbar">
         <h2 id="topics-heading" class="section-title">Available Modules</h2>
+        <div class="filter-controls">
+          <input id="search-input" class="search-input" type="search" placeholder="Search modules or tags..." aria-label="Search modules" />
+          <div id="filter-pills" class="filter-pills"></div>
+        </div>
       </div>
 
-      <div class="grid">
-        <a class="card" href="./maths/direction-cosines/">
-          <div class="card-preview" aria-hidden="true">
-            <svg width="180" height="110" viewBox="0 0 180 110" fill="none">
-              <!-- Isometric cube + diagonal ray -->
-              <polygon points="90,14 134,36 134,78 90,100 46,78 46,36" stroke="#6366f1" stroke-width="1.8" fill="rgba(99,102,241,0.08)"/>
-              <line x1="90" y1="14" x2="90" y2="56" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
-              <line x1="90" y1="56" x2="46" y2="78" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
-              <line x1="90" y1="56" x2="134" y2="78" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
-              <line x1="46" y1="36" x2="90" y2="58" stroke="#94a3b8" stroke-width="1.4" opacity="0.5"/>
-              <line x1="134" y1="36" x2="90" y2="58" stroke="#94a3b8" stroke-width="1.4" opacity="0.5"/>
-              <line x1="90" y1="58" x2="90" y2="100" stroke="#94a3b8" stroke-width="1.4" opacity="0.5"/>
-              <!-- Highlighted space diagonal & ray -->
-              <line x1="46" y1="78" x2="134" y2="36" stroke="#fbbf24" stroke-width="2.2"/>
-              <line x1="90" y1="56" x2="152" y2="24" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="90" cy="56" r="3.5" fill="#34d399"/>
-              <circle cx="152" cy="24" r="3.5" fill="#38bdf8"/>
-            </svg>
-          </div>
-          <div class="card-body">
-            <span class="tag">Mathematics • 3D Geometry</span>
-            <h2>Direction Cosines &amp; Ratios</h2>
-            <p>
-              Interactive 3D scenes for cube diagonals, simultaneous (l, m, n) equations, and 3D triangle geometry with step-by-step proofs.
-            </p>
-            <div class="pill-list">
-              <span class="pill">Cube Diagonals</span>
-              <span class="pill">Angle Proofs</span>
-              <span class="pill">3D Triangles</span>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>Open 3D Lab</span>
-            <span aria-hidden="true">→</span>
-          </div>
-        </a>
-      </div>
+      <div id="module-grid" class="grid"></div>
     </section>
 
     <footer>
@@ -478,24 +507,142 @@
     </footer>
   </main>
 
-  <script>
+  <script type="module">
+    import { MODULES } from './modules.js';
+
+    // Theme handling
     const root = document.documentElement;
-    const btn = document.getElementById('theme-toggle');
+    const themeBtn = document.getElementById('theme-toggle');
     const saved = localStorage.getItem('qcepta-theme');
     if (saved === 'light' || saved === 'dark') {
       root.setAttribute('data-theme', saved);
     }
     const syncLabel = () => {
       const isDark = root.getAttribute('data-theme') !== 'light';
-      btn.textContent = isDark ? '☀ Light' : '☾ Dark';
+      themeBtn.textContent = isDark ? '☀ Light' : '☾ Dark';
     };
     syncLabel();
-    btn.addEventListener('click', () => {
+    themeBtn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', next);
       localStorage.setItem('qcepta-theme', next);
       syncLabel();
     });
+
+    // Stats
+    const totalProblems = MODULES.reduce((sum, m) => sum + (m.problemCount || 0), 0);
+    document.getElementById('stat-problems').textContent = String(totalProblems);
+    if (MODULES.length > 0) {
+      document.getElementById('primary-cta').href = MODULES[0].path;
+    }
+
+    const PREVIEWS = {
+      'cube-ray': `
+        <svg width="180" height="110" viewBox="0 0 180 110" fill="none">
+          <polygon points="90,14 134,36 134,78 90,100 46,78 46,36" stroke="#6366f1" stroke-width="1.8" fill="rgba(99,102,241,0.08)"/>
+          <line x1="90" y1="14" x2="90" y2="56" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+          <line x1="90" y1="56" x2="46" y2="78" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+          <line x1="90" y1="56" x2="134" y2="78" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+          <line x1="46" y1="36" x2="90" y2="58" stroke="#94a3b8" stroke-width="1.4" opacity="0.5"/>
+          <line x1="134" y1="36" x2="90" y2="58" stroke="#94a3b8" stroke-width="1.4" opacity="0.5"/>
+          <line x1="90" y1="58" x2="90" y2="100" stroke="#94a3b8" stroke-width="1.4" opacity="0.5"/>
+          <line x1="46" y1="78" x2="134" y2="36" stroke="#fbbf24" stroke-width="2.2"/>
+          <line x1="90" y1="56" x2="152" y2="24" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="90" cy="56" r="3.5" fill="#34d399"/>
+          <circle cx="152" cy="24" r="3.5" fill="#38bdf8"/>
+        </svg>`
+    };
+
+    const getCompletedCount = (modId) => {
+      const raw =
+        localStorage.getItem(`qcepta_progress_${modId}`) ||
+        (modId === 'direction-cosines' ? localStorage.getItem('dcr_completed') : null);
+      if (!raw) return 0;
+      try {
+        return JSON.parse(raw).length || 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const categories = ['All', ...new Set(MODULES.map((m) => m.category))];
+    let activeCategory = 'All';
+    let searchQuery = '';
+
+    const filterPillsEl = document.getElementById('filter-pills');
+    const searchInputEl = document.getElementById('search-input');
+    const gridEl = document.getElementById('module-grid');
+
+    const renderFilters = () => {
+      filterPillsEl.innerHTML = '';
+      categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `filter-pill ${cat === activeCategory ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderFilters();
+          renderGrid();
+        });
+        filterPillsEl.appendChild(btn);
+      });
+    };
+
+    const renderGrid = () => {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = MODULES.filter((m) => {
+        const matchesCat = activeCategory === 'All' || m.category === activeCategory;
+        const matchesText =
+          !q ||
+          m.title.toLowerCase().includes(q) ||
+          m.description.toLowerCase().includes(q) ||
+          m.category.toLowerCase().includes(q) ||
+          m.tags.some((t) => t.toLowerCase().includes(q));
+        return matchesCat && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<div class="empty-state">No modules match "<strong>${q.replace(/</g, '&lt;')}</strong>".</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered
+        .map((m) => {
+          const done = getCompletedCount(m.id);
+          const progressHtml =
+            done > 0 ? `<span class="progress-pill">${done}/${m.problemCount} done</span>` : '';
+          const tagsHtml = m.tags.map((t) => `<span class="pill">${t}</span>`).join('');
+          const previewHtml = PREVIEWS[m.preview] || PREVIEWS['cube-ray'];
+
+          return `
+            <a class="card" href="${m.path}">
+              <div class="card-preview" aria-hidden="true">${previewHtml}</div>
+              <div class="card-body">
+                <div class="card-top-row">
+                  <span class="tag">${m.subject} • ${m.category}</span>
+                  ${progressHtml}
+                </div>
+                <h2>${m.title}</h2>
+                <p>${m.description}</p>
+                <div class="pill-list">${tagsHtml}</div>
+              </div>
+              <div class="card-footer">
+                <span>Open 3D Lab (${m.problemCount} Problems)</span>
+                <span aria-hidden="true">→</span>
+              </div>
+            </a>`;
+        })
+        .join('');
+    };
+
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    renderFilters();
+    renderGrid();
   </script>
 </body>
 </html>

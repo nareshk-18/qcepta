@@ -52,12 +52,18 @@
 ```text
 qcepta/
 ├── .nojekyll                   # Bypass Jekyll for direct static hosting
-├── index.html                  # Landing page & module hub
+├── index.html                  # Data-driven landing page & module hub
+├── modules.js                  # Central catalog of interactive modules
 ├── README.md
+├── core/
+│   ├── styles.css              # Shared design tokens, themes & mobile layout
+│   ├── math.js                 # Offline HTML math formatting helpers
+│   ├── scene3d.js              # Reusable 3D canvas engine (orbit, pinch, zoom)
+│   └── viewer.js               # Shared step-by-step lesson controller
 └── maths/
     └── direction-cosines/
-        ├── index.html          # Direction Cosines 3D lab UI
-        └── app.js              # 3D renderer, touch/mouse controls & problem data
+        ├── index.html          # Direction Cosines 3D lab shell
+        └── data.js             # Problem statements, proofs & 3D scene specs
 ```
 
 ## Run Locally

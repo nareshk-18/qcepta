@@ -1,0 +1,443 @@
+/**
+ * Reusable 3D Canvas renderer with mouse/touch orbit, pinch-to-zoom, and wheel zoom.
+ */
+export class Scene3DRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.yaw = 0.65;
+    this.pitch = 0.42;
+    this.zoom = 1.0;
+
+    this._activePointers = new Map();
+    this._dragging = false;
+    this._lastX = 0;
+    this._lastY = 0;
+    this._pinchStartDist = null;
+    this._pinchStartZoom = 1.0;
+    this._onDrawRequest = () => {};
+
+    this._bindEvents();
+  }
+
+  /** Register callback invoked whenever camera or viewport changes. */
+  onChange(cb) {
+    this._onDrawRequest = cb;
+  }
+
+  /** Reset camera to default isometric angle and zoom. */
+  resetCamera() {
+    this.yaw = 0.65;
+    this.pitch = 0.42;
+    this.zoom = 1.0;
+    this._onDrawRequest();
+  }
+
+  getThemePalette() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      fg: isLight ? '#0f172a' : '#eef2ff',
+      muted: isLight ? '#64748b' : '#94a3b8',
+      axis: isLight ? 'rgba(100,116,139,0.45)' : 'rgba(148,163,184,0.35)',
+      cube: isLight ? 'rgba(71,85,105,0.45)' : 'rgba(148,163,184,0.40)',
+      planeFill: isLight ? 'rgba(124,58,237,0.10)' : 'rgba(167,139,250,0.12)',
+      planeStroke: isLight ? 'rgba(124,58,237,0.45)' : 'rgba(167,139,250,0.45)',
+      coneFill: isLight ? 'rgba(217,119,6,0.08)' : 'rgba(251,191,36,0.07)',
+      coneStroke: isLight ? 'rgba(217,119,6,0.40)' : 'rgba(251,191,36,0.35)',
+      blue: isLight ? '#0284c7' : '#38bdf8',
+      green: isLight ? '#059669' : '#34d399',
+      amber: isLight ? '#d97706' : '#fbbf24',
+      rose: isLight ? '#e11d48' : '#fb7185',
+      triFill: isLight ? 'rgba(225,29,72,0.10)' : 'rgba(251,113,133,0.14)'
+    };
+  }
+
+  project(x, y, z, w, h) {
+    const cy = Math.cos(this.yaw);
+    const sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch);
+    const sp = Math.sin(this.pitch);
+
+    const x1 = x * cy - y * sy;
+    const y1 = x * sy + y * cy;
+    const y2 = y1 * cp - z * sp;
+    const z2 = y1 * sp + z * cp;
+
+    const scale = Math.min(w, h) * 0.25 * this.zoom;
+    const persp = 6 / (6 - y2 * 0.35);
+
+    return {
+      x: w / 2 + x1 * scale * persp,
+      y: h / 2 - z2 * scale * persp
+    };
+  }
+
+  line3D(p1, p2, color, width = 2, dash = []) {
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const a = this.project(p1[0], p1[1], p1[2], w, h);
+    const b = this.project(p2[0], p2[1], p2[2], w, h);
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  point3D(p, color, r = 4, label = '', dx = 6, dy = -6) {
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const pt = this.project(p[0], p[1], p[2], w, h);
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    if (label) {
+      ctx.font = '12px Inter, system-ui, sans-serif';
+      ctx.fillText(label, pt.x + dx, pt.y + dy);
+    }
+    ctx.restore();
+  }
+
+  drawAxes(c, len = 1.6) {
+    this.line3D([-len, 0, 0], [len, 0, 0], c.axis, 1.2, [4, 4]);
+    this.line3D([0, -len, 0], [0, len, 0], c.axis, 1.2, [4, 4]);
+    this.line3D([0, 0, -len], [0, 0, len], c.axis, 1.2, [4, 4]);
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    this.ctx.fillStyle = c.muted;
+    this.ctx.font = '12px Inter, system-ui, sans-serif';
+    const px = this.project(len + 0.12, 0, 0, w, h);
+    const py = this.project(0, len + 0.12, 0, w, h);
+    const pz = this.project(0, 0, len + 0.12, w, h);
+    this.ctx.fillText('x', px.x, px.y);
+    this.ctx.fillText('y', py.x, py.y);
+    this.ctx.fillText('z', pz.x, pz.y);
+  }
+
+  drawUnitCube(c, offset = [-0.5, -0.5, -0.5], scale = 1.2) {
+    const v = [
+      [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
+      [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]
+    ].map(([x, y, z]) => [
+      (x + offset[0]) * scale,
+      (y + offset[1]) * scale,
+      (z + offset[2]) * scale
+    ]);
+
+    const edges = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7]
+    ];
+    edges.forEach(([i, j]) => this.line3D(v[i], v[j], c.cube, 1.5));
+    return v;
+  }
+
+  drawCone(c, radius = 1.15, steps = 24) {
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const ctx = this.ctx;
+    for (const sign of [1, -1]) {
+      ctx.save();
+      ctx.strokeStyle = c.coneStroke;
+      ctx.fillStyle = c.coneFill;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        const pt = this.project(radius * Math.cos(ang), radius * Math.sin(ang), sign * radius, w, h);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  drawPlaneNormal(nx, ny, nz, c) {
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const nLen = Math.hypot(nx, ny, nz);
+    const n = [nx / nLen, ny / nLen, nz / nLen];
+    const ref = Math.abs(n[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
+    let u = [
+      n[1] * ref[2] - n[2] * ref[1],
+      n[2] * ref[0] - n[0] * ref[2],
+      n[0] * ref[1] - n[1] * ref[0]
+    ];
+    const uLen = Math.hypot(...u);
+    u = u.map((x) => x / uLen);
+    const v = [
+      n[1] * u[2] - n[2] * u[1],
+      n[2] * u[0] - n[0] * u[2],
+      n[0] * u[1] - n[1] * u[0]
+    ];
+
+    const s = 1.45;
+    const pts = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) =>
+      this.project(a * u[0] + b * v[0], a * u[1] + b * v[1], a * u[2] + b * v[2], w, h)
+    );
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = c.planeFill;
+    ctx.strokeStyle = c.planeStroke;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawTwoLines(d1, d2, c, angleLabel = '') {
+    const len1 = Math.hypot(...d1);
+    const len2 = Math.hypot(...d2);
+    const u1 = d1.map((x) => x / len1);
+    const u2 = d2.map((x) => x / len2);
+    const ext = 1.4;
+    this.line3D(u1.map((x) => -x * ext), u1.map((x) => x * ext), c.blue, 2.8);
+    this.line3D(u2.map((x) => -x * ext), u2.map((x) => x * ext), c.green, 2.8);
+    this.point3D([0, 0, 0], c.fg, 4, 'O');
+    this.point3D(u1.map((x) => x * 1.15), c.blue, 4.5, `(${d1.join(',')})`);
+    this.point3D(u2.map((x) => x * 1.15), c.green, 4.5, `(${d2.join(',')})`);
+
+    if (angleLabel) {
+      const w = this.canvas.clientWidth;
+      const h = this.canvas.clientHeight;
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.strokeStyle = c.rose;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18;
+        const vec = [u1[0] * (1 - t) + u2[0] * t, u1[1] * (1 - t) + u2[1] * t, u1[2] * (1 - t) + u2[2] * t];
+        const vl = Math.hypot(...vec);
+        const pt = this.project((vec[0] / vl) * 0.55, (vec[1] / vl) * 0.55, (vec[2] / vl) * 0.55, w, h);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      const mid = [u1[0] + u2[0], u1[1] + u2[1], u1[2] + u2[2]];
+      const ml = Math.hypot(...mid);
+      const lp = this.project((mid[0] / ml) * 0.72, (mid[1] / ml) * 0.72, (mid[2] / ml) * 0.72, w, h);
+      ctx.fillStyle = c.rose;
+      ctx.font = 'bold 12px Inter, system-ui, sans-serif';
+      ctx.fillText(angleLabel, lp.x - 14, lp.y + 4);
+      ctx.restore();
+    }
+  }
+
+  drawTriangle3D(A, B, C, rightIdx, labels, c, showLengths = true) {
+    const cx = (A[0] + B[0] + C[0]) / 3;
+    const cy = (A[1] + B[1] + C[1]) / 3;
+    const cz = (A[2] + B[2] + C[2]) / 3;
+    const pts = [A, B, C].map(([x, y, z]) => [x - cx, y - cy, z - cz]);
+    const maxR = Math.max(...pts.map((p) => Math.hypot(...p))) || 1;
+    const s = 1.35 / maxR;
+    const [pA, pB, pC] = pts.map((p) => p.map((v) => v * s));
+
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const sA = this.project(...pA, w, h);
+    const sB = this.project(...pB, w, h);
+    const sC = this.project(...pC, w, h);
+
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = c.triFill;
+    ctx.beginPath();
+    ctx.moveTo(sA.x, sA.y);
+    ctx.lineTo(sB.x, sB.y);
+    ctx.lineTo(sC.x, sC.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    this.line3D(pA, pB, c.blue, 2.6);
+    this.line3D(pB, pC, c.green, 2.6);
+    this.line3D(pC, pA, c.amber, 2.6);
+
+    const arr = [pA, pB, pC];
+    const V = arr[rightIdx];
+    const P1 = arr[(rightIdx + 1) % 3];
+    const P2 = arr[(rightIdx + 2) % 3];
+    const u1 = [P1[0] - V[0], P1[1] - V[1], P1[2] - V[2]];
+    const u2 = [P2[0] - V[0], P2[1] - V[1], P2[2] - V[2]];
+    const l1 = Math.hypot(...u1);
+    const l2 = Math.hypot(...u2);
+    const d = 0.22;
+    const q1 = V.map((v, i) => v + (u1[i] / l1) * d);
+    const q2 = V.map((v, i) => v + (u2[i] / l2) * d);
+    const q3 = V.map((v, i) => v + (u1[i] / l1) * d + (u2[i] / l2) * d);
+    this.line3D(q1, q3, c.rose, 2);
+    this.line3D(q2, q3, c.rose, 2);
+
+    this.point3D(pA, c.fg, 4.5, labels[0]);
+    this.point3D(pB, c.fg, 4.5, labels[1]);
+    this.point3D(pC, c.fg, 4.5, labels[2]);
+
+    if (showLengths) {
+      const mid = (p1, p2) => [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2];
+      this.point3D(mid(pA, pB), c.blue, 0.1, labels[3], 4, -4);
+      this.point3D(mid(pB, pC), c.green, 0.1, labels[4], 4, -4);
+      this.point3D(mid(pC, pA), c.amber, 0.1, labels[5], 4, -4);
+    }
+  }
+
+  /** Render a declarative 3D scene specification with active layer toggles. */
+  render(sceneSpec, layerState = {}) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
+      this.canvas.width = Math.floor(w * dpr);
+      this.canvas.height = Math.floor(h * dpr);
+    }
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.clearRect(0, 0, w, h);
+
+    if (!sceneSpec) return;
+    const c = this.getThemePalette();
+    const isVisible = (toggleId) => !toggleId || Boolean(layerState[toggleId]);
+
+    if (sceneSpec.axes) {
+      this.drawAxes(c, sceneSpec.axes);
+    }
+
+    if (sceneSpec.cube && isVisible(sceneSpec.cube.toggleId)) {
+      this.drawUnitCube(c, sceneSpec.cube.offset || [-0.5, -0.5, -0.5], sceneSpec.cube.scale || 1.4);
+    }
+
+    if (sceneSpec.cubeDiagonals && isVisible(sceneSpec.cubeDiagonals.toggleId)) {
+      const s = sceneSpec.cubeDiagonals.halfSize ?? 0.7;
+      this.line3D([-s, -s, -s], [s, s, s], c.amber, 2.2);
+      this.line3D([s, -s, -s], [-s, s, s], c.amber, 2.2);
+      this.line3D([-s, s, -s], [s, -s, s], c.amber, 2.2);
+      this.line3D([-s, -s, s], [s, s, -s], c.amber, 2.2);
+    }
+
+    if (sceneSpec.cone && isVisible(sceneSpec.cone.toggleId)) {
+      this.drawCone(c, sceneSpec.cone.radius ?? 1.15, sceneSpec.cone.steps ?? 24);
+    }
+
+    if (sceneSpec.plane && isVisible(sceneSpec.plane.toggleId)) {
+      const [nx, ny, nz] = sceneSpec.plane.normal;
+      this.drawPlaneNormal(nx, ny, nz, c);
+    }
+
+    if (sceneSpec.twoLines) {
+      const { d1, d2, angleLabel, angleToggleId } = sceneSpec.twoLines;
+      const label = angleToggleId && !isVisible(angleToggleId) ? '' : (angleLabel || '');
+      this.drawTwoLines(d1, d2, c, label);
+    }
+
+    if (sceneSpec.extraLines) {
+      sceneSpec.extraLines.forEach((line) => {
+        if (!isVisible(line.toggleId)) return;
+        const color = c[line.colorKey] || line.color || c.rose;
+        this.line3D(line.from, line.to, color, line.width ?? 2, line.dash || []);
+      });
+    }
+
+    if (sceneSpec.ray && isVisible(sceneSpec.ray.toggleId)) {
+      this.line3D([0, 0, 0], sceneSpec.ray.point, c.blue, 3);
+      this.point3D(sceneSpec.ray.point, c.blue, 5, sceneSpec.ray.label || '');
+    }
+
+    if (sceneSpec.triangle) {
+      const { vertices, rightIdx, labels, lengthsToggleId } = sceneSpec.triangle;
+      this.drawTriangle3D(
+        vertices[0],
+        vertices[1],
+        vertices[2],
+        rightIdx,
+        labels,
+        c,
+        isVisible(lengthsToggleId)
+      );
+    }
+  }
+
+  _getPinchDistance() {
+    const pts = Array.from(this._activePointers.values());
+    if (pts.length < 2) return null;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
+  _bindEvents() {
+    const canvas = this.canvas;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      this._activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      canvas.setPointerCapture(e.pointerId);
+      if (this._activePointers.size === 1) {
+        this._dragging = true;
+        this._lastX = e.clientX;
+        this._lastY = e.clientY;
+        this._pinchStartDist = null;
+      } else if (this._activePointers.size === 2) {
+        this._dragging = false;
+        this._pinchStartDist = this._getPinchDistance();
+        this._pinchStartZoom = this.zoom;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this._activePointers.has(e.pointerId)) return;
+      this._activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (this._activePointers.size === 2 && this._pinchStartDist) {
+        const dist = this._getPinchDistance();
+        if (dist) {
+          this.zoom = Math.max(0.6, Math.min(2.0, this._pinchStartZoom * (dist / this._pinchStartDist)));
+          this._onDrawRequest();
+        }
+        return;
+      }
+
+      if (!this._dragging || this._activePointers.size !== 1) return;
+      this.yaw += (e.clientX - this._lastX) * 0.01;
+      this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + (e.clientY - this._lastY) * 0.01));
+      this._lastX = e.clientX;
+      this._lastY = e.clientY;
+      this._onDrawRequest();
+    });
+
+    const endPointer = (e) => {
+      this._activePointers.delete(e.pointerId);
+      if (this._activePointers.size < 2) {
+        this._pinchStartDist = null;
+      }
+      if (this._activePointers.size === 1) {
+        const [remaining] = this._activePointers.values();
+        this._dragging = true;
+        this._lastX = remaining.x;
+        this._lastY = remaining.y;
+      } else {
+        this._dragging = false;
+      }
+    };
+
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.zoom = Math.max(0.6, Math.min(2.0, this.zoom - e.deltaY * 0.001));
+      this._onDrawRequest();
+    }, { passive: false });
+
+    window.addEventListener('resize', () => this._onDrawRequest());
+  }
+}

@@ -1,0 +1,228 @@
+import { Scene3DRenderer } from './scene3d.js';
+
+/**
+ * Initialize a 3D lesson viewer from a module data object.
+ * Supports progress persistence, #q=<n> deep-linking, keyboard navigation, and theme sync.
+ */
+export function initViewer(moduleData) {
+  const { id: moduleId, title, subtitle, questions } = moduleData;
+  const storageKey = `qcepta_progress_${moduleId}`;
+
+  // Migrate legacy dcr_completed key if present for direction-cosines
+  if (moduleId === 'direction-cosines' && !localStorage.getItem(storageKey)) {
+    const legacy = localStorage.getItem('dcr_completed');
+    if (legacy) localStorage.setItem(storageKey, legacy);
+  }
+
+  let currentIdx = 0;
+  let revealedSteps = 1;
+  let layerState = {};
+  const completedSet = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
+
+  // DOM references
+  const brandTitle = document.getElementById('brand-title');
+  const brandSub = document.getElementById('brand-sub');
+  const navList = document.getElementById('nav-list');
+  const qBadge = document.getElementById('q-badge');
+  const qText = document.getElementById('q-text');
+  const chkComplete = document.getElementById('chk-complete');
+  const stepsContainer = document.getElementById('steps-container');
+  const answerBanner = document.getElementById('answer-banner');
+  const intuitionBox = document.getElementById('intuition-box');
+  const layerToggles = document.getElementById('layer-toggles');
+  const visualLegend = document.getElementById('visual-legend');
+  const progressText = document.getElementById('progress-text');
+  const progressFill = document.getElementById('progress-fill');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnNextStep = document.getElementById('btn-next-step');
+  const btnShowAll = document.getElementById('btn-show-all');
+  const btnResetCam = document.getElementById('btn-reset-cam');
+  const themeBtn = document.getElementById('theme-toggle');
+  const canvas = document.getElementById('scene3d');
+
+  if (brandTitle && title) brandTitle.textContent = title;
+  if (brandSub && subtitle) brandSub.textContent = subtitle;
+
+  const renderer = new Scene3DRenderer(canvas);
+
+  const drawCurrentScene = () => {
+    renderer.render(questions[currentIdx].scene, layerState);
+  };
+  renderer.onChange(drawCurrentScene);
+
+  // Sync theme with root hub (qcepta-theme)
+  const savedTheme = localStorage.getItem('qcepta-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }
+  const syncThemeBtn = () => {
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    themeBtn.textContent = isDark ? '☀ Light' : '🌙 Dark';
+  };
+  syncThemeBtn();
+
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('qcepta-theme', next);
+    syncThemeBtn();
+    drawCurrentScene();
+  });
+
+  function renderSidebar() {
+    navList.innerHTML = '';
+    questions.forEach((q, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `nav-item ${idx === currentIdx ? 'active' : ''} ${completedSet.has(q.id) ? 'completed' : ''}`;
+      btn.innerHTML = `
+        <span class="nav-num">${q.id}</span>
+        <span class="nav-meta">
+          <div class="nav-title">${q.shortTitle}</div>
+          <div class="nav-tag">${q.tag}</div>
+        </span>
+        <span class="nav-done">✓</span>
+      `;
+      btn.addEventListener('click', () => loadQuestion(idx));
+      navList.appendChild(btn);
+    });
+
+    const activeBtn = navList.querySelector('.nav-item.active');
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+
+    progressText.textContent = `${completedSet.size} / ${questions.length}`;
+    progressFill.style.width = `${(completedSet.size / questions.length) * 100}%`;
+  }
+
+  function renderSteps() {
+    const q = questions[currentIdx];
+    stepsContainer.innerHTML = '';
+    q.steps.forEach((s, idx) => {
+      const div = document.createElement('div');
+      div.className = `step-box ${idx >= revealedSteps ? 'hidden-step' : ''}`;
+      div.innerHTML = `
+        <div class="step-title">${s.title}</div>
+        <div class="step-body">${s.body}</div>
+      `;
+      stepsContainer.appendChild(div);
+    });
+
+    if (revealedSteps >= q.steps.length) {
+      answerBanner.style.display = 'block';
+      answerBanner.innerHTML = `Final Answer: ${q.answer}`;
+      btnNextStep.disabled = true;
+    } else {
+      answerBanner.style.display = 'none';
+      btnNextStep.disabled = false;
+    }
+  }
+
+  function loadQuestion(idx, updateHash = true) {
+    if (idx < 0 || idx >= questions.length) return;
+    currentIdx = idx;
+    const q = questions[idx];
+    revealedSteps = 1;
+    renderer.yaw = 0.65;
+    renderer.pitch = 0.42;
+    renderer.zoom = 1.0;
+
+    layerState = {};
+    (q.toggles || []).forEach((t) => {
+      layerState[t.id] = t.default;
+    });
+
+    qBadge.textContent = `Question ${q.id} of ${questions.length} • ${q.tag}`;
+    qText.textContent = q.question;
+    chkComplete.checked = completedSet.has(q.id);
+
+    layerToggles.innerHTML = '';
+    (q.toggles || []).forEach((t) => {
+      const lbl = document.createElement('label');
+      lbl.style.cssText = 'display:inline-flex; align-items:center; gap:5px; cursor:pointer;';
+      lbl.innerHTML = `<input type="checkbox" ${t.default ? 'checked' : ''} style="accent-color:var(--accent);" /> <span>${t.label}</span>`;
+      lbl.querySelector('input').addEventListener('change', (e) => {
+        layerState[t.id] = e.target.checked;
+        drawCurrentScene();
+      });
+      layerToggles.appendChild(lbl);
+    });
+
+    visualLegend.innerHTML = (q.legend || []).map((item) => `
+      <span class="legend-item">
+        <span class="dot" style="background:${item.color}"></span>
+        ${item.label}
+      </span>
+    `).join('');
+
+    intuitionBox.innerHTML = q.intuition;
+    renderSteps();
+    renderSidebar();
+    drawCurrentScene();
+
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === questions.length - 1;
+
+    if (updateHash) {
+      history.replaceState(null, '', `#q=${q.id}`);
+    }
+  }
+
+  btnNextStep.addEventListener('click', () => {
+    const q = questions[currentIdx];
+    if (revealedSteps < q.steps.length) {
+      revealedSteps++;
+      renderSteps();
+    }
+  });
+
+  btnShowAll.addEventListener('click', () => {
+    revealedSteps = questions[currentIdx].steps.length;
+    renderSteps();
+  });
+
+  btnPrev.addEventListener('click', () => {
+    if (currentIdx > 0) loadQuestion(currentIdx - 1);
+  });
+
+  btnNext.addEventListener('click', () => {
+    if (currentIdx < questions.length - 1) loadQuestion(currentIdx + 1);
+  });
+
+  btnResetCam.addEventListener('click', () => renderer.resetCamera());
+
+  chkComplete.addEventListener('change', (e) => {
+    const id = questions[currentIdx].id;
+    if (e.target.checked) completedSet.add(id);
+    else completedSet.delete(id);
+    localStorage.setItem(storageKey, JSON.stringify([...completedSet]));
+    renderSidebar();
+  });
+
+  // Keyboard navigation (skip when typing in inputs)
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.key === 'ArrowRight' && currentIdx < questions.length - 1) {
+      loadQuestion(currentIdx + 1);
+    } else if (e.key === 'ArrowLeft' && currentIdx > 0) {
+      loadQuestion(currentIdx - 1);
+    }
+  });
+
+  // Deep link support (#q=4)
+  const getHashIndex = () => {
+    const match = window.location.hash.match(/^#q=(\d+)$/);
+    if (!match) return 0;
+    const qId = Number(match[1]);
+    const found = questions.findIndex((q) => q.id === qId);
+    return found >= 0 ? found : 0;
+  };
+
+  window.addEventListener('hashchange', () => {
+    loadQuestion(getHashIndex(), false);
+  });
+
+  loadQuestion(getHashIndex(), false);
+}
