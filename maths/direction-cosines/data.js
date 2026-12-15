@@ -71,7 +71,65 @@ export const MODULE_DATA = {
         }
       ],
       answer: `cos²α + cos²β + cos²γ + cos²δ = ${frac('4', '3')}`,
-      intuition: `<strong>15-Year-Old Intuition:</strong> Because the 4 diagonals of a cube are completely symmetric in 3D space, no matter which way you point a flashlight (ray) from the center of the cube, the sum of the squared cosines of the angles to all 4 corners is always locked at <strong>4/3 ≈ 1.333</strong>! Rotate the 3D cube on the left to see all 4 diagonals.`
+      intuition: `<strong>15-Year-Old Intuition:</strong> Because the 4 diagonals of a cube are completely symmetric in 3D space, no matter which way you point a flashlight (ray) from the center of the cube, the sum of the squared cosines of the angles to all 4 corners is always locked at <strong>4/3 ≈ 1.333</strong>! Rotate the 3D cube on the left to see all 4 diagonals.`,
+      sandbox: {
+        params: [
+          { id: 'rx', label: 'Ray x', min: -2, max: 2, step: 0.5, default: 0.5 },
+          { id: 'ry', label: 'Ray y', min: -2, max: 2, step: 0.5, default: 1.0 },
+          { id: 'rz', label: 'Ray z', min: -2, max: 2, step: 0.5, default: 1.0 }
+        ],
+        compute: ({ rx, ry, rz }) => {
+          const mag = Math.hypot(rx, ry, rz);
+          const safe = mag < 1e-6 ? [0, 0, 1] : [rx / mag, ry / mag, rz / mag];
+          const [l, m, n] = safe;
+          const ca = (l + m + n) / Math.SQRT3 || (l + m + n) / Math.sqrt(3);
+          const cb = (-l + m + n) / Math.sqrt(3);
+          const cg = (l - m + n) / Math.sqrt(3);
+          const cd = (l + m - n) / Math.sqrt(3);
+          const sum = ca * ca + cb * cb + cg * cg + cd * cd;
+          const rayPt = mag < 1e-6 ? [0, 0, 1.2] : [l * 1.35, m * 1.35, n * 1.35];
+          const note = mag < 1e-6 ? ' (0,0,0 has zero length; using unit z-axis)' : '';
+
+          return {
+            scene: {
+              axes: 1.5,
+              grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
+              cube: { scale: 1.4, offset: [-0.5, -0.5, -0.5], toggleId: 'cube' },
+              cubeDiagonals: { halfSize: 0.7, toggleId: 'diags' },
+              ray: { point: rayPt, label: `(${l.toFixed(2)}, ${m.toFixed(2)}, ${n.toFixed(2)})` }
+            },
+            steps: [
+              {
+                title: 'Step 1: Place the cube on 3D axes',
+                body: `Imagine a unit cube with one corner at <span class="math-inline">O(0, 0, 0)</span>. Its 4 space diagonals have direction ratios:
+                <div class="math-block">d₁ = (1, 1, 1), &nbsp; d₂ = (−1, 1, 1), &nbsp; d₃ = (1, −1, 1), &nbsp; d₄ = (1, 1, −1)</div>`
+              },
+              {
+                title: 'Step 2: Normalize your chosen ray',
+                body: `For ray <span class="math-inline">(${rx}, ${ry}, ${rz})</span>${note}, the unit direction cosines are:
+                <div class="math-block">(l, m, n) = (${l.toFixed(3)}, ${m.toFixed(3)}, ${n.toFixed(3)})</div>`
+              },
+              {
+                title: 'Step 3: Compute cos²α, cos²β, cos²γ, cos²δ',
+                body: `<div class="math-block">
+                  cos²α = ${(ca * ca).toFixed(4)}, &nbsp;
+                  cos²β = ${(cb * cb).toFixed(4)}, &nbsp;
+                  cos²γ = ${(cg * cg).toFixed(4)}, &nbsp;
+                  cos²δ = ${(cd * cd).toFixed(4)}
+                </div>`
+              },
+              {
+                title: 'Step 4: Sum all four squared cosines',
+                body: `<div class="math-block">
+                  cos²α + cos²β + cos²γ + cos²δ = ${sum.toFixed(4)} = ${frac('4', '3')}
+                </div>
+                Even as you move the ray, the total stays locked at <strong>4/3</strong>!`
+              }
+            ],
+            answer: `cos²α + cos²β + cos²γ + cos²δ = ${frac('4', '3')} (live sum: ${sum.toFixed(4)})`
+          };
+        }
+      }
     },
     {
       id: 2,
@@ -244,7 +302,59 @@ export const MODULE_DATA = {
         }
       ],
       answer: `Acute angle between two diagonals of a cube: θ = cos⁻¹(${frac('1', '3')}) ≈ 70.53°`,
-      intuition: `<strong>Fun Fact:</strong> Every pair of space diagonals inside a cube crosses at this exact same angle (<span class="math-inline">70.53°</span> / <span class="math-inline">109.47°</span>), which is also the famous tetrahedral bond angle in a methane (<span class="math-inline">CH₄</span>) molecule!`
+      intuition: `<strong>Fun Fact:</strong> Every pair of space diagonals inside a cube crosses at this exact same angle (<span class="math-inline">70.53°</span> / <span class="math-inline">109.47°</span>), which is also the famous tetrahedral bond angle in a methane (<span class="math-inline">CH₄</span>) molecule!`,
+      sandbox: {
+        params: [
+          { id: 'dx', label: 'Diag 2 x', min: -1, max: 1, step: 2, default: -1 },
+          { id: 'dy', label: 'Diag 2 y', min: -1, max: 1, step: 2, default: 1 },
+          { id: 'dz', label: 'Diag 2 z', min: -1, max: 1, step: 2, default: 1 }
+        ],
+        compute: ({ dx, dy, dz }) => {
+          const d2 = Math.hypot(dx, dy, dz) < 1e-6 ? [-1, 1, 1] : [dx, dy, dz];
+          const dot = Math.abs(1 * d2[0] + 1 * d2[1] + 1 * d2[2]);
+          const mag2 = Math.hypot(...d2);
+          const cosVal = Math.min(1, dot / (Math.sqrt(3) * mag2));
+          const deg = (Math.acos(cosVal) * 180) / Math.PI;
+          const isSameLine = Math.abs(cosVal - 1) < 1e-6;
+
+          return {
+            scene: {
+              axes: 1.5,
+              grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
+              cube: { scale: 1.4, offset: [-0.5, -0.5, -0.5], toggleId: 'cube' },
+              twoLines: { d1: [1, 1, 1], d2, angleLabel: `${deg.toFixed(1)}°` }
+            },
+            legend: [
+              { color: '#38bdf8', label: 'Diagonal 1: (1, 1, 1)' },
+              { color: '#34d399', label: `Diagonal 2: (${d2.join(', ')})` },
+              { color: '#fb7185', label: `Angle ≈ ${deg.toFixed(2)}°` }
+            ],
+            steps: [
+              {
+                title: 'Step 1: Set up a unit cube',
+                body: `Place a cube of side <span class="math-inline">1</span> with one corner at <span class="math-inline">(0, 0, 0)</span>.`
+              },
+              {
+                title: 'Step 2: Compare Diagonal 1 & Diagonal 2',
+                body: `<ul>
+                  <li>Diagonal 1: <span class="math-inline">(1, 1, 1)</span></li>
+                  <li>Diagonal 2: <span class="math-inline">(${d2.join(', ')})</span></li>
+                </ul>`
+              },
+              {
+                title: 'Step 3: Apply the angle formula',
+                body: `<div class="math-block">
+                  cos θ = ${frac(`|1(${d2[0]}) + 1(${d2[1]}) + 1(${d2[2]})|`, `${sq(3)} · ${sq(mag2 * mag2)}`)} = ${cosVal.toFixed(4)}
+                </div>
+                ${isSameLine ? 'These lie along the <strong>same diagonal</strong> (θ = 0°).' : `Acute angle: <span class="math-inline">θ ≈ ${deg.toFixed(2)}°</span>.`}`
+              }
+            ],
+            answer: isSameLine
+              ? 'Same diagonal selected: θ = 0°'
+              : `Acute angle between diagonals: θ = cos⁻¹(${frac('1', '3')}) ≈ ${deg.toFixed(2)}°`
+          };
+        }
+      }
     },
     {
       id: 5,
@@ -416,7 +526,76 @@ export const MODULE_DATA = {
         }
       ],
       answer: `∠A = 90°, &nbsp; ∠B = cos⁻¹(${frac('3', `2${sq(7)}`)}) ≈ 55.46°, &nbsp; ∠C = cos⁻¹(${sq(frac('19', '28'))}) ≈ 34.54°`,
-      intuition: `<strong>Quick Check:</strong> <span class="math-inline">90° + 55.46° + 34.54° = 180°</span> ✓! Also <span class="math-inline">AB² + AC² = 18 + 38 = 56 = BC²</span>, confirming it's a right triangle at <span class="math-inline">A</span>.`
+      intuition: `<strong>Quick Check:</strong> <span class="math-inline">90° + 55.46° + 34.54° = 180°</span> ✓! Also <span class="math-inline">AB² + AC² = 18 + 38 = 56 = BC²</span>, confirming it's a right triangle at <span class="math-inline">A</span>.`,
+      sandbox: {
+        params: [
+          { id: 'bx', label: 'Vertex B x', min: -5, max: 3, step: 1, default: -2 },
+          { id: 'cz', label: 'Vertex C z', min: -6, max: 4, step: 1, default: -4 }
+        ],
+        compute: ({ bx, cz }) => {
+          const A = [1, 4, 2];
+          const B = [bx, 1, 2];
+          const C = [2, 3, cz];
+          const vec = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+          const AB = vec(A, B), AC = vec(A, C), BC = vec(B, C);
+          const lenAB = Math.hypot(...AB) || 1;
+          const lenAC = Math.hypot(...AC) || 1;
+          const lenBC = Math.hypot(...BC) || 1;
+          const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+          const angleDeg = (u, v) => {
+            const lu = Math.hypot(...u), lv = Math.hypot(...v);
+            if (lu < 1e-6 || lv < 1e-6) return 0;
+            const c = Math.max(-1, Math.min(1, dot(u, v) / (lu * lv)));
+            return (Math.acos(c) * 180) / Math.PI;
+          };
+          const degA = angleDeg(AB, AC);
+          const degB = angleDeg(vec(B, A), BC);
+          const degC = angleDeg(vec(C, A), vec(C, B));
+          const rightIdx = degA > 89.5 && degA < 90.5 ? 0 : (degB > 89.5 && degB < 90.5 ? 1 : (degC > 89.5 && degC < 90.5 ? 2 : 0));
+
+          return {
+            scene: {
+              triangle: {
+                vertices: [A, B, C],
+                rightIdx,
+                labels: [
+                  `A(${degA.toFixed(1)}°)`,
+                  `B(${degB.toFixed(1)}°)`,
+                  `C(${degC.toFixed(1)}°)`,
+                  lenAB.toFixed(2),
+                  lenBC.toFixed(2),
+                  lenAC.toFixed(2)
+                ],
+                lengthsToggleId: 'lengths'
+              }
+            },
+            legend: [
+              { color: '#fb7185', label: `∠A ≈ ${degA.toFixed(2)}°` },
+              { color: '#38bdf8', label: `∠B ≈ ${degB.toFixed(2)}°` },
+              { color: '#34d399', label: `∠C ≈ ${degC.toFixed(2)}°` }
+            ],
+            steps: [
+              {
+                title: 'Step 1: Side vectors & lengths',
+                body: `<ul>
+                  <li><span class="math-inline">AB = (${AB.join(', ')})</span>, length <span class="math-inline">${lenAB.toFixed(2)}</span></li>
+                  <li><span class="math-inline">AC = (${AC.join(', ')})</span>, length <span class="math-inline">${lenAC.toFixed(2)}</span></li>
+                  <li><span class="math-inline">BC = (${BC.join(', ')})</span>, length <span class="math-inline">${lenBC.toFixed(2)}</span></li>
+                </ul>`
+              },
+              {
+                title: 'Step 2: Compute ∠A',
+                body: `<div class="math-block">AB · AC = ${dot(AB, AC)} ⇒ ∠A ≈ ${degA.toFixed(2)}°</div>`
+              },
+              {
+                title: 'Step 3: Compute ∠B & ∠C',
+                body: `<div class="math-block">∠B ≈ ${degB.toFixed(2)}°, &nbsp; ∠C ≈ ${degC.toFixed(2)}°</div>`
+              }
+            ],
+            answer: `∠A ≈ ${degA.toFixed(2)}°, &nbsp; ∠B ≈ ${degB.toFixed(2)}°, &nbsp; ∠C ≈ ${degC.toFixed(2)}°`
+          };
+        }
+      }
     },
     {
       id: 8,

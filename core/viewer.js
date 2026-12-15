@@ -17,6 +17,8 @@ export function initViewer(moduleData) {
   let currentIdx = 0;
   let revealedSteps = 1;
   let layerState = {};
+  let activeOverrides = null;
+  let sandboxValues = {};
   const completedSet = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
 
   // DOM references
@@ -31,6 +33,7 @@ export function initViewer(moduleData) {
   const intuitionBox = document.getElementById('intuition-box');
   const layerToggles = document.getElementById('layer-toggles');
   const visualLegend = document.getElementById('visual-legend');
+  const sandboxContainer = document.getElementById('sandbox-container');
   const progressText = document.getElementById('progress-text');
   const progressFill = document.getElementById('progress-fill');
   const btnPrev = document.getElementById('btn-prev');
@@ -55,7 +58,8 @@ export function initViewer(moduleData) {
   const renderer = new Scene3DRenderer(canvas);
 
   const drawCurrentScene = () => {
-    renderer.render(questions[currentIdx].scene, layerState);
+    const sceneSpec = activeOverrides?.scene || questions[currentIdx].scene;
+    renderer.render(sceneSpec, layerState);
   };
   renderer.onChange(drawCurrentScene);
 
@@ -107,8 +111,10 @@ export function initViewer(moduleData) {
 
   function renderSteps() {
     const q = questions[currentIdx];
+    const steps = activeOverrides?.steps || q.steps;
+    const answer = activeOverrides?.answer || q.answer;
     stepsContainer.innerHTML = '';
-    q.steps.forEach((s, idx) => {
+    steps.forEach((s, idx) => {
       const div = document.createElement('div');
       div.className = `step-box ${idx >= revealedSteps ? 'hidden-step' : ''}`;
       div.innerHTML = `
@@ -118,14 +124,88 @@ export function initViewer(moduleData) {
       stepsContainer.appendChild(div);
     });
 
-    if (revealedSteps >= q.steps.length) {
+    if (revealedSteps >= steps.length) {
       answerBanner.style.display = 'block';
-      answerBanner.innerHTML = `Final Answer: ${q.answer}`;
+      answerBanner.innerHTML = `Final Answer: ${answer}`;
       btnNextStep.disabled = true;
     } else {
       answerBanner.style.display = 'none';
       btnNextStep.disabled = false;
     }
+  }
+
+  function applySandboxValues(q) {
+    if (!q.sandbox) {
+      activeOverrides = null;
+      return;
+    }
+    activeOverrides = q.sandbox.compute({ ...sandboxValues });
+    if (activeOverrides?.legend) {
+      visualLegend.innerHTML = activeOverrides.legend.map((item) => `
+        <span class="legend-item">
+          <span class="dot" style="background:${item.color}"></span>
+          ${item.label}
+        </span>
+      `).join('');
+    }
+    if (activeOverrides?.intuition) {
+      intuitionBox.innerHTML = activeOverrides.intuition;
+    }
+  }
+
+  function renderSandbox(q) {
+    if (!sandboxContainer) return;
+    if (!q.sandbox) {
+      sandboxContainer.innerHTML = '';
+      activeOverrides = null;
+      return;
+    }
+
+    sandboxValues = Object.fromEntries(q.sandbox.params.map((p) => [p.id, p.default]));
+    applySandboxValues(q);
+
+    const bar = document.createElement('div');
+    bar.className = 'sandbox-bar';
+    bar.innerHTML = `
+      <div class="sandbox-header">
+        <span>Try Your Own Values</span>
+        <button id="btn-reset-sandbox" class="btn btn-sm" type="button">Reset Values</button>
+      </div>
+      <div class="sandbox-grid"></div>
+    `;
+
+    const grid = bar.querySelector('.sandbox-grid');
+    q.sandbox.params.forEach((p) => {
+      const field = document.createElement('label');
+      field.className = 'sandbox-field';
+      field.innerHTML = `
+        <span class="sandbox-field-top">
+          <span>${p.label}</span>
+          <span data-val-for="${p.id}">${sandboxValues[p.id]}</span>
+        </span>
+        <input type="range" min="${p.min}" max="${p.max}" step="${p.step ?? 1}" value="${sandboxValues[p.id]}" data-param="${p.id}" />
+      `;
+      const input = field.querySelector('input');
+      const valSpan = field.querySelector(`[data-val-for="${p.id}"]`);
+      input.addEventListener('input', (e) => {
+        const nextVal = Number(e.target.value);
+        sandboxValues[p.id] = nextVal;
+        valSpan.textContent = String(nextVal);
+        applySandboxValues(q);
+        renderSteps();
+        drawCurrentScene();
+      });
+      grid.appendChild(field);
+    });
+
+    bar.querySelector('#btn-reset-sandbox').addEventListener('click', () => {
+      renderSandbox(q);
+      renderSteps();
+      drawCurrentScene();
+    });
+
+    sandboxContainer.innerHTML = '';
+    sandboxContainer.appendChild(bar);
   }
 
   function loadQuestion(idx, updateHash = true) {
@@ -166,6 +246,7 @@ export function initViewer(moduleData) {
     `).join('');
 
     intuitionBox.innerHTML = q.intuition;
+    renderSandbox(q);
     renderSteps();
     renderSidebar();
     drawCurrentScene();
@@ -179,15 +260,16 @@ export function initViewer(moduleData) {
   }
 
   btnNextStep.addEventListener('click', () => {
-    const q = questions[currentIdx];
-    if (revealedSteps < q.steps.length) {
+    const steps = activeOverrides?.steps || questions[currentIdx].steps;
+    if (revealedSteps < steps.length) {
       revealedSteps++;
       renderSteps();
     }
   });
 
   btnShowAll.addEventListener('click', () => {
-    revealedSteps = questions[currentIdx].steps.length;
+    const steps = activeOverrides?.steps || questions[currentIdx].steps;
+    revealedSteps = steps.length;
     renderSteps();
   });
 
