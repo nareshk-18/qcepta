@@ -135,3 +135,19 @@ test('drawParallelogram, drawParallelepiped, and declarative vectors render safe
     });
   });
 });
+
+test('declarative multi-plane and points render safely', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  assert.doesNotThrow(() => {
+    renderer.render({
+      axes: 1.5,
+      planes: [
+        { normal: [1, 1, 1], origin: [0, 0, 0.3], size: 1.2 },
+        { normal: [1, -1, 1], origin: [0, 0, -0.3], size: 1.2, fill: 'rgba(56,189,248,0.12)', stroke: 'rgba(56,189,248,0.45)' }
+      ],
+      points: [
+        { point: [0.2, 0.4, 0.6], colorKey: 'rose', label: 'P' }
+      ]
+    });
+  });
+});

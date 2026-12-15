@@ -17,5 +17,5 @@ Detailed, task-by-task implementation plans for each feature milestone in **qcep
 | 4 | Practice / Quiz Mode & Review Bookmarks | [04-practice-mode-and-bookmarks.md](plans/04-practice-mode-and-bookmarks.md) | Done |
 | 5 | Self-Hosted KaTeX Math Rendering | [05-offline-katex.md](plans/05-offline-katex.md) | Done |
 | 6 | New Module: 3D Vectors | [06-vectors-3d-module.md](plans/06-vectors-3d-module.md) | Done |
-| 7 | New Module: Lines & Planes in 3D | [07-lines-and-planes-module.md](plans/07-lines-and-planes-module.md) | Ready |
-| 8 | New Module: Conic Sections | [08-conic-sections-module.md](plans/08-conic-sections-module.md) | Planned |
+| 7 | New Module: Lines & Planes in 3D | [07-lines-and-planes-module.md](plans/07-lines-and-planes-module.md) | Done |
+| 8 | New Module: Conic Sections | [08-conic-sections-module.md](plans/08-conic-sections-module.md) | Ready |

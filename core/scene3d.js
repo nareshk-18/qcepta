@@ -317,10 +317,11 @@ export class Scene3DRenderer {
     }
   }
 
-  drawPlaneNormal(nx, ny, nz, c) {
+  drawPlaneNormal(nx, ny, nz, c, options = {}) {
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     const nLen = Math.hypot(nx, ny, nz);
+    if (nLen < 1e-6) return;
     const n = [nx / nLen, ny / nLen, nz / nLen];
     const ref = Math.abs(n[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
     let u = [
@@ -336,14 +337,21 @@ export class Scene3DRenderer {
       n[0] * u[1] - n[1] * u[0]
     ];
 
-    const s = 1.45;
+    const s = options.size ?? 1.45;
+    const origin = options.origin || [0, 0, 0];
     const pts = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) =>
-      this.project(a * u[0] + b * v[0], a * u[1] + b * v[1], a * u[2] + b * v[2], w, h)
+      this.project(
+        origin[0] + a * u[0] + b * v[0],
+        origin[1] + a * u[1] + b * v[1],
+        origin[2] + a * u[2] + b * v[2],
+        w,
+        h
+      )
     );
     const ctx = this.ctx;
     ctx.save();
-    ctx.fillStyle = c.planeFill;
-    ctx.strokeStyle = c.planeStroke;
+    ctx.fillStyle = options.fill || c.planeFill;
+    ctx.strokeStyle = options.stroke || c.planeStroke;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
@@ -491,7 +499,15 @@ export class Scene3DRenderer {
 
     if (sceneSpec.plane && isVisible(sceneSpec.plane.toggleId)) {
       const [nx, ny, nz] = sceneSpec.plane.normal;
-      this.drawPlaneNormal(nx, ny, nz, c);
+      this.drawPlaneNormal(nx, ny, nz, c, sceneSpec.plane);
+    }
+
+    if (sceneSpec.planes) {
+      sceneSpec.planes.forEach((pl) => {
+        if (!isVisible(pl.toggleId)) return;
+        const [nx, ny, nz] = pl.normal;
+        this.drawPlaneNormal(nx, ny, nz, c, pl);
+      });
     }
 
     if (sceneSpec.twoLines) {
@@ -537,6 +553,14 @@ export class Scene3DRenderer {
     if (sceneSpec.ray && isVisible(sceneSpec.ray.toggleId)) {
       this.arrow3D([0, 0, 0], sceneSpec.ray.point, c.blue, 3, 10);
       this.point3D(sceneSpec.ray.point, c.blue, 4, sceneSpec.ray.label || '');
+    }
+
+    if (sceneSpec.points) {
+      sceneSpec.points.forEach((pt) => {
+        if (!isVisible(pt.toggleId)) return;
+        const color = c[pt.colorKey] || pt.color || c.rose;
+        this.point3D(pt.point, color, pt.r ?? 4.5, pt.label || '');
+      });
     }
 
     if (sceneSpec.triangle) {

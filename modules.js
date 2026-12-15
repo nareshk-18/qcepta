@@ -26,5 +26,17 @@ export const MODULES = [
     tags: ['Dot Product', 'Cross Product', 'Triple Product'],
     path: './maths/vectors-3d/',
     preview: 'vectors-3d'
+  },
+  {
+    id: 'lines-and-planes',
+    title: 'Lines & Planes in 3D',
+    subject: 'Mathematics',
+    category: '3D Geometry',
+    problemCount: 5,
+    description:
+      'Explore plane intersections, angles between planes, foot of perpendicular, and shortest distance between skew lines.',
+    tags: ['Plane Angles', 'Intersections', 'Skew Lines'],
+    path: './maths/lines-and-planes/',
+    preview: 'lines-and-planes'
   }
 ];
