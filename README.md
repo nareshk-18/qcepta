@@ -57,16 +57,22 @@ qcepta/
 ├── .nojekyll                   # Bypass Jekyll for direct static hosting
 ├── index.html                  # Data-driven landing page & module hub
 ├── modules.js                  # Central catalog of interactive modules
-├── README.md
+├── package.json                # Test & local-server scripts (no runtime dependencies)
 ├── core/
 │   ├── styles.css              # Shared design tokens, themes & mobile layout
-│   ├── math.js                 # Offline HTML math formatting helpers
-│   ├── scene3d.js              # Reusable 3D canvas engine (orbit, pinch, zoom)
-│   └── viewer.js               # Shared step-by-step lesson controller
-└── maths/
-    └── direction-cosines/
-        ├── index.html          # Direction Cosines 3D lab shell
-        └── data.js             # Problem statements, proofs & 3D scene specs
+│   ├── math.js                 # tex() helper + KaTeX auto-render wrapper
+│   ├── quiz.js                 # Practice-mode answer checking
+│   ├── storage.js              # Safe localStorage helpers (progress, bookmarks, theme)
+│   ├── scene3d.js              # Reusable 3D canvas engine (orbit, pinch, zoom, conics)
+│   ├── viewer.js               # Shared step-by-step lesson controller
+│   └── vendor/katex/           # Self-hosted KaTeX (JS, CSS, fonts)
+├── maths/
+│   ├── direction-cosines/      # Each module: index.html shell + data.js
+│   ├── vectors-3d/
+│   ├── lines-and-planes/
+│   └── conic-sections/
+├── tests/                      # node:test unit tests
+└── docs/plans/                 # Milestone implementation plans
 ```
 
 ## Run Locally
@@ -74,6 +80,17 @@ qcepta/
 ```bash
 git clone https://github.com/nareshk-18/qcepta.git
 cd qcepta
+npm start            # serves the site at http://localhost:8080
 ```
 
-Open `index.html` (or `maths/direction-cosines/index.html`) directly in any modern browser.
+The pages use ES modules, which browsers refuse to load from `file://`, so open the site through a local web server rather than by double-clicking `index.html`. Any static server works, for example `python -m http.server 8080`.
+
+## Run Tests
+
+Requires Node.js 21 or newer:
+
+```bash
+npm test
+```
+
+Tests also run on every push and pull request via GitHub Actions.

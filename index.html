@@ -519,11 +519,12 @@
 
   <script type="module">
     import { MODULES } from './modules.js';
+    import { safeGet, safeSet, readIdList } from './core/storage.js';
 
     // Theme handling
     const root = document.documentElement;
     const themeBtn = document.getElementById('theme-toggle');
-    const saved = localStorage.getItem('qcepta-theme');
+    const saved = safeGet('qcepta-theme');
     if (saved === 'light' || saved === 'dark') {
       root.setAttribute('data-theme', saved);
     }
@@ -535,7 +536,7 @@
     themeBtn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', next);
-      localStorage.setItem('qcepta-theme', next);
+      safeSet('qcepta-theme', next);
       syncLabel();
     });
 
@@ -591,26 +592,12 @@
     };
 
     const getCompletedCount = (modId) => {
-      const raw =
-        localStorage.getItem(`qcepta_progress_${modId}`) ||
-        (modId === 'direction-cosines' ? localStorage.getItem('dcr_completed') : null);
-      if (!raw) return 0;
-      try {
-        return JSON.parse(raw).length || 0;
-      } catch {
-        return 0;
-      }
+      const key = `qcepta_progress_${modId}`;
+      const useLegacy = modId === 'direction-cosines' && !safeGet(key);
+      return readIdList(useLegacy ? 'dcr_completed' : key).length;
     };
 
-    const getReviewCount = (modId) => {
-      const raw = localStorage.getItem(`qcepta_review_${modId}`);
-      if (!raw) return 0;
-      try {
-        return JSON.parse(raw).length || 0;
-      } catch {
-        return 0;
-      }
-    };
+    const getReviewCount = (modId) => readIdList(`qcepta_review_${modId}`).length;
 
     const categories = ['All', ...new Set(MODULES.map((m) => m.category))];
     let activeCategory = 'All';

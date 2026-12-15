@@ -1,6 +1,7 @@
 import { Scene3DRenderer } from './scene3d.js';
 import { checkQuizAnswer } from './quiz.js';
 import { renderMathIn } from './math.js';
+import { safeGet, safeSet, readIdList } from './storage.js';
 
 /**
  * Initialize a 3D lesson viewer from a module data object.
@@ -12,9 +13,9 @@ export function initViewer(moduleData) {
   const reviewKey = `qcepta_review_${moduleId}`;
 
   // Migrate legacy dcr_completed key if present for direction-cosines
-  if (moduleId === 'direction-cosines' && !localStorage.getItem(storageKey)) {
-    const legacy = localStorage.getItem('dcr_completed');
-    if (legacy) localStorage.setItem(storageKey, legacy);
+  if (moduleId === 'direction-cosines' && !safeGet(storageKey)) {
+    const legacy = safeGet('dcr_completed');
+    if (legacy) safeSet(storageKey, legacy);
   }
 
   let currentIdx = 0;
@@ -24,8 +25,8 @@ export function initViewer(moduleData) {
   let layerState = {};
   let activeOverrides = null;
   let sandboxValues = {};
-  const completedSet = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
-  const reviewSet = new Set(JSON.parse(localStorage.getItem(reviewKey) || '[]'));
+  const completedSet = new Set(readIdList(storageKey));
+  const reviewSet = new Set(readIdList(reviewKey));
 
   // DOM references
   const brandTitle = document.getElementById('brand-title');
@@ -73,7 +74,7 @@ export function initViewer(moduleData) {
   renderer.onChange(drawCurrentScene);
 
   // Sync theme with root hub (qcepta-theme)
-  const savedTheme = localStorage.getItem('qcepta-theme');
+  const savedTheme = safeGet('qcepta-theme');
   if (savedTheme === 'light' || savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', savedTheme);
   }
@@ -86,7 +87,7 @@ export function initViewer(moduleData) {
   themeBtn.addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('qcepta-theme', next);
+    safeSet('qcepta-theme', next);
     syncThemeBtn();
     drawCurrentScene();
   });
@@ -234,9 +235,11 @@ export function initViewer(moduleData) {
           ${item.label}
         </span>
       `).join('');
+      renderMathIn(visualLegend);
     }
     if (activeOverrides?.intuition) {
       intuitionBox.innerHTML = activeOverrides.intuition;
+      renderMathIn(intuitionBox);
     }
   }
 
@@ -412,7 +415,7 @@ export function initViewer(moduleData) {
     const id = questions[currentIdx].id;
     if (e.target.checked) completedSet.add(id);
     else completedSet.delete(id);
-    localStorage.setItem(storageKey, JSON.stringify([...completedSet]));
+    safeSet(storageKey, JSON.stringify([...completedSet]));
     renderSidebar();
   });
 
@@ -421,7 +424,7 @@ export function initViewer(moduleData) {
       const id = questions[currentIdx].id;
       if (e.target.checked) reviewSet.add(id);
       else reviewSet.delete(id);
-      localStorage.setItem(reviewKey, JSON.stringify([...reviewSet]));
+      safeSet(reviewKey, JSON.stringify([...reviewSet]));
       renderSidebar();
     });
   }
@@ -441,6 +444,9 @@ export function initViewer(moduleData) {
   // Keyboard navigation (skip when typing in inputs)
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (document.activeElement?.isContentEditable) return;
+    // Leave browser shortcuts (e.g. Alt+← for Back) alone
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === 'ArrowRight' && currentIdx < questions.length - 1) {
       loadQuestion(currentIdx + 1);
     } else if (e.key === 'ArrowLeft' && currentIdx > 0) {
