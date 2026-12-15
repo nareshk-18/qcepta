@@ -72,7 +72,7 @@ export const MODULE_DATA = {
         }
       ],
       answer: `${tex('\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma + \\cos^2\\delta = \\tfrac{4}{3}')}`,
-      intuition: `<strong>15-Year-Old Intuition:</strong> Because the 4 diagonals of a cube are completely symmetric in 3D space, no matter which way you point a flashlight (ray) from the center of the cube, the sum of the squared cosines of the angles to all 4 corners is always locked at <strong>${tex('\\tfrac{4}{3} \\approx 1.333')}</strong>! Rotate the 3D cube on the left to see all 4 diagonals.`,
+      intuition: `<strong>Core Intuition:</strong> Because the 4 diagonals of a cube are completely symmetric in 3D space, no matter which way you point a flashlight (ray) from the center of the cube, the sum of the squared cosines of the angles to all 4 corners is always locked at <strong>${tex('\\tfrac{4}{3} \\approx 1.333')}</strong>! Rotate the 3D cube on the left to see all 4 diagonals.`,
       sandbox: {
         params: [
           { id: 'rx', label: 'Ray x', min: -2, max: 2, step: 0.5, default: 0.5 },
