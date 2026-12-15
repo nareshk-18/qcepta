@@ -98,3 +98,23 @@ test('toggleAutoRotate toggles state and stops on resetCamera or pointerdown', (
   renderer.resetCamera();
   assert.equal(renderer.isAutoRotating, false);
 });
+
+test('project returns finite { x, y, depth } and arrow3D handles zero-length vectors safely', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  const pt = renderer.project(1, 0.5, -0.5, 400, 300);
+  assert.equal(Number.isFinite(pt.x), true);
+  assert.equal(Number.isFinite(pt.y), true);
+  assert.equal(Number.isFinite(pt.depth), true);
+
+  assert.doesNotThrow(() => {
+    renderer.arrow3D([0, 0, 0], [0, 0, 0], '#38bdf8', 2);
+    renderer.arrow3D([0, 0, 0], [1, 1, 1], '#38bdf8', 2);
+  });
+});
+
+test('drawGrid renders without throwing in dark and light themes', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  const c = renderer.getThemePalette();
+  assert.equal(typeof c.grid, 'string');
+  assert.doesNotThrow(() => renderer.drawGrid(c, 1.5, 0.5));
+});

@@ -12,6 +12,7 @@ export const MODULE_DATA = {
       question: 'If a ray makes the angles α, β, γ and δ with four diagonals of a cube, then find cos²α + cos²β + cos²γ + cos²δ.',
       scene: {
         axes: 1.5,
+        grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
         cube: { scale: 1.4, offset: [-0.5, -0.5, -0.5], toggleId: 'cube' },
         cubeDiagonals: { halfSize: 0.7, toggleId: 'diags' },
         ray: { point: [0.4, 0.9, 1.1], label: 'Ray (l,m,n)' }
@@ -22,7 +23,8 @@ export const MODULE_DATA = {
       ],
       toggles: [
         { id: 'cube', label: 'Show Cube', default: true },
-        { id: 'diags', label: 'Show 4 Diagonals', default: true }
+        { id: 'diags', label: 'Show 4 Diagonals', default: true },
+        { id: 'grid', label: 'XY Grid', default: false }
       ],
       steps: [
         {
@@ -78,6 +80,7 @@ export const MODULE_DATA = {
       question: 'Find the angle between the lines whose direction cosines satisfy the equations l + m + n = 0 and l² + m² − n² = 0.',
       scene: {
         axes: 1.5,
+        grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
         cone: { radius: 1.15, steps: 24, toggleId: 'cone' },
         plane: { normal: [1, 1, 1], toggleId: 'plane' },
         twoLines: { d1: [0, 1, -1], d2: [1, 0, -1], angleLabel: '60°', angleToggleId: 'tri' },
@@ -100,7 +103,8 @@ export const MODULE_DATA = {
       toggles: [
         { id: 'plane', label: 'Plane (l+m+n=0)', default: true },
         { id: 'cone', label: 'Cone (l²+m²=n²)', default: true },
-        { id: 'tri', label: '60° Triangle', default: true }
+        { id: 'tri', label: '60° Triangle', default: true },
+        { id: 'grid', label: 'XY Grid', default: false }
       ],
       steps: [
         {
@@ -144,6 +148,7 @@ export const MODULE_DATA = {
       question: 'Find the angle between the lines whose direction cosines are given by the equations 3l + m + 5n = 0 and 6mn − 2nl + 5lm = 0.',
       scene: {
         axes: 1.5,
+        grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
         plane: { normal: [3, 1, 5], toggleId: 'plane' },
         twoLines: { d1: [1, 2, -1], d2: [-2, 1, 1], angleLabel: '80.4°' }
       },
@@ -153,7 +158,8 @@ export const MODULE_DATA = {
         { color: '#fb7185', label: 'Angle θ ≈ 80.41°' }
       ],
       toggles: [
-        { id: 'plane', label: 'Plane (3l+m+5n=0)', default: true }
+        { id: 'plane', label: 'Plane (3l+m+5n=0)', default: true },
+        { id: 'grid', label: 'XY Grid', default: false }
       ],
       steps: [
         {
@@ -202,6 +208,7 @@ export const MODULE_DATA = {
       question: 'Find the angle between two diagonals of a cube.',
       scene: {
         axes: 1.5,
+        grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
         cube: { scale: 1.4, offset: [-0.5, -0.5, -0.5], toggleId: 'cube' },
         twoLines: { d1: [1, 1, 1], d2: [-1, 1, 1], angleLabel: '70.5°' }
       },
@@ -211,7 +218,8 @@ export const MODULE_DATA = {
         { color: '#fb7185', label: 'Angle ≈ 70.53°' }
       ],
       toggles: [
-        { id: 'cube', label: 'Show Cube', default: true }
+        { id: 'cube', label: 'Show Cube', default: true },
+        { id: 'grid', label: 'XY Grid', default: false }
       ],
       steps: [
         {
@@ -245,6 +253,7 @@ export const MODULE_DATA = {
       question: 'Find the direction cosines of two lines which are connected by the relations l + m + n = 0 and mn − 2nl − 2lm = 0.',
       scene: {
         axes: 1.5,
+        grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
         plane: { normal: [1, 1, 1], toggleId: 'plane' },
         twoLines: { d1: [1, 1, -2], d2: [1, -2, 1], angleLabel: '60°' }
       },
@@ -253,7 +262,8 @@ export const MODULE_DATA = {
         { color: '#34d399', label: 'Line 2: (1, −2, 1)' }
       ],
       toggles: [
-        { id: 'plane', label: 'Plane (l+m+n=0)', default: true }
+        { id: 'plane', label: 'Plane (l+m+n=0)', default: true },
+        { id: 'grid', label: 'XY Grid', default: false }
       ],
       steps: [
         {
@@ -297,6 +307,7 @@ export const MODULE_DATA = {
       question: 'Find the direction cosines of two lines which are connected by the relations l − 5m + 3n = 0 and 7l² + 5m² − 3n² = 0.',
       scene: {
         axes: 1.5,
+        grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
         plane: { normal: [1, -5, 3], toggleId: 'plane' },
         twoLines: { d1: [-1, 1, 2], d2: [1, 2, 3], angleLabel: '40.2°' }
       },
@@ -305,7 +316,8 @@ export const MODULE_DATA = {
         { color: '#34d399', label: 'Line 2: (1, 2, 3)' }
       ],
       toggles: [
-        { id: 'plane', label: 'Plane (l−5m+3n=0)', default: true }
+        { id: 'plane', label: 'Plane (l−5m+3n=0)', default: true },
+        { id: 'grid', label: 'XY Grid', default: false }
       ],
       steps: [
         {

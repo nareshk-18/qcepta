@@ -99,6 +99,7 @@ export class Scene3DRenderer {
       fg: isLight ? '#0f172a' : '#eef2ff',
       muted: isLight ? '#64748b' : '#94a3b8',
       axis: isLight ? 'rgba(100,116,139,0.45)' : 'rgba(148,163,184,0.35)',
+      grid: isLight ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.12)',
       cube: isLight ? 'rgba(71,85,105,0.45)' : 'rgba(148,163,184,0.40)',
       planeFill: isLight ? 'rgba(124,58,237,0.10)' : 'rgba(167,139,250,0.12)',
       planeStroke: isLight ? 'rgba(124,58,237,0.45)' : 'rgba(167,139,250,0.45)',
@@ -128,8 +129,44 @@ export class Scene3DRenderer {
 
     return {
       x: w / 2 + x1 * scale * persp,
-      y: h / 2 - z2 * scale * persp
+      y: h / 2 - z2 * scale * persp,
+      depth: y2
     };
+  }
+
+  arrow3D(p1, p2, color, width = 2.4, headSize = 9) {
+    const len3 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+    if (len3 < 1e-6) return;
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const a = this.project(p1[0], p1[1], p1[2], w, h);
+    const b = this.project(p2[0], p2[1], p2[2], w, h);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len2 = Math.hypot(dx, dy);
+
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+
+    if (len2 >= 4) {
+      const ang = Math.atan2(dy, dx);
+      const spread = 0.42;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - headSize * Math.cos(ang - spread), b.y - headSize * Math.sin(ang - spread));
+      ctx.lineTo(b.x - headSize * Math.cos(ang + spread), b.y - headSize * Math.sin(ang + spread));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   line3D(p1, p2, color, width = 2, dash = []) {
@@ -155,6 +192,7 @@ export class Scene3DRenderer {
     const pt = this.project(p[0], p[1], p[2], w, h);
     const ctx = this.ctx;
     ctx.save();
+    ctx.globalAlpha = Math.max(0.45, Math.min(1, 0.78 + pt.depth * 0.22));
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
@@ -164,6 +202,16 @@ export class Scene3DRenderer {
       ctx.fillText(label, pt.x + dx, pt.y + dy);
     }
     ctx.restore();
+  }
+
+  drawGrid(c, halfSize = 1.5, step = 0.5) {
+    const count = Math.round(halfSize / step);
+    for (let i = -count; i <= count; i++) {
+      const v = i * step;
+      if (Math.abs(v) < 1e-6) continue;
+      this.line3D([-halfSize, v, 0], [halfSize, v, 0], c.grid, 1);
+      this.line3D([v, -halfSize, 0], [v, halfSize, 0], c.grid, 1);
+    }
   }
 
   drawAxes(c, len = 1.6) {
@@ -371,6 +419,10 @@ export class Scene3DRenderer {
     const c = this.getThemePalette();
     const isVisible = (toggleId) => !toggleId || Boolean(layerState[toggleId]);
 
+    if (sceneSpec.grid && isVisible(sceneSpec.grid.toggleId)) {
+      this.drawGrid(c, sceneSpec.grid.halfSize ?? 1.5, sceneSpec.grid.step ?? 0.5);
+    }
+
     if (sceneSpec.axes) {
       this.drawAxes(c, sceneSpec.axes);
     }
@@ -411,8 +463,8 @@ export class Scene3DRenderer {
     }
 
     if (sceneSpec.ray && isVisible(sceneSpec.ray.toggleId)) {
-      this.line3D([0, 0, 0], sceneSpec.ray.point, c.blue, 3);
-      this.point3D(sceneSpec.ray.point, c.blue, 5, sceneSpec.ray.label || '');
+      this.arrow3D([0, 0, 0], sceneSpec.ray.point, c.blue, 3, 10);
+      this.point3D(sceneSpec.ray.point, c.blue, 4, sceneSpec.ray.label || '');
     }
 
     if (sceneSpec.triangle) {
