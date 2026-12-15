@@ -690,6 +690,12 @@ const SANDBOX_SPECS = {
 };
 
 MODULE_DATA.questions.forEach((q) => {
+  // Step 1 shows the curve only; the last step reveals the tangent line + Rise/Run triangle
+  if (q.steps.length >= 2) {
+    q.steps[0] = { ...q.steps[0], layers: { tangent: false } };
+    const last = q.steps.length - 1;
+    q.steps[last] = { ...q.steps[last], layers: { tangent: true } };
+  }
   if (q.id === 7) {
     const foliumPts = Array.from({ length: 60 }, (_, i) => {
       const t = -0.65 + (i / 59) * 3.5;

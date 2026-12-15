@@ -269,3 +269,16 @@ export const MODULE_DATA = {
     }
   ]
 };
+
+// Step-synced visual progression
+const LP_STEP_LAYERS = {
+  1: [{ p1: true, p2: true, normals: false }, { normals: true }],
+  5: [{ dist: false }, { dist: true }]
+};
+MODULE_DATA.questions.forEach((q) => {
+  const layers = LP_STEP_LAYERS[q.id];
+  if (layers && q.steps.length >= 2) {
+    q.steps[0] = { ...q.steps[0], layers: layers[0] };
+    q.steps[1] = { ...q.steps[1], layers: layers[1] };
+  }
+});

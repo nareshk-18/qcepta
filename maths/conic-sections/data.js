@@ -253,3 +253,11 @@ export const MODULE_DATA = {
     }
   ]
 };
+
+// Step 1 shows cone + plane; Step 2 reveals the intersection curve
+MODULE_DATA.questions.forEach((q) => {
+  if (q.steps.length >= 2) {
+    q.steps[0] = { ...q.steps[0], layers: { cone: true, plane: true, slice: false } };
+    q.steps[1] = { ...q.steps[1], layers: { slice: true } };
+  }
+});

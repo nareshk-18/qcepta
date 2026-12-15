@@ -304,3 +304,19 @@ export const MODULE_DATA = {
     }
   ]
 };
+
+// Step-synced visual progression: Step 1 shows base vectors, Step 2 reveals projection/cross/area/box
+const VECTOR_STEP_LAYERS = {
+  2: [{ proj: false }, { proj: true }],
+  3: [{ cross: false, para: true }, { cross: true }],
+  4: [{ para: false }, { para: true }],
+  5: [{ box: false }, { box: true }],
+  6: [{ plane: false }, { plane: true }]
+};
+MODULE_DATA.questions.forEach((q) => {
+  const layers = VECTOR_STEP_LAYERS[q.id];
+  if (layers && q.steps.length >= 2) {
+    q.steps[0] = { ...q.steps[0], layers: layers[0] };
+    q.steps[1] = { ...q.steps[1], layers: layers[1] };
+  }
+});

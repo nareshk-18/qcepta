@@ -83,11 +83,13 @@ export const MODULE_DATA = {
             steps: [
               {
                 title: 'Step 1: Place the cube on 3D axes',
+                layers: { cube: true, diags: false },
                 body: `Imagine a unit cube with one corner at ${tex('O(0, 0, 0)')}. Its 4 space diagonals have direction ratios:
                 ${tex('d_1 = (1, 1, 1), \\quad d_2 = (-1, 1, 1), \\quad d_3 = (1, -1, 1), \\quad d_4 = (1, 1, -1)', true)}`
               },
               {
                 title: 'Step 2: Normalize your chosen ray',
+                layers: { diags: true },
                 body: `For ray ${tex(`(${rx}, ${ry}, ${rz})`)}${note}, the unit direction cosines are:
                 ${tex(`(l, m, n) = (${l.toFixed(3)}, ${m.toFixed(3)}, ${n.toFixed(3)})`, true)}`
               },
@@ -143,11 +145,13 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Eliminate n using the first equation',
+          layers: { plane: true, cone: false, tri: false },
           body: `From ${tex('l + m + n = 0')}, we get:
           ${tex('n = -(l + m)', true)}`
         },
         {
           title: 'Step 2: Substitute into the second equation',
+          layers: { cone: true },
           body: `Plug ${tex('n = -(l + m)')} into ${tex('l^2 + m^2 - n^2 = 0')}:
           ${tex('\\begin{aligned} l^2 + m^2 - (l + m)^2 &= 0 \\\\ l^2 + m^2 - (l^2 + 2lm + m^2) &= 0 \\\\ -2lm &= 0 \\;\\Rightarrow\\; lm = 0 \\end{aligned}', true)}
           So either ${tex('l = 0')} or ${tex('m = 0')}.`
@@ -161,6 +165,7 @@ export const MODULE_DATA = {
         },
         {
           title: 'Step 4: Calculate the angle θ',
+          layers: { tri: true },
           body: `Using ${tex('\\cos\\theta = |l_1 l_2 + m_1 m_2 + n_1 n_2|')}:
           ${tex('\\cos\\theta = \\left|0\\cdot\\frac{1}{\\sqrt{2}} + \\frac{1}{\\sqrt{2}}\\cdot 0 + \\left(\\frac{-1}{\\sqrt{2}}\\right)\\left(\\frac{-1}{\\sqrt{2}}\\right)\\right| = \\frac{1}{2}', true)}
           Therefore, ${tex('\\theta = \\cos^{-1}\\left(\\tfrac{1}{2}\\right) = 60^\\circ')} (or ${tex('\\tfrac{\\pi}{3}')} radians).`

@@ -714,3 +714,12 @@ export const MODULE_DATA = {
     }
   ]
 };
+
+// Reveal the 3 planes one by one across the first 3 steps on Q10–Q12
+MODULE_DATA.questions.forEach((q) => {
+  if (q.scene && q.steps.length >= 3) {
+    q.steps[0] = { ...q.steps[0], layers: { p1: true, p2: false, p3: false } };
+    q.steps[1] = { ...q.steps[1], layers: { p2: true } };
+    q.steps[2] = { ...q.steps[2], layers: { p3: true } };
+  }
+});
