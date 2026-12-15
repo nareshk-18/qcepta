@@ -87,15 +87,20 @@ Same schema as `maths/vectors-3d/data.js`, plus three optional fields:
   - Each module registers itself as it lands (`modules.js`, `sw.js` `MODULE_DIRS`, hub preview), because the offline and data tests require every listed module to be precached and complete. The new `visual: 'text'` field changes the hub button to "Open Lab".
   - CSS fix: `.main` and grid children get `min-width: 0`, so wide determinants scroll inside their box on phones instead of being cut off.
 
-## Task 3: Product of Vectors (`maths/product-of-vectors/`), 13 entries, mixed
+## Task 3: Product of Vectors (`maths/product-of-vectors/`), 13 entries, mixed — Done
 
-- [ ] Q1 (i) skew lines and (ii) distance between AB and CD: 3D with the `twoLines`/`extraLines` primitives plus a common-perpendicular segment. Numeric quiz.
-- [ ] Q2 (i), (ii) vector triple product proofs: text-only, or vectors a, b, c with b×c shown.
-- [ ] Q3 plane through 3 points: `points` + `planes`. Q5 plane through the intersection of two planes: `planes`.
-- [ ] Q4 altitudes concurrent: `triangle` + 3 altitude segments meeting at H.
-- [ ] Q6, Q7, Q8 numeric |(a×b)×c| etc.: vectors scene + numeric quiz.
-- [ ] Q9 coplanarity, Q10 tetrahedron volume (reuse `parallelepiped` and draw the tetrahedron edges inside it), Q11 four-vector identity (text-only).
-- [ ] **Verification test:** compute every numeric answer with small vector helpers and compare.
+- [x] Q1 (i) skew lines and (ii) distance between AB and CD: 3D with the `twoLines`/`extraLines` primitives plus a common-perpendicular segment. Numeric quiz.
+- [x] Q2 (i), (ii) vector triple product proofs: text-only, or vectors a, b, c with b×c shown.
+- [x] Q3 plane through 3 points: `points` + `planes`. Q5 plane through the intersection of two planes: `planes`.
+- [x] Q4 altitudes concurrent: `triangle` + 3 altitude segments meeting at H.
+- [x] Q6, Q7, Q8 numeric |(a×b)×c| etc.: vectors scene + numeric quiz.
+- [x] Q9 coplanarity, Q10 tetrahedron volume (reuse `parallelepiped` and draw the tetrahedron edges inside it), Q11 four-vector identity (text-only).
+- [x] **Verification test:** compute every numeric answer with small vector helpers and compare.
+- *Done notes:*
+  - No new scene primitives were needed. `scene.extent` plus `planes` (origin, size), `extraLines`, `points`, `vectors`, `triangle` and `parallelepiped` cover every scene. Q2 (i), (ii), Q8 and Q11 are text-only.
+  - Cross-product expansions are generated from the numbers.
+  - `tests/product-of-vectors.test.mjs` checks the transcribed inputs, every numeric answer, every MCQ distractor, the scene geometry (perpendicular feet, altitudes meeting at O, coplanar points, results lying in their planes) and the general identities at random vectors.
+  - The page uses the generated shell from `core/shell.js`. `sw.js` cache is at v4.
 
 ## Task 4: Trigonometry up to Transformations (`maths/trigonometry-transformations/`), 34 entries, text-only
 

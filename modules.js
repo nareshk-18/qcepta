@@ -64,5 +64,17 @@ export const MODULES = [
     path: './maths/matrices/',
     preview: 'matrices',
     visual: 'text' // worked solutions without a 3D scene
+  },
+  {
+    id: 'product-of-vectors',
+    title: 'Product of Vectors',
+    subject: 'Mathematics',
+    category: 'Vectors',
+    problemCount: 13,
+    description:
+      'Skew-line distances, planes through points, vector triple products and box products, with 3D scenes where the geometry helps.',
+    tags: ['Skew Lines', 'Triple Products', 'Tetrahedron Volume'],
+    path: './maths/product-of-vectors/',
+    preview: 'product-of-vectors'
   }
 ];
