@@ -460,6 +460,78 @@
       .content-grid { grid-template-columns: 1fr; }
       .visual-card { position: static; }
     }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--blue);
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+    .home-link:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      .sidebar {
+        padding: 14px 12px;
+        gap: 12px;
+      }
+      .brand {
+        padding-bottom: 10px;
+      }
+      .nav-list {
+        display: flex;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 4px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav-item {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 175px;
+        max-width: 220px;
+        padding: 8px 10px;
+        scroll-snap-align: start;
+        background: var(--card);
+        border-color: var(--border);
+      }
+      .progress-box {
+        padding: 10px 12px;
+      }
+      .main {
+        padding: 14px 12px 32px;
+        gap: 14px;
+      }
+      .card {
+        padding: 14px 16px;
+        border-radius: 12px;
+      }
+      .q-text {
+        font-size: 1rem;
+      }
+      canvas#scene3d {
+        height: 270px;
+      }
+      .btn, .theme-btn {
+        min-height: 40px;
+      }
+      .footer-nav {
+        gap: 10px;
+      }
+      .footer-nav .btn {
+        flex: 1;
+        text-align: center;
+      }
+      .math-block {
+        padding: 8px 10px;
+        font-size: 0.95rem;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
   </style>
 </head>
 <body>
@@ -468,6 +540,7 @@
     <aside class="sidebar">
       <div class="brand">
         <div>
+          <a class="home-link" href="../../">← qcepta</a>
           <div class="brand-title">3D Geometry Lab</div>
           <div class="brand-sub">Direction Cosines &amp; Ratios</div>
         </div>
@@ -516,7 +589,7 @@
 
           <div class="canvas-controls">
             <div id="layer-toggles" class="ctrl-group"></div>
-            <span>Drag to rotate • Scroll to zoom</span>
+            <span>Drag to rotate • Pinch or scroll to zoom</span>
           </div>
 
           <div id="visual-legend" class="legend"></div>

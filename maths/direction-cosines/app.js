@@ -870,23 +870,72 @@ function drawScene() {
   }
 }
 
-// Mouse / Touch Drag & Scroll Zoom
+// Mouse / Touch Drag, Pinch & Scroll Zoom
+const activePointers = new Map();
+let pinchStartDist = null;
+let pinchStartZoom = zoom;
+
+const getPinchDistance = () => {
+  const pts = Array.from(activePointers.values());
+  if (pts.length < 2) return null;
+  const dx = pts[0].x - pts[1].x;
+  const dy = pts[0].y - pts[1].y;
+  return Math.hypot(dx, dy);
+};
+
 canvas.addEventListener('pointerdown', (e) => {
-  dragging = true;
-  lastX = e.clientX;
-  lastY = e.clientY;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
+  if (activePointers.size === 1) {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    pinchStartDist = null;
+  } else if (activePointers.size === 2) {
+    dragging = false;
+    pinchStartDist = getPinchDistance();
+    pinchStartZoom = zoom;
+  }
 });
+
 canvas.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (activePointers.size === 2 && pinchStartDist) {
+    const dist = getPinchDistance();
+    if (dist) {
+      zoom = Math.max(0.6, Math.min(2.0, pinchStartZoom * (dist / pinchStartDist)));
+      drawScene();
+    }
+    return;
+  }
+
+  if (!dragging || activePointers.size !== 1) return;
   yaw += (e.clientX - lastX) * 0.01;
   pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - lastY) * 0.01));
   lastX = e.clientX;
   lastY = e.clientY;
   drawScene();
 });
-canvas.addEventListener('pointerup', () => { dragging = false; });
-canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+const endPointer = (e) => {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) {
+    pinchStartDist = null;
+  }
+  if (activePointers.size === 1) {
+    const [remaining] = activePointers.values();
+    dragging = true;
+    lastX = remaining.x;
+    lastY = remaining.y;
+  } else {
+    dragging = false;
+  }
+};
+
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   zoom = Math.max(0.6, Math.min(2.0, zoom - e.deltaY * 0.001));
