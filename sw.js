@@ -14,6 +14,7 @@ const PRECACHE = [
   './',
   './index.html',
   './modules.js',
+  './core/formulas.js',
   './core/math.js',
   './core/matrix.js',
   './core/nav.js',

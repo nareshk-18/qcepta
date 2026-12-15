@@ -1,7 +1,8 @@
 import { Scene3DRenderer } from './scene3d.js';
 import { checkQuizAnswer, resolveQuiz } from './quiz.js';
-import { renderMathIn } from './math.js';
+import { renderMathIn, tex } from './math.js';
 import { resolveStepLayers } from './steps.js';
+import { getModuleFormulas } from './formulas.js';
 import { safeGet, safeSet, readIdList } from './storage.js';
 import { registerOffline } from './offline.js';
 import { buildShell } from './shell.js';
@@ -73,6 +74,13 @@ export function initViewer(moduleData) {
   const btnMobPrev = document.getElementById('btn-mob-prev');
   const btnMobNextStep = document.getElementById('btn-mob-next-step');
   const btnMobNext = document.getElementById('btn-mob-next');
+  const btnFormulas = document.getElementById('btn-formulas');
+  const formulaDrawer = document.getElementById('formula-drawer');
+  const formulaBackdrop = document.getElementById('formula-backdrop');
+  const formulaBody = document.getElementById('formula-body');
+  const btnCloseFormulas = document.getElementById('btn-close-formulas');
+  const visualCard = document.getElementById('visual-card');
+  const btnExpandCanvas = document.getElementById('btn-expand-canvas');
   const btnResetCam = document.getElementById('btn-reset-cam');
   const btnViewIso = document.getElementById('btn-view-iso');
   const btnViewXy = document.getElementById('btn-view-xy');
@@ -288,6 +296,56 @@ export function initViewer(moduleData) {
     progressFill.style.width = `${(completedSet.size / questions.length) * 100}%`;
   }
 
+  // Quick Formula Sheet drawer
+  const openFormulas = () => {
+    if (!formulaDrawer || !formulaBackdrop) return;
+    if (formulaBody && !formulaBody.dataset.loaded) {
+      const groups = moduleData.formulas || getModuleFormulas(moduleId);
+      formulaBody.innerHTML = groups.map((g) => `
+        <div class="formula-group">
+          <div class="formula-group-title">${g.title}</div>
+          ${g.items.map((it) => `
+            <div class="formula-item">
+              <div class="formula-label">${it.label}</div>
+              <div>${tex(it.tex, true)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+      renderMathIn(formulaBody);
+      formulaBody.dataset.loaded = '1';
+    }
+    formulaDrawer.hidden = false;
+    formulaBackdrop.hidden = false;
+  };
+  const closeFormulas = () => {
+    if (formulaDrawer) formulaDrawer.hidden = true;
+    if (formulaBackdrop) formulaBackdrop.hidden = true;
+  };
+  if (btnFormulas) btnFormulas.addEventListener('click', openFormulas);
+  if (btnCloseFormulas) btnCloseFormulas.addEventListener('click', closeFormulas);
+  if (formulaBackdrop) formulaBackdrop.addEventListener('click', closeFormulas);
+
+  // Canvas Fullscreen expand
+  const setExpanded = (next) => {
+    if (!visualCard || !btnExpandCanvas) return;
+    visualCard.classList.toggle('expanded', next);
+    btnExpandCanvas.textContent = next ? '✕' : '⤢';
+    btnExpandCanvas.title = next ? 'Exit fullscreen' : 'Expand visual to fullscreen';
+    drawCurrentScene();
+  };
+  if (btnExpandCanvas && visualCard) {
+    btnExpandCanvas.addEventListener('click', () => {
+      setExpanded(!visualCard.classList.contains('expanded'));
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeFormulas();
+    if (visualCard?.classList.contains('expanded')) setExpanded(false);
+  });
+
   // First-visit onboarding tip
   if (onboardingTip && !safeGet('qcepta_tip_dismissed')) {
     onboardingTip.hidden = false;
@@ -359,8 +417,13 @@ export function initViewer(moduleData) {
       prevGroup = s.group || null;
       const div = document.createElement('div');
       div.className = `step-box ${hidden ? 'hidden-step' : ''} ${isActive ? 'active-step' : ''}`;
+      const legendColors = (activeOverrides?.legend || q.legend || []).map((l) => legendColor(l.color));
+      const dotColor = s.dot || (s.layers && Object.values(s.layers).some(Boolean)
+        ? (legendColors[idx % legendColors.length] || 'var(--accent)')
+        : null);
+      const dotHtml = dotColor ? `<span class="step-dot" style="background:${dotColor}"></span>` : '';
       div.innerHTML = `
-        <div class="step-title">${s.title}</div>
+        <div class="step-title">${dotHtml}${s.title}</div>
         <div class="step-body">${s.body}</div>
       `;
       if (isActive) activeEl = div;

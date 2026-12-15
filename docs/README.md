@@ -24,3 +24,4 @@ Detailed, task-by-task implementation plans for each feature milestone in **qcep
 | 12 | Step-to-Graph Feedback & Toolbar Polish | [12-step-feedback-and-toolbar-polish.md](plans/12-step-feedback-and-toolbar-polish.md) | Done |
 | 13 | Mobile Question Drawer & Sticky Thumb Bar | [13-mobile-drawer-and-sticky-bar.md](plans/13-mobile-drawer-and-sticky-bar.md) | Done |
 | 14 | Home Hub Continue Learning & Review Filter | [14-hub-continue-and-review-filter.md](plans/14-hub-continue-and-review-filter.md) | Done |
+| 15 | Quick Formula Sheet & Canvas Expand | [15-formula-sheet-and-canvas-expand.md](plans/15-formula-sheet-and-canvas-expand.md) | Done |

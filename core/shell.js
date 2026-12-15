@@ -57,6 +57,7 @@ export function shellMarkup(moduleData) {
           <span id="q-badge" class="badge">Question 1</span>
           <div class="q-actions">
             <button id="btn-practice-mode" class="btn btn-sm mode-pill" type="button" title="Switch between Study and Practice mode">Study | Practice</button>
+            <button id="btn-formulas" class="btn btn-sm" type="button" title="Open Quick Formula Sheet">∑ Formulas</button>
             <button id="btn-copy-link" class="btn btn-sm" type="button" title="Copy direct link to this question">🔗 Copy</button>
             <label class="check-label check-review">
               <input id="chk-review" type="checkbox" />
@@ -72,10 +73,13 @@ export function shellMarkup(moduleData) {
       </section>
 
       <div class="content-grid">
-        <section class="card visual-card">
+        <section id="visual-card" class="card visual-card">
           <div class="visual-head">
             <h2 class="card-title">Interactive 3D Visual</h2>
-            <button id="btn-reset-cam" class="btn btn-sm" type="button">Reset View</button>
+            <div class="visual-head-actions">
+              <button id="btn-reset-cam" class="btn btn-sm" type="button">Reset View</button>
+              <button id="btn-expand-canvas" class="btn btn-sm" type="button" title="Expand visual to fullscreen">⤢</button>
+            </div>
           </div>
 
           <div class="cam-toolbar">
@@ -136,6 +140,15 @@ export function shellMarkup(moduleData) {
         <button id="btn-mob-next-step" class="btn btn-primary btn-sm" type="button">Next Step</button>
         <button id="btn-mob-next" class="btn btn-sm" type="button">Next →</button>
       </div>
+
+      <div id="formula-backdrop" class="formula-backdrop" hidden></div>
+      <aside id="formula-drawer" class="formula-drawer" aria-label="Quick Formula Sheet" hidden>
+        <div class="formula-drawer-head">
+          <h2 class="card-title">Quick Formula Sheet</h2>
+          <button id="btn-close-formulas" class="btn btn-sm" type="button" aria-label="Close formulas">✕</button>
+        </div>
+        <div id="formula-body" class="formula-body"></div>
+      </aside>
     </main>`;
 }
 
