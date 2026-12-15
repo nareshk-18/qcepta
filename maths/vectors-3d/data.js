@@ -10,6 +10,34 @@ export const MODULE_DATA = {
       shortTitle: 'Dot Product & Angle',
       tag: 'Dot Product • Angle',
       question: 'Find the angle θ between vectors a = (1, 1, 0) and b = (0, 1, 1).',
+      concept: {
+        title: 'How the Dot Product Formula Is Derived (Law of Cosines)',
+        why: `The dot product ${tex('\\vec{a}\\cdot\\vec{b} = a_1 b_1 + a_2 b_2 + a_3 b_3')} looks like an arbitrary sum of products—until you derive it from the <strong>Law of Cosines</strong> on the triangle formed by ${tex('\\vec{a}')}, ${tex('\\vec{b}')}, and ${tex('\\vec{a} - \\vec{b}')}!`,
+        formulaWhy: `Why does ${tex('a_1 b_1 + a_2 b_2 + a_3 b_3 = |\\vec{a}||\\vec{b}|\\cos\\theta')}?`,
+        derivationSteps: [
+          `Law of Cosines on the triangle: ${tex('|\\vec{a}-\\vec{b}|^2 = |\\vec{a}|^2 + |\\vec{b}|^2 - 2|\\vec{a}||\\vec{b}|\\cos\\theta')}.`,
+          `Expand LHS in coordinates: ${tex('(a_1-b_1)^2 + (a_2-b_2)^2 + (a_3-b_3)^2 = |\\vec{a}|^2 + |\\vec{b}|^2 - 2(a_1b_1+a_2b_2+a_3b_3)')}.`,
+          `Cancel ${tex('|\\vec{a}|^2 + |\\vec{b}|^2')} and divide by ${tex('-2')} to get ${tex('a_1b_1+a_2b_2+a_3b_3 = |\\vec{a}||\\vec{b}|\\cos\\theta')}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'diagram',
+        title: 'Triangle Behind the Dot Product',
+        svg: `<svg viewBox="0 0 300 150" width="300" height="150" role="img" aria-label="Triangle formed by vectors a, b, and a - b with angle theta">
+          <line x1="40" y1="120" x2="250" y2="120" stroke="var(--green)" stroke-width="2.5"/>
+          <line x1="40" y1="120" x2="175" y2="35" stroke="var(--blue)" stroke-width="2.5"/>
+          <line x1="175" y1="35" x2="250" y2="120" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 3"/>
+          <path d="M 78,120 A 38,38 0 0 0 71,100" fill="none" stroke="var(--rose)" stroke-width="2.2"/>
+          <text x="84" y="109" fill="var(--rose)" font-size="13" font-weight="700">θ</text>
+          <text x="95" y="70" fill="var(--blue)" font-size="13" font-weight="700">a</text>
+          <text x="145" y="138" fill="var(--green)" font-size="13" font-weight="700">b</text>
+          <text x="218" y="74" fill="var(--amber)" font-size="13" font-weight="700">a − b</text>
+        </svg>`,
+        callouts: [
+          { label: 'Algebraic side', detail: 'Expanding |a − b|² leaves −2(a₁b₁ + a₂b₂ + a₃b₃).', color: 'blue' },
+          { label: 'Geometric side', detail: 'Law of Cosines leaves −2|a||b| cos θ.', color: 'green' }
+        ]
+      },
       quiz: {
         type: 'numeric',
         prompt: 'Enter the angle θ in degrees:',

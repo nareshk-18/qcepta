@@ -10,6 +10,25 @@ export const MODULE_DATA = {
       shortTitle: 'Ray & 4 Cube Diagonals',
       tag: 'Cube Geometry • Identity',
       question: 'If a ray makes the angles α, β, γ and δ with four diagonals of a cube, then find cos²α + cos²β + cos²γ + cos²δ.',
+      concept: {
+        title: 'Why l² + m² + n² = 1 & Why Dot Product Gives cos θ',
+        why: `Instead of memorizing ${tex('\\cos\\theta = l_1 l_2 + m_1 m_2 + n_1 n_2')}, remember that direction cosines ${tex('(l, m, n)')} are literally the coordinates of a <strong>unit vector</strong> along the ray!`,
+        formulaWhy: `Both formulas follow from 3D Pythagoras and the Law of Cosines:`,
+        derivationSteps: [
+          `A unit vector ${tex('\\hat{u} = (l, m, n)')} has length ${tex('1')}, so 3D Pythagoras gives ${tex('l^2 + m^2 + n^2 = 1')}.`,
+          `The angle ${tex('\\theta')} between two unit vectors ${tex('\\hat{u}_1, \\hat{u}_2')} satisfies ${tex('\\cos\\theta = \\hat{u}_1 \\cdot \\hat{u}_2 = l_1 l_2 + m_1 m_2 + n_1 n_2')}.`,
+          `For a cube's 4 diagonals, ${tex('(\\pm 1, \\pm 1, \\pm 1)/\\sqrt{3}')} are unit vectors whose mixed sign terms cancel when squared and added.`
+        ]
+      },
+      conceptVisual: {
+        type: 'flow',
+        title: 'Why Symmetry Locks the Sum at 4/3',
+        nodes: [
+          { title: 'Unit Ray Vector', expr: tex('l^2 + m^2 + n^2 = 1', true), via: '3D Pythagoras on unit length', tone: 'blue' },
+          { title: '4 Unit Diagonals', expr: tex('\\frac{(\\pm 1,\\; \\pm 1,\\; \\pm 1)}{\\sqrt{3}}', true), via: 'Dot product gives cos α, cos β, cos γ, cos δ', tone: 'green' },
+          { title: 'Square & Add', expr: tex('\\frac{4(l^2+m^2+n^2)}{3} = \\frac{4}{3}', true), note: 'Cross terms 2lm, 2mn, 2nl appear twice with + and twice with −', tone: 'amber' }
+        ]
+      },
       quiz: { type: 'numeric', prompt: 'Enter cos²α + cos²β + cos²γ + cos²δ (e.g. 4/3):', correct: 4 / 3, tolerance: 0.02 },
       scene: {
         axes: 1.5,

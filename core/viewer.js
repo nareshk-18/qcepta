@@ -1,4 +1,5 @@
 import { Scene3DRenderer } from './scene3d.js';
+import { renderConceptVisual, renderConceptPrimer } from './concept.js';
 import { checkQuizAnswer, resolveQuiz } from './quiz.js';
 import { renderMathIn, tex } from './math.js';
 import { resolveStepLayers } from './steps.js';
@@ -32,6 +33,7 @@ export function initViewer(moduleData) {
   let layerState = {};
   let activeOverrides = null;
   let sandboxValues = {};
+  let activeVisualTab = 'concept';
   const validIds = new Set(questions.map((q) => q.id));
   const completedSet = new Set(readIdList(storageKey).filter((id) => validIds.has(id)));
   const reviewSet = new Set(readIdList(reviewKey).filter((id) => validIds.has(id)));
@@ -80,6 +82,12 @@ export function initViewer(moduleData) {
   const formulaBody = document.getElementById('formula-body');
   const btnCloseFormulas = document.getElementById('btn-close-formulas');
   const visualCard = document.getElementById('visual-card');
+  const visualModeTabs = document.getElementById('visual-mode-tabs');
+  const tabConceptVisual = document.getElementById('tab-concept-visual');
+  const tabGraphVisual = document.getElementById('tab-graph-visual');
+  const conceptVisualPane = document.getElementById('concept-visual-pane');
+  const graphVisualPane = document.getElementById('graph-visual-pane');
+  const conceptPrimer = document.getElementById('concept-primer');
   const btnExpandCanvas = document.getElementById('btn-expand-canvas');
   const btnResetCam = document.getElementById('btn-reset-cam');
   const btnViewIso = document.getElementById('btn-view-iso');
@@ -141,15 +149,56 @@ export function initViewer(moduleData) {
     );
   }
 
+  function setVisualTab(tab) {
+    activeVisualTab = tab;
+    const isConcept = tab === 'concept';
+    if (tabConceptVisual) {
+      tabConceptVisual.classList.toggle('active', isConcept);
+      tabConceptVisual.setAttribute('aria-selected', String(isConcept));
+    }
+    if (tabGraphVisual) {
+      tabGraphVisual.classList.toggle('active', !isConcept);
+      tabGraphVisual.setAttribute('aria-selected', String(!isConcept));
+    }
+    if (conceptVisualPane) conceptVisualPane.hidden = !isConcept;
+    if (graphVisualPane) graphVisualPane.hidden = isConcept;
+    if (btnResetCam) btnResetCam.hidden = isConcept;
+    if (!isConcept) drawCurrentScene();
+  }
+
+  if (tabConceptVisual) tabConceptVisual.addEventListener('click', () => setVisualTab('concept'));
+  if (tabGraphVisual) tabGraphVisual.addEventListener('click', () => setVisualTab('graph'));
+
   /** Show or hide the visual card, and lock the camera for 2D scenes. */
   function applyVisualMode(q) {
     const hasScene = Boolean(q.scene);
-    if (contentGrid) contentGrid.classList.toggle('no-visual', !hasScene);
+    const hasConceptVisual = Boolean(q.conceptVisual);
+    const hasAnyVisual = hasScene || hasConceptVisual;
+    if (contentGrid) contentGrid.classList.toggle('no-visual', !hasAnyVisual);
     canvas.tabIndex = hasScene ? 0 : -1;
     const lock = hasScene && q.scene.view === 'xy' ? 'xy' : null;
     renderer.setViewLock(lock);
     rotateOnlyButtons.forEach((b) => { b.hidden = Boolean(lock); });
-    if (visualHeading) visualHeading.textContent = lock ? 'Interactive 2D Visual' : 'Interactive 3D Visual';
+
+    if (visualModeTabs) visualModeTabs.hidden = !(hasScene && hasConceptVisual);
+
+    if (hasConceptVisual) {
+      renderConceptVisual(conceptVisualPane, q.conceptVisual);
+    } else if (conceptVisualPane) {
+      conceptVisualPane.innerHTML = '';
+    }
+
+    if (hasConceptVisual && hasScene) {
+      if (visualHeading) visualHeading.textContent = 'Concept & Graph Visuals';
+      setVisualTab('concept');
+    } else if (hasConceptVisual) {
+      if (visualHeading) visualHeading.textContent = 'Concept & Derivation Visual';
+      setVisualTab('concept');
+    } else {
+      if (visualHeading) visualHeading.textContent = lock ? 'Interactive 2D Visual' : 'Interactive 3D Visual';
+      setVisualTab('graph');
+    }
+
     if (canvasHint) {
       canvasHint.textContent = lock
         ? 'Pinch or Ctrl+scroll to zoom • +/− keys when focused'
@@ -424,6 +473,7 @@ export function initViewer(moduleData) {
       const dotHtml = dotColor ? `<span class="step-dot" style="background:${dotColor}"></span>` : '';
       div.innerHTML = `
         <div class="step-title">${dotHtml}${s.title}</div>
+        ${s.why ? `<div class="step-why"><strong>Why:</strong> ${s.why}</div>` : ''}
         <div class="step-body">${s.body}</div>
       `;
       if (isActive) activeEl = div;
@@ -644,6 +694,7 @@ export function initViewer(moduleData) {
     });
 
     renderLegend(q.legend);
+    renderConceptPrimer(conceptPrimer, q.concept || null);
 
     intuitionBox.innerHTML = q.intuition;
     renderMathIn(intuitionBox);

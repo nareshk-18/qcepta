@@ -82,7 +82,15 @@ export function shellMarkup(moduleData) {
             </div>
           </div>
 
-          <div class="cam-toolbar">
+          <div id="visual-mode-tabs" class="visual-mode-tabs" role="tablist" aria-label="Visual representation" hidden>
+            <button id="tab-concept-visual" class="visual-tab active" type="button" role="tab" aria-selected="true">Concept &amp; Derivation</button>
+            <button id="tab-graph-visual" class="visual-tab" type="button" role="tab" aria-selected="false">Graph / Scene</button>
+          </div>
+
+          <div id="concept-visual-pane" class="concept-visual-pane" hidden></div>
+
+          <div id="graph-visual-pane">
+            <div class="cam-toolbar">
             <div class="cam-group" aria-label="Camera presets">
               <button id="btn-view-iso" class="btn btn-sm" type="button">Iso</button>
               <button id="btn-view-xy" class="btn btn-sm" type="button">XY</button>
@@ -106,8 +114,9 @@ export function shellMarkup(moduleData) {
             <span>Drag to rotate • Pinch or Ctrl+scroll to zoom • Arrow keys when focused</span>
           </div>
 
-          <div id="visual-legend" class="legend"></div>
-          <div id="sandbox-container"></div>
+            <div id="visual-legend" class="legend"></div>
+            <div id="sandbox-container"></div>
+          </div>
         </section>
 
         <section class="card">
@@ -123,6 +132,7 @@ export function shellMarkup(moduleData) {
             </div>
           </div>
 
+          <div id="concept-primer" class="concept-primer-wrap" hidden></div>
           <div id="quiz-container"></div>
           <div id="steps-container" class="steps-container"></div>
           <div id="answer-banner" class="answer-banner"></div>

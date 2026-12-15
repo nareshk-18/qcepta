@@ -240,6 +240,40 @@ const systemQuestions = romans.map((r, idx) => {
       point: { coords: solCoords, label: `(${solCoords.join(',')})` },
       extent: maxCoord
     }),
+    concept: {
+      title: "How Cramer's Rule & Matrix Inversion Are Derived",
+      why: `Instead of memorizing ${tex('x = \\Delta_1 / \\Delta')}, view ${tex('AX = B')} as a linear combination of columns: ${tex('x\\vec{c}_1 + y\\vec{c}_2 + z\\vec{c}_3 = B')}.`,
+      formulaWhy: `Why does replacing column 1 of ${tex('A')} with ${tex('B')} give ${tex('x\\Delta')}? Because determinants are linear in each column and vanish when two columns match:`,
+      derivationSteps: [
+        `Replace ${tex('\\vec{c}_1')} by ${tex('B = x\\vec{c}_1 + y\\vec{c}_2 + z\\vec{c}_3')} inside ${tex('\\Delta_1 = \\det[B\\;\\vec{c}_2\\;\\vec{c}_3]')}.`,
+        `Split by linearity: ${tex('x\\det[\\vec{c}_1\\;\\vec{c}_2\\;\\vec{c}_3] + y\\det[\\vec{c}_2\\;\\vec{c}_2\\;\\vec{c}_3] + z\\det[\\vec{c}_3\\;\\vec{c}_2\\;\\vec{c}_3]')}.`,
+        `The ${tex('y')} and ${tex('z')} determinants have repeated columns, so they are ${tex('0')}, leaving ${tex('\\Delta_1 = x\\Delta \\implies x = \\Delta_1/\\Delta')}.`
+      ]
+    },
+    conceptVisual: {
+      type: 'matrix-grid',
+      title: "Why Replacing Column 1 Isolates x (Cramer's Rule)",
+      stages: [
+        {
+          label: 'Original Δ = det(A)',
+          badge: `Δ = ${delta}`,
+          tone: 'blue',
+          determinant: true,
+          rows: s.A.map((row) => row.map((v) => String(v))),
+          highlightCols: [0],
+          note: 'Column 1 is c₁.'
+        },
+        {
+          label: 'Replace C₁ with B',
+          badge: `Δ₁ = ${det3(replaceColumn(s.A, 0, s.b))}`,
+          tone: 'amber',
+          determinant: true,
+          rows: replaceColumn(s.A, 0, s.b).map((row) => row.map((v) => String(v))),
+          highlightCols: [0],
+          note: 'Since B = x·c₁ + y·c₂ + z·c₃, the y and z parts vanish, leaving Δ₁ = x·Δ.'
+        }
+      ]
+    },
     legend: planeLegend(`Unique Intersection (${solCoords.join(', ')})`),
     toggles: planeToggles,
     quiz: {
@@ -268,6 +302,46 @@ export const MODULE_DATA = {
       shortTitle: 'A⁻¹ = adj A / det A',
       tag: 'Inverse • Proof',
       question: 'If \\(A = \\begin{bmatrix} a_1 & b_1 & c_1 \\\\ a_2 & b_2 & c_2 \\\\ a_3 & b_3 & c_3 \\end{bmatrix}\\) is a non-singular matrix, then show that A is invertible and \\(A^{-1} = \\dfrac{\\operatorname{adj} A}{\\det A}\\).',
+      concept: {
+        title: 'Why the Adjoint Is Transposed & Why A⁻¹ = adj(A)/det(A)',
+        why: `To invert ${tex('A')}, we need a matrix ${tex('M')} such that ${tex('A M = I')}. Expanding ${tex('\\det A')} along row ${tex('i')} multiplies row ${tex('i')} by its own cofactors to give ${tex('\\det A')}, while multiplying row ${tex('i')} by a different row's cofactors gives ${tex('0')}.`,
+        formulaWhy: `Transposing the cofactor matrix puts row ${tex('i')}'s cofactors into column ${tex('i')} of ${tex('\\operatorname{adj} A')}, so matrix multiplication ${tex('A \\cdot \\operatorname{adj} A')} lines up every row with its own cofactors on the diagonal:`,
+        derivationSteps: [
+          `Diagonal entry ${tex('(i, i)')}: row ${tex('i')} × row ${tex('i')} cofactors = ${tex('\\det A')}.`,
+          `Off-diagonal entry ${tex('(i, j)')}: row ${tex('i')} × row ${tex('j')} cofactors = determinant with two equal rows = ${tex('0')}.`,
+          `Therefore ${tex('A(\\operatorname{adj} A) = (\\det A)I')}; dividing by ${tex('\\det A \\neq 0')} gives ${tex('A^{-1} = \\frac{\\operatorname{adj} A}{\\det A}')}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'matrix-grid',
+        title: 'How A · adj(A) Produces (det A)·I',
+        stages: [
+          {
+            label: 'A (Row 1)',
+            badge: 'Elements',
+            tone: 'blue',
+            rows: [['a₁', 'b₁', 'c₁'], ['a₂', 'b₂', 'c₂'], ['a₃', 'b₃', 'c₃']],
+            highlightRows: [0],
+            note: 'Row 1 of A pairs with columns of adj(A).'
+          },
+          {
+            label: 'adj(A) = Cofactorsᵀ',
+            badge: 'Transposed!',
+            tone: 'green',
+            rows: [['A₁', 'A₂', 'A₃'], ['B₁', 'B₂', 'B₃'], ['C₁', 'C₂', 'C₃']],
+            highlightCols: [0],
+            note: 'Column 1 holds Row 1 cofactors → gives det A; Columns 2, 3 give 0.'
+          },
+          {
+            label: 'Product A·adj(A)',
+            badge: '(det A)·I',
+            tone: 'amber',
+            rows: [['det A', '0', '0'], ['0', 'det A', '0'], ['0', '0', 'det A']],
+            highlightRows: [0],
+            note: 'Only the diagonal survives; off-diagonals are 0.'
+          }
+        ]
+      },
       quiz: {
         type: 'mcq',
         prompt: 'What is the product A · (adj A)?',
@@ -277,6 +351,7 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Write down adj A',
+          why: 'Transposing the cofactor matrix places row i cofactors into column i so A·adj(A) pairs matching rows.',
           body: `<p>Let ${tex('A_i, B_i, C_i')} be the cofactors of ${tex('a_i, b_i, c_i')}. The adjoint is the transpose of the cofactor matrix:</p>`
             + D('\\operatorname{adj} A = \\begin{bmatrix} A_1 & A_2 & A_3 \\\\ B_1 & B_2 & B_3 \\\\ C_1 & C_2 & C_3 \\end{bmatrix}')
         },
@@ -451,6 +526,49 @@ export const MODULE_DATA = {
       shortTitle: '= (a + b + c)³',
       tag: 'Determinant • Row Operations',
       question: `Show that \\(${V([['a-b-c', '2a', '2a'], ['2b', 'b-c-a', '2b'], ['2c', '2c', 'c-a-b']])} = (a+b+c)^3\\).`,
+      concept: {
+        title: 'Why Row/Column Operations Beat Brute-Force Expansion',
+        why: `Expanding a 3×3 determinant with ${tex('a, b, c')} directly produces 18+ messy terms. Instead, notice every column sums to ${tex('(a+b+c)')}. Adding rows into ${tex('R_1')} preserves the determinant while factoring out ${tex('(a+b+c)')} immediately.`,
+        formulaWhy: `Adding a multiple of one row to another (${tex('R_1 \\to R_1 + R_2 + R_3')}) never changes a determinant's value, and subtracting columns (${tex('C_2 - C_1, C_3 - C_1')}) creates zeros so only the main diagonal remains.`,
+        derivationSteps: [
+          `Check column sums: ${tex('(a-b-c)+2b+2c = a+b+c')} in every column.`,
+          `Factor ${tex('(a+b+c)')} from ${tex('R_1')} to leave ${tex('[1, 1, 1]')}.`,
+          `Subtract ${tex('C_1')} from ${tex('C_2, C_3')} to turn the determinant lower-triangular.`
+        ]
+      },
+      conceptVisual: {
+        type: 'matrix-grid',
+        title: 'Visualizing the Determinant Collapse',
+        stages: [
+          {
+            label: '1. Original',
+            badge: 'Col sum = a+b+c',
+            tone: 'blue',
+            determinant: true,
+            rows: [['a−b−c', '2a', '2a'], ['2b', 'b−c−a', '2b'], ['2c', '2c', 'c−a−b']],
+            highlightRows: [0],
+            note: 'Add R₂ + R₃ into R₁.'
+          },
+          {
+            label: '2. Factor (a+b+c)',
+            badge: 'R₁ = [1, 1, 1]',
+            tone: 'green',
+            determinant: true,
+            rows: [['1', '1', '1'], ['2b', 'b−c−a', '2b'], ['2c', '2c', 'c−a−b']],
+            highlightRows: [0],
+            note: 'Subtract C₁ from C₂ and C₃ to make zeros.'
+          },
+          {
+            label: '3. Lower Triangular',
+            badge: 'Multiply diagonal',
+            tone: 'amber',
+            determinant: true,
+            rows: [['1', '0', '0'], ['2b', '−(a+b+c)', '0'], ['2c', '0', '−(a+b+c)']],
+            highlightCols: [1, 2],
+            note: 'Product of diagonal = (a+b+c)² · (a+b+c) = (a+b+c)³.'
+          }
+        ]
+      },
       quiz: {
         type: 'numeric',
         prompt: 'Check the identity: evaluate the determinant when a = 1, b = 2, c = 3.',

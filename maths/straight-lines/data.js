@@ -37,6 +37,39 @@ export const MODULE_DATA = {
       shortTitle: 'Circumcentre: (−2,3), (2,−1), (4,0)',
       tag: 'Circumcentre • Vertices',
       question: R`Find the circumcentre of the triangle with vertices \(A(-2, 3)\), \(B(2, -1)\) and \(C(4, 0)\).`,
+      concept: {
+        title: 'Why Equating SA² = SB² = SC² Finds the Circumcentre',
+        why: `The circumcentre ${T('S(x, y)')} is the centre of the unique circle passing through ${T('A')}, ${T('B')}, and ${T('C')}. Every point on that circle has the exact same distance ${T('R')} from ${T('S')}, so ${T('SA = SB = SC')}.`,
+        formulaWhy: `Why square the distances (${T('SA^2 = SB^2')})? By Pythagoras, ${T('SA = \\sqrt{(x-x_1)^2 + (y-y_1)^2}')}, so squaring removes the square roots and cancels ${T('x^2 + y^2')} on both sides—turning a quadratic equation into a straight line (the perpendicular bisector of ${T('AB')})!`,
+        derivationSteps: [
+          `Set ${T('SA^2 = SB^2')}: ${T('(x-x_1)^2+(y-y_1)^2 = (x-x_2)^2+(y-y_2)^2')}.`,
+          `Expand: ${T('x^2 + y^2')} cancels on both sides, leaving a linear equation in ${T('x, y')}.`,
+          `Intersecting two such lines (${T('SA^2=SB^2')} and ${T('SB^2=SC^2')}) pins down ${T('S')}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'diagram',
+        title: 'Circumcircle: Equal Radii from S',
+        svg: `<svg viewBox="0 0 280 180" width="280" height="180" role="img" aria-label="Circle passing through A, B, C with centre S and equal radii R">
+          <circle cx="140" cy="90" r="68" fill="rgba(56,189,248,0.06)" stroke="var(--blue)" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <polygon points="82,55 198,55 155,156" fill="rgba(99,102,241,0.10)" stroke="var(--blue)" stroke-width="2"/>
+          <line x1="140" y1="90" x2="82" y2="55" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="140" y1="90" x2="198" y2="55" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="140" y1="90" x2="155" y2="156" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="140" cy="90" r="4.5" fill="var(--rose)"/>
+          <text x="147" y="88" fill="var(--rose)" font-size="12" font-weight="700">S</text>
+          <text x="68" y="50" fill="var(--blue)" font-size="12" font-weight="700">A</text>
+          <text x="202" y="50" fill="var(--blue)" font-size="12" font-weight="700">B</text>
+          <text x="158" y="170" fill="var(--blue)" font-size="12" font-weight="700">C</text>
+          <text x="103" y="82" fill="var(--amber)" font-size="11" font-weight="700">R</text>
+          <text x="168" y="82" fill="var(--amber)" font-size="11" font-weight="700">R</text>
+          <text x="150" y="128" fill="var(--amber)" font-size="11" font-weight="700">R</text>
+        </svg>`,
+        callouts: [
+          { label: 'SA = SB = SC = R', detail: 'All three vertices lie on one circle centred at S.', color: 'amber' },
+          { label: 'Why square first?', detail: 'x² + y² cancels, giving two simple linear equations.', color: 'green' }
+        ]
+      },
       quiz: {
         type: 'mcq',
         prompt: 'What is the circumcentre S?',
@@ -75,15 +108,18 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Equate SA² = SB²',
+          why: 'Finds the perpendicular bisector of AB where every point is equidistant from A and B.',
           layers: { radii: false },
           body: D(R`(x+2)^2 + (y-3)^2 = (x-2)^2 + (y+1)^2 \;\Rightarrow\; 8x - 8y + 8 = 0 \;\Rightarrow\; x - y + 1 = 0`)
         },
         {
           title: 'Step 2: Equate SB² = SC²',
+          why: 'Finds the perpendicular bisector of BC; its intersection with Step 1 is equidistant from all three.',
           body: D(R`(x-2)^2 + (y+1)^2 = (x-4)^2 + y^2 \;\Rightarrow\; 4x + 2y - 11 = 0`)
         },
         {
           title: 'Step 3: Solve the two linear equations',
+          why: 'The common point satisfies SA = SB and SB = SC, so it is the circumcentre.',
           layers: { radii: true },
           body: D(R`y = x + 1 \;\Rightarrow\; 4x + 2(x+1) = 11 \;\Rightarrow\; 6x = 9 \;\Rightarrow\; x = \tfrac{3}{2},\; y = \tfrac{5}{2}`)
         }

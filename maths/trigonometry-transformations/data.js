@@ -28,23 +28,66 @@ export const MODULE_DATA = {
       shortTitle: 'cos A + cos B − cos C',
       tag: 'A + B + C = π',
       question: R`If A, B, C are angles in a triangle, then prove that \(\cos A + \cos B - \cos C = -1 + 4\cos\frac{A}{2}\cos\frac{B}{2}\sin\frac{C}{2}\).`,
+      concept: {
+        title: 'Where Sum-to-Product Comes From & Why We Pair Two Terms',
+        why: `To turn a sum (${T(R`\cos A + \cos B - \cos C`)}) into a product (${T(R`4\cos\frac{A}{2}\cos\frac{B}{2}\sin\frac{C}{2}`)}), we need a common factor. Pairing ${T(R`\cos A + \cos B`)} creates ${T(R`\cos\frac{A+B}{2}`)}, which equals ${T(R`\sin\frac{C}{2}`)} because ${T('A+B+C=\\pi')}. Choosing ${T(R`\cos C = 1 - 2\sin^2\frac{C}{2}`)} exposes that exact same ${T(R`\sin\frac{C}{2}`)} factor!`,
+        formulaWhy: `Why does ${T(R`\cos A + \cos B = 2\cos\frac{A+B}{2}\cos\frac{A-B}{2}`)}? Never memorize it blindly—it comes from adding two compound-angle expansions:`,
+        derivationSteps: [
+          `Write ${T(R`\cos(X+Y) = \cos X\cos Y - \sin X\sin Y`)} and ${T(R`\cos(X-Y) = \cos X\cos Y + \sin X\sin Y`)}.`,
+          `Add them: ${T(R`\cos(X+Y) + \cos(X-Y) = 2\cos X\cos Y`)} (the ${T(R`\sin X\sin Y`)} terms cancel!).`,
+          `Set ${T('A = X+Y, B = X-Y')} so ${T(R`X = \frac{A+B}{2}, Y = \frac{A-B}{2}`)}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'stack',
+        blocks: [
+          {
+            type: 'diagram',
+            title: 'Triangle Constraint: (A+B)/2 and C/2 Are Complementary',
+            svg: `<svg viewBox="0 0 300 140" width="300" height="140" role="img" aria-label="Right triangle showing complementary angles (A+B)/2 and C/2">
+              <polygon points="40,115 240,115 240,30" fill="rgba(167,139,250,0.10)" stroke="var(--purple)" stroke-width="2.2"/>
+              <polyline points="226,115 226,101 240,101" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+              <text x="64" y="106" fill="var(--blue)" font-size="12" font-weight="700">(A+B)/2</text>
+              <text x="200" y="58" fill="var(--amber)" font-size="12" font-weight="700">C/2</text>
+              <text x="246" y="75" fill="var(--muted)" font-size="11">90°</text>
+            </svg>`,
+            callouts: [
+              { label: 'Why cos((A+B)/2) = sin(C/2)', detail: 'Because (A+B)/2 + C/2 = 90° in every triangle!', color: 'blue' },
+              { label: 'Why cos C = 1 − 2sin²(C/2)', detail: 'Matches the sin(C/2) factor so we can factor it out.', color: 'amber' }
+            ]
+          },
+          {
+            type: 'flow',
+            title: 'Sum → Product Strategy',
+            nodes: [
+              { title: 'Pair First Two', expr: D(R`\cos A + \cos B = 2\sin\tfrac{C}{2}\cos\tfrac{A-B}{2}`), via: 'Sum-to-product + A+B = π−C', tone: 'blue' },
+              { title: 'Match Third Term', expr: D(R`-1 + 2\sin\tfrac{C}{2}\!\left[\cos\tfrac{A-B}{2} + \sin\tfrac{C}{2}\right]`), via: 'cos C = 1 − 2sin²(C/2)', tone: 'green' },
+              { title: 'Second Sum-to-Product', expr: D(R`-1 + 4\cos\tfrac{A}{2}\cos\tfrac{B}{2}\sin\tfrac{C}{2}`), note: 'Inside bracket, sin(C/2) = cos((A+B)/2)', tone: 'amber' }
+            ]
+          }
+        ]
+      },
       quiz: num('Check it: for an equilateral triangle (A = B = C = 60°), what is cos A + cos B − cos C?', 0.5, 0.005, 'e.g. 1/2'),
       steps: [
         {
           title: 'Step 1: Use the constraint',
+          why: 'Converts (A+B)/2 into the complementary angle C/2 so all terms can share a C/2 factor.',
           body: D(R`A + B = \pi - C \;\Rightarrow\; \tfrac{A+B}{2} = \tfrac{\pi}{2} - \tfrac{C}{2} \;\Rightarrow\; \cos\tfrac{A+B}{2} = \sin\tfrac{C}{2},\quad \sin\tfrac{A+B}{2} = \cos\tfrac{C}{2}`)
         },
         {
           title: 'Step 2: Pair cos A + cos B (sum to product)',
+          why: 'Replaces a sum of cosines with a product containing cos((A+B)/2) = sin(C/2).',
           body: D(R`\cos A + \cos B = 2\cos\tfrac{A+B}{2}\cos\tfrac{A-B}{2} = 2\sin\tfrac{C}{2}\cos\tfrac{A-B}{2}`)
         },
         {
           title: 'Step 3: Write cos C with a half angle',
+          why: 'Out of the three cos C forms, 1 − 2sin²(C/2) is chosen because it produces sin(C/2) to factor out.',
           body: D(R`\cos C = 1 - 2\sin^2\tfrac{C}{2}`)
             + D(R`\text{LHS} = 2\sin\tfrac{C}{2}\cos\tfrac{A-B}{2} - 1 + 2\sin^2\tfrac{C}{2} = -1 + 2\sin\tfrac{C}{2}\Big[\cos\tfrac{A-B}{2} + \sin\tfrac{C}{2}\Big]`)
         },
         {
           title: 'Step 4: Replace sin(C/2) inside the bracket and combine',
+          why: 'Turns sin(C/2) back into cos((A+B)/2) so sum-to-product separates A/2 and B/2.',
           body: D(R`\cos\tfrac{A-B}{2} + \cos\tfrac{A+B}{2} = 2\cos\tfrac{A}{2}\cos\tfrac{B}{2}`)
             + D(R`\text{LHS} = -1 + 4\cos\tfrac{A}{2}\cos\tfrac{B}{2}\sin\tfrac{C}{2} = \text{RHS}`)
         }
@@ -507,6 +550,25 @@ export const MODULE_DATA = {
       shortTitle: '(1 + tan A)(1 + tan B) = 2',
       tag: 'A + B = 45°',
       question: R`If \(A + B = 45^\circ\), then prove that \((1 + \tan A)(1 + \tan B) = 2\).`,
+      concept: {
+        title: 'Why A + B = 45° Forces (1 + tan A)(1 + tan B) = 2',
+        why: `Expanding ${T('(1+\\tan A)(1+\\tan B)')} gives ${T('1 + (\\tan A + \\tan B + \\tan A\\tan B)')}. The expression ${T('\\tan A + \\tan B + \\tan A\\tan B')} comes directly from ${T('\\tan(A+B) = 1')}!`,
+        formulaWhy: `How is ${T(R`\tan(A+B) = \frac{\tan A + \tan B}{1 - \tan A\tan B}`)} derived?`,
+        derivationSteps: [
+          `Write ${T(R`\tan(A+B) = \frac{\sin(A+B)}{\cos(A+B)} = \frac{\sin A\cos B + \cos A\sin B}{\cos A\cos B - \sin A\sin B}`)}.`,
+          `Divide numerator and denominator by ${T('\\cos A\\cos B')} to convert every ratio into ${T('\\tan A, \\tan B')}.`,
+          `Set ${T('A+B = 45^\\circ')} (${T('\\tan 45^\\circ = 1')}) and cross-multiply to get ${T('\\tan A + \\tan B + \\tan A\\tan B = 1')}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'flow',
+        title: 'From A + B = 45° to Product = 2',
+        nodes: [
+          { title: 'Angle Sum', expr: D(R`\tan(A+B) = \tan 45^\circ = 1`), via: 'Compound-angle tan formula', tone: 'blue' },
+          { title: 'Cross-Multiply', expr: D(R`\tan A + \tan B + \tan A\tan B = 1`), via: 'Add 1 to both sides & factor', tone: 'green' },
+          { title: 'Factor by Grouping', expr: D(R`(1 + \tan A)(1 + \tan B) = 1 + 1 = 2`), tone: 'amber' }
+        ]
+      },
       quiz: {
         type: 'mcq',
         prompt: 'tan(A + B) = 1 rearranges to…',

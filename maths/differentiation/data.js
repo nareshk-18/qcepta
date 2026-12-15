@@ -115,6 +115,47 @@ export const MODULE_DATA = {
       shortTitle: '√(1−x²) + √(1−y²) = a(x−y)',
       tag: 'Implicit • Trig Sub',
       question: R`If \(\sqrt{1 - x^2} + \sqrt{1 - y^2} = a(x - y)\), then show that \(\frac{dy}{dx} = \sqrt{\frac{1 - y^2}{1 - x^2}}\).`,
+      concept: {
+        title: 'Why Trigonometric Substitution & Inverse-Sine Derivative',
+        why: `Differentiating ${T(R`\sqrt{1-x^2} + \sqrt{1-y^2} = a(x-y)`)} directly keeps the arbitrary constant ${T('a')} coupled to ${T('x')} and ${T('y')}. Recognizing ${T(R`\sqrt{1-x^2}`)} as the adjacent side of a unit-hypotenuse right triangle lets us convert the square roots into clean trig ratios, isolate ${T('a')}, and make ${T('a')} vanish upon differentiation.`,
+        formulaWhy: `Why does ${T(R`\frac{d}{dx}(\sin^{-1} x) = \frac{1}{\sqrt{1-x^2}}`)}? It comes directly from the right triangle for ${T(R`x = \sin\alpha`)}:`,
+        derivationSteps: [
+          `Set ${T(R`x = \sin\alpha`)} so ${T(R`\frac{dx}{d\alpha} = \cos\alpha`)}.`,
+          `From the unit right triangle, ${T(R`\cos\alpha = \sqrt{1 - \sin^2\alpha} = \sqrt{1 - x^2}`)}.`,
+          `Invert the rate: ${T(R`\frac{d\alpha}{dx} = \frac{1}{dx/d\alpha} = \frac{1}{\sqrt{1-x^2}}`)}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'stack',
+        blocks: [
+          {
+            type: 'diagram',
+            title: 'Right Triangle Behind x = sin α',
+            svg: `<svg viewBox="0 0 320 155" width="320" height="155" role="img" aria-label="Right triangle with hypotenuse 1, opposite x, adjacent sqrt(1-x^2), angle alpha">
+              <polygon points="45,125 255,125 255,30" fill="rgba(56,189,248,0.10)" stroke="var(--blue)" stroke-width="2.2"/>
+              <polyline points="241,125 241,111 255,111" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+              <path d="M 88,125 A 43,43 0 0 0 84,107" fill="none" stroke="var(--amber)" stroke-width="2.2"/>
+              <text x="95" y="114" fill="var(--amber)" font-size="13" font-weight="700">α</text>
+              <text x="135" y="68" fill="var(--blue)" font-size="13" font-weight="700">1 (hypotenuse)</text>
+              <text x="262" y="82" fill="var(--rose)" font-size="13" font-weight="700">x</text>
+              <text x="115" y="144" fill="var(--green)" font-size="13" font-weight="700">√(1 − x²) = cos α</text>
+            </svg>`,
+            callouts: [
+              { label: 'Why x = sin α?', detail: 'Turns √(1 − x²) into cos α — no square root!', color: 'green' },
+              { label: 'Why a vanishes', detail: 'Isolates α − β = 2 cot⁻¹(a) = constant.', color: 'amber' }
+            ]
+          },
+          {
+            type: 'flow',
+            title: 'Strategy Flow',
+            nodes: [
+              { title: '1. Eliminate Roots', expr: D(R`\sqrt{1-x^2} \;\to\; \cos\alpha`), via: 'x = sin α, y = sin β', tone: 'blue' },
+              { title: '2. Isolate Constant a', expr: D(R`\cot\tfrac{\alpha-\beta}{2} = a \;\Rightarrow\; \sin^{-1}x - \sin^{-1}y = 2\cot^{-1}a`), via: 'Sum-to-product', tone: 'green' },
+              { title: '3. Differentiate', expr: D(R`\frac{1}{\sqrt{1-x^2}} - \frac{1}{\sqrt{1-y^2}}\frac{dy}{dx} = 0`), note: 'Constant 2 cot⁻¹(a) has derivative 0', tone: 'amber' }
+            ]
+          }
+        ]
+      },
       scene: curveScene((x) => Math.sin(Math.asin(x) - 0.5), (x) => Math.sqrt((1 - Math.sin(Math.asin(x) - 0.5) ** 2) / (1 - x * x)), { minX: -0.95, maxX: 0.95, extent: 1.5, x0: 0.4 }),
       legend: curveLegend('Implicit curve (sin⁻¹x − sin⁻¹y = 0.5)'),
       toggles: curveToggles,
@@ -127,16 +168,19 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Substitute x = sin α and y = sin β',
+          why: 'Replaces both square roots with cos α and cos β using 1 − sin²θ = cos²θ.',
           body: D(R`\alpha = \sin^{-1} x,\quad \beta = \sin^{-1} y`)
             + D(R`\cos\alpha + \cos\beta = a(\sin\alpha - \sin\beta)`)
         },
         {
           title: 'Step 2: Apply sum-to-product identities',
+          why: 'Converts sums into products so the common factor cos((α+β)/2) cancels, isolating a.',
           body: D(R`2\cos\tfrac{\alpha+\beta}{2}\cos\tfrac{\alpha-\beta}{2} = 2a\cos\tfrac{\alpha+\beta}{2}\sin\tfrac{\alpha-\beta}{2}`)
             + D(R`\cot\tfrac{\alpha-\beta}{2} = a \;\Rightarrow\; \alpha - \beta = 2\cot^{-1} a`)
         },
         {
           title: 'Step 3: Differentiate w.r.t. x',
+          why: 'Now a is alone in a constant term (2 cot⁻¹ a), whose derivative is 0.',
           body: D(R`\sin^{-1} x - \sin^{-1} y = 2\cot^{-1} a`)
             + D(R`\frac{1}{\sqrt{1 - x^2}} - \frac{1}{\sqrt{1 - y^2}}\frac{dy}{dx} = 0 \;\Rightarrow\; \frac{dy}{dx} = \sqrt{\frac{1 - y^2}{1 - x^2}}`)
         }
@@ -364,6 +408,25 @@ export const MODULE_DATA = {
       shortTitle: 'Parametric: x = 3at/(1+t³), y = 3at²/(1+t³)',
       tag: 'Parametric • Folium',
       question: R`If \(x = \frac{3at}{1 + t^3}\) and \(y = \frac{3at^2}{1 + t^3}\), find \(\frac{dy}{dx}\).`,
+      concept: {
+        title: 'Why Parametric Differentiation Uses dy/dx = (dy/dt) / (dx/dt)',
+        why: `Eliminating ${T('t')} between ${T('x(t)')} and ${T('y(t)')} gives the messy implicit curve ${T('x^3 + y^3 = 3axy')}. Instead, we differentiate ${T('x')} and ${T('y')} separately with respect to the parameter ${T('t')} and divide their rates.`,
+        formulaWhy: `How is ${T(R`\frac{dy}{dx} = \frac{dy/dt}{dx/dt}`)} derived? It is the Chain Rule for a moving point ${T('(x(t), y(t))')}:`,
+        derivationSteps: [
+          `As time ${T('t')} changes by ${T('\\Delta t')}, ${T('x')} changes by ${T('\\Delta x')} and ${T('y')} changes by ${T('\\Delta y')}.`,
+          `Write the slope as ${T(R`\frac{\Delta y}{\Delta x} = \frac{\Delta y / \Delta t}{\Delta x / \Delta t}`)} (provided ${T(R`\Delta x \neq 0`)}).`,
+          `Take ${T('\\Delta t \\to 0')} to get ${T(R`\frac{dy}{dx} = \frac{dy/dt}{dx/dt}`)}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'flow',
+        title: 'Parametric Rate-Ratio Idea',
+        nodes: [
+          { title: 'Parameter t moves', expr: D(R`x(t),\; y(t)`), via: 'Differentiate both w.r.t. t', tone: 'blue' },
+          { title: 'Horizontal & Vertical Speeds', expr: D(R`\frac{dx}{dt},\quad \frac{dy}{dt}`), via: 'Divide Δy/Δt by Δx/Δt', tone: 'green' },
+          { title: 'Slope of Curve', expr: D(R`\frac{dy}{dx} = \frac{dy/dt}{dx/dt}`), note: 'Common denominator (1+t³)² cancels!', tone: 'amber' }
+        ]
+      },
       scene: {
         view: 'xy',
         extent: 2.5,
@@ -394,14 +457,17 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Compute dx/dt',
+          why: 'Measures how fast x changes per unit change in t using the quotient rule.',
           body: D(R`\frac{dx}{dt} = 3a\,\frac{(1+t^3)(1) - t(3t^2)}{(1+t^3)^2} = \frac{3a(1 - 2t^3)}{(1+t^3)^2}`)
         },
         {
           title: 'Step 2: Compute dy/dt',
+          why: 'Measures how fast y changes per unit change in t.',
           body: D(R`\frac{dy}{dt} = 3a\,\frac{(1+t^3)(2t) - t^2(3t^2)}{(1+t^3)^2} = \frac{3a(2t - t^4)}{(1+t^3)^2}`)
         },
         {
           title: 'Step 3: Divide dy/dt by dx/dt',
+          why: 'By the chain rule, dividing vertical rate by horizontal rate gives the geometric slope dy/dx.',
           body: D(R`\frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{2t - t^4}{1 - 2t^3}`)
         }
       ],
@@ -415,6 +481,33 @@ export const MODULE_DATA = {
       shortTitle: 'Sin⁻¹√((x−β)/(α−β)) vs Tan⁻¹√((x−β)/(α−x))',
       tag: 'Inverse Trig • Equivalence',
       question: R`If \(f(x) = \operatorname{Sin}^{-1}\sqrt{\frac{x - \beta}{\alpha - \beta}}\) and \(g(x) = \operatorname{Tan}^{-1}\sqrt{\frac{x - \beta}{\alpha - x}}\), then show that \(f'(x) = g'(x)\) for \(\beta < x < \alpha\).`,
+      concept: {
+        title: 'Why f(x) and g(x) Are the Exact Same Angle',
+        why: `Differentiating ${T('f(x)')} and ${T('g(x)')} separately with the chain rule works, but it hides *why* their derivatives match. Drawing one right triangle shows ${T('f(x)')} and ${T('g(x)')} are literally the same angle ${T('\\theta')}!`,
+        formulaWhy: `With hypotenuse ${T(R`\sqrt{\alpha - \beta}`)} and opposite side ${T(R`\sqrt{x - \beta}`)}, Pythagoras gives the adjacent side:`,
+        derivationSteps: [
+          `${T(R`\text{adj} = \sqrt{(\alpha-\beta) - (x-\beta)} = \sqrt{\alpha - x}`)}.`,
+          `From the triangle, ${T(R`\sin\theta = \sqrt{\frac{x-\beta}{\alpha-\beta}}`)} and ${T(R`\tan\theta = \sqrt{\frac{x-\beta}{\alpha-x}}`)}.`,
+          `So ${T('f(x) = \\theta = g(x)')} for all ${T('\\beta < x < \\alpha')}, hence ${T("f'(x) = g'(x)")}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'diagram',
+        title: 'One Right Triangle → Two Inverse Trig Forms',
+        svg: `<svg viewBox="0 0 330 155" width="330" height="155" role="img" aria-label="Right triangle with hypotenuse sqrt(alpha-beta), opposite sqrt(x-beta), adjacent sqrt(alpha-x)">
+          <polygon points="45,125 255,125 255,30" fill="rgba(52,211,153,0.10)" stroke="var(--green)" stroke-width="2.2"/>
+          <polyline points="241,125 241,111 255,111" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+          <path d="M 88,125 A 43,43 0 0 0 84,107" fill="none" stroke="var(--amber)" stroke-width="2.2"/>
+          <text x="95" y="114" fill="var(--amber)" font-size="13" font-weight="700">θ</text>
+          <text x="112" y="66" fill="var(--blue)" font-size="12.5" font-weight="700">√(α − β)</text>
+          <text x="262" y="82" fill="var(--rose)" font-size="12.5" font-weight="700">√(x − β)</text>
+          <text x="125" y="144" fill="var(--green)" font-size="12.5" font-weight="700">√(α − x)</text>
+        </svg>`,
+        callouts: [
+          { label: 'f(x) = sin⁻¹(opp/hyp)', detail: 'Angle θ read using opposite & hypotenuse.', color: 'blue' },
+          { label: 'g(x) = tan⁻¹(opp/adj)', detail: 'Same angle θ read using opposite & adjacent!', color: 'green' }
+        ]
+      },
       scene: curveScene(
         (x) => Math.asin(Math.sqrt(x / 2)),
         (x) => 1 / (2 * Math.sqrt(x * (2 - x))),
@@ -561,6 +654,46 @@ export const MODULE_DATA = {
       shortTitle: 'x^(log y) = log x',
       tag: 'Logarithmic • Implicit',
       question: R`If \(x^{\log y} = \log x\), then show that \(\frac{dy}{dx} = \frac{y}{x} \cdot \frac{1 - \log x \log y}{(\log x)^2}\).`,
+      concept: {
+        title: 'Why Logarithmic Differentiation for Variable Exponents',
+        why: `Here both the base ${T('x')} and the exponent ${T(R`\log y`)} depend on ${T('x')}. Neither the power rule ${T(R`\frac{d}{dx}x^n = nx^{n-1}`)} (requires constant ${T('n')}) nor the exponential rule ${T(R`\frac{d}{dx}a^u = a^u\ln a\cdot u'`)} (requires constant ${T('a')}) applies.`,
+        formulaWhy: `Taking ${T(R`\log`)} of both sides uses ${T(R`\log(A^B) = B\log A`)} to pull the variable exponent down into an ordinary product, which we differentiate using the product rule and ${T(R`\frac{d}{dx}\log u = \frac{u'}{u}`)}.`,
+        derivationSteps: [
+          `Take ${T(R`\log`)}: ${T(R`x^{\log y} = \log x \implies (\log y)(\log x) = \log(\log x)`)}.`,
+          `Differentiate the product ${T(R`(\log y)(\log x)`)} using ${T(R`(uv)' = u'v + uv'`)}.`,
+          `Apply chain rule to ${T(R`\log(\log x)`)}: ${T(R`\frac{1}{\log x}\cdot \frac{1}{x}`)}.`
+        ]
+      },
+      conceptVisual: {
+        type: 'stack',
+        blocks: [
+          {
+            type: 'split',
+            title: 'Why Standard Rules Fail Here',
+            left: {
+              badge: 'Fails',
+              tone: 'rose',
+              title: 'Power Rule (nxⁿ⁻¹)',
+              body: `Assumes the exponent ${T('n')} is a constant. Here the exponent ${T(R`\log y`)} changes with ${T('x')}.`
+            },
+            right: {
+              badge: 'Works',
+              tone: 'green',
+              title: 'Logarithmic Rule',
+              body: `${T(R`\log(x^{\log y}) = (\log y)(\log x)`)} converts the tower into a simple product.`
+            }
+          },
+          {
+            type: 'flow',
+            title: 'Transformation Pipeline',
+            nodes: [
+              { title: 'Power Tower', expr: D(R`x^{\log y} = \log x`), via: 'Take log on both sides', tone: 'blue' },
+              { title: 'Product Form', expr: D(R`(\log y)(\log x) = \log(\log x)`), via: 'Product + Chain Rule', tone: 'green' },
+              { title: 'Isolate dy/dx', expr: D(R`\frac{\log x}{y}\frac{dy}{dx} + \frac{\log y}{x} = \frac{1}{x\log x}`), tone: 'amber' }
+            ]
+          }
+        ]
+      },
       scene: curveScene(
         (x) => Math.exp(Math.log(Math.log(x)) / Math.log(x)),
         (x) => {
@@ -581,14 +714,17 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Take log on both sides',
+          why: 'Brings the variable exponent log y down as a multiplier using log(Aᴮ) = B log A.',
           body: D(R`(\log y)(\log x) = \log(\log x)`)
         },
         {
           title: 'Step 2: Differentiate w.r.t. x',
+          why: 'Apply the product rule to (log y)(log x) and chain rule to log(log x).',
           body: D(R`\frac{\log x}{y}\frac{dy}{dx} + \frac{\log y}{x} = \frac{1}{x\log x}`)
         },
         {
           title: 'Step 3: Isolate dy/dx',
+          why: 'Collect the dy/dx term on the left and combine fractions over the common denominator x log x.',
           body: D(R`\frac{\log x}{y}\frac{dy}{dx} = \frac{1 - \log x\log y}{x\log x} \;\Rightarrow\; \frac{dy}{dx} = \frac{y}{x}\cdot\frac{1 - \log x\log y}{(\log x)^2}`)
         }
       ],

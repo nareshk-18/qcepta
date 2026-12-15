@@ -11,6 +11,33 @@ export const MODULE_DATA = {
       shortTitle: 'Interactive Conic Slicer',
       tag: 'Explorer • All Conics',
       question: 'Tilt the cutting plane from 0° to 80° to watch a 3D double cone produce a Circle, Ellipse, Parabola, and Hyperbola.',
+      concept: {
+        title: 'Why Tilt Angle vs. Cone Angle Determines Every Conic',
+        why: `Instead of memorizing four separate equations, see all four conics as one battle between two angles: the <strong>cutting plane tilt</strong> ${tex('\\theta')} and the <strong>cone wall angle</strong> ${tex('90^\\circ - \\alpha')} (here ${tex('\\alpha = 45^\\circ')}).`,
+        formulaWhy: `Why is eccentricity ${tex('e = \\frac{\\sin\\theta}{\\cos\\alpha}')}? From Dandelin's sphere geometry, the ratio of distance-to-focus over distance-to-directrix equals the ratio of the plane's tilt (${tex('\\sin\\theta')}) to the cone's steepness (${tex('\\cos\\alpha')}):`,
+        derivationSteps: [
+          `Flat plane (${tex('\\theta = 0^\\circ')}): ${tex('e = 0')} → symmetric <strong>Circle</strong>.`,
+          `Gentler than cone wall (${tex('\\theta < 45^\\circ')}): ${tex('e < 1')} → closed <strong>Ellipse</strong>.`,
+          `Parallel to cone wall (${tex('\\theta = 45^\\circ')}): ${tex('e = 1')} → never closes, <strong>Parabola</strong>.`,
+          `Steeper than cone wall (${tex('\\theta > 45^\\circ')}): ${tex('e > 1')} → hits both cones, <strong>Hyperbola</strong>.`
+        ]
+      },
+      conceptVisual: {
+        type: 'split',
+        title: 'Closed vs. Open Slices (Cone Half-Angle α = 45°)',
+        left: {
+          badge: 'e < 1 (θ < 45°)',
+          tone: 'blue',
+          title: 'Circle & Ellipse',
+          body: `Plane is flatter than the cone's side, so it cuts completely across one cone in a closed loop.`
+        },
+        right: {
+          badge: 'e ≥ 1 (θ ≥ 45°)',
+          tone: 'amber',
+          title: 'Parabola & Hyperbola',
+          body: `At θ = 45° the plane runs parallel to the cone edge (1 open branch); past 45° it slices both cones (2 branches).`
+        }
+      },
       quiz: {
         type: 'mcq',
         prompt: 'When the plane tilt angle equals the cone half-angle (45°), which conic is formed?',
