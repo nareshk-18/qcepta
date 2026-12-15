@@ -49,6 +49,9 @@ export function initViewer(moduleData) {
   const navToggle = document.getElementById('nav-toggle');
   const navToggleCurrent = document.getElementById('nav-toggle-current');
   const sidebar = navList.closest('.sidebar');
+  const appShell = sidebar?.closest('.app-shell');
+  const btnCollapseSidebar = document.getElementById('btn-collapse-sidebar');
+  const btnExpandSidebar = document.getElementById('btn-expand-sidebar');
   const qBadge = document.getElementById('q-badge');
   const qText = document.getElementById('q-text');
   const chkComplete = document.getElementById('chk-complete');
@@ -249,6 +252,20 @@ export function initViewer(moduleData) {
     navToggle.setAttribute('aria-expanded', String(open));
   }
   navToggle.addEventListener('click', () => setNavOpen(!sidebar?.classList.contains('nav-open')));
+
+  const setSidebarCollapsed = (collapsed, persist = true) => {
+    if (!appShell) return;
+    appShell.classList.toggle('sidebar-collapsed', collapsed);
+    if (btnCollapseSidebar) btnCollapseSidebar.setAttribute('aria-expanded', String(!collapsed));
+    if (btnExpandSidebar) btnExpandSidebar.setAttribute('aria-expanded', String(!collapsed));
+    if (persist) safeSet('qcepta_sidebar_collapsed', collapsed ? '1' : '0');
+    setTimeout(() => drawCurrentScene(), 220);
+  };
+  if (safeGet('qcepta_sidebar_collapsed') === '1') {
+    setSidebarCollapsed(true, false);
+  }
+  if (btnCollapseSidebar) btnCollapseSidebar.addEventListener('click', () => setSidebarCollapsed(true));
+  if (btnExpandSidebar) btnExpandSidebar.addEventListener('click', () => setSidebarCollapsed(false));
 
   navFilter.addEventListener('input', () => renderSidebar(false));
   navFilter.addEventListener('keydown', (e) => {

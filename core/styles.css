@@ -55,6 +55,11 @@ html, body {
   display: block;
   padding-left: 280px;
   min-height: 100vh;
+  transition: padding-left 0.2s ease;
+}
+
+.app-shell.sidebar-collapsed {
+  padding-left: 0;
 }
 
 .sidebar {
@@ -71,6 +76,38 @@ html, body {
   height: 100vh;
   z-index: 20;
   overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.app-shell.sidebar-collapsed .sidebar {
+  transform: translateX(-100%);
+}
+
+.brand-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sidebar-collapse-btn {
+  padding: 6px 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.main-topbar {
+  display: none;
+}
+
+.app-shell.sidebar-collapsed .main-topbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: -4px;
+}
+
+.app-shell.sidebar-collapsed .main {
+  max-width: 1240px;
 }
 
 .nav-panel {
@@ -980,15 +1017,21 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
 }
 
 @media (max-width: 960px) {
-  .app-shell { padding-left: 0; }
-  .sidebar {
+  .app-shell,
+  .app-shell.sidebar-collapsed { padding-left: 0; }
+  .sidebar,
+  .app-shell.sidebar-collapsed .sidebar {
     position: static;
     width: auto;
     height: auto;
     overflow: visible;
+    transform: none;
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
+  .sidebar-collapse-btn,
+  .main-topbar,
+  .app-shell.sidebar-collapsed .main-topbar { display: none; }
   .nav-toggle { display: flex; }
   .nav-panel { display: none; }
   .sidebar.nav-open .nav-panel {

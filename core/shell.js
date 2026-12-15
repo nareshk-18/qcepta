@@ -26,7 +26,10 @@ export function shellMarkup(moduleData) {
           <div id="brand-title" class="brand-title">${escapeHtml(title)}</div>
           <div id="brand-sub" class="brand-sub">${escapeHtml(subtitle)}</div>
         </div>
-        <button id="theme-toggle" class="theme-btn" type="button" title="Switch Light/Dark Mode">☀ Light</button>
+        <div class="brand-actions">
+          <button id="theme-toggle" class="theme-btn" type="button" title="Switch Light/Dark Mode">☀ Light</button>
+          <button id="btn-collapse-sidebar" class="theme-btn sidebar-collapse-btn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">«</button>
+        </div>
       </div>
 
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel">
@@ -53,6 +56,9 @@ export function shellMarkup(moduleData) {
     </aside>
 
     <main class="main">
+      <div class="main-topbar">
+        <button id="btn-expand-sidebar" class="btn btn-sm sidebar-expand-btn" type="button" aria-label="Show questions sidebar" aria-expanded="false">☰ Questions</button>
+      </div>
       <div id="onboarding-tip" class="onboarding-tip" hidden>
         <span><strong>Tip:</strong> Drag or pinch the canvas to inspect, and click <strong>Next Step</strong> to build the visual step by step.</span>
         <button id="btn-dismiss-tip" class="btn btn-sm" type="button" aria-label="Dismiss tip">Got it</button>
