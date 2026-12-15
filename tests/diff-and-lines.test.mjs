@@ -5,10 +5,12 @@ import { MODULE_DATA as LINES } from '../maths/straight-lines/data.js';
 
 const dist2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
 
-test('differentiation covers all 13 PDF questions in order', () => {
+test('differentiation covers all 13 PDF questions in order with 2D visuals', () => {
   assert.equal(DIFF.questions.length, 13);
   DIFF.questions.forEach((q, idx) => {
     assert.equal(q.ref, `Q${idx + 1}`);
+    assert.ok(q.scene, `differentiation ${q.ref} should define a 2D scene`);
+    assert.equal(q.scene.view, 'xy', `differentiation ${q.ref} should lock view to xy`);
   });
 });
 

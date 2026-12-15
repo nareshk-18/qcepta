@@ -147,6 +147,9 @@ test('declarative multi-plane and points render safely', () => {
       ],
       points: [
         { point: [0.2, 0.4, 0.6], colorKey: 'rose', label: 'P' }
+      ],
+      curves2d: [
+        { points: [[-1, 1], [0, 0], [1, 1]], colorKey: 'blue', width: 2.4 }
       ]
     });
   });

@@ -739,6 +739,15 @@
 
     renderFilters();
     renderGrid();
+
+    // Refresh theme and progress/review badges when restored from browser bfcache (Back button)
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      const t = safeGet('qcepta-theme');
+      if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+      syncLabel();
+      renderGrid();
+    });
   </script>
 </body>
 </html>

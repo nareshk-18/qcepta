@@ -1,12 +1,11 @@
 /**
  * Offline support for qcepta.
- * Precaches the hub, every module and the shared core on first visit, then serves
- * same-origin requests stale-while-revalidate: cached copy first, refreshed in the
- * background so the next load picks up new deploys. KaTeX fonts are cached on use.
+ * Network-first with cache fallback for same-origin requests so online users always
+ * receive fresh deploys immediately, while offline users fall back to the precache.
  *
  * Bump CACHE_VERSION when PRECACHE changes (tests/offline.test.mjs checks the list).
  */
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const CACHE_NAME = `qcepta-${CACHE_VERSION}`;
 
 const MODULE_DIRS = ['direction-cosines', 'vectors-3d', 'lines-and-planes', 'conic-sections', 'matrices', 'product-of-vectors', 'trigonometry-transformations', 'differentiation', 'straight-lines'];
@@ -59,18 +58,14 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(request, { ignoreSearch: request.mode === 'navigate' });
-      const network = fetch(request)
-        .then((response) => {
-          if (response.ok) cache.put(request, response.clone());
-          return response;
-        })
-        .catch(() => cached || Response.error());
-      if (cached) {
-        event.waitUntil(network);
-        return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok) cache.put(request, response.clone());
+        return response;
+      } catch {
+        const cached = await cache.match(request, { ignoreSearch: request.mode === 'navigate' });
+        return cached || Response.error();
       }
-      return network;
     })
   );
 });

@@ -8,6 +8,47 @@ const S1 = 'Implicit & Algebraic (Q1–Q5)';
 const S2 = 'Inverse Trig & Parametric (Q6–Q10)';
 const S3 = 'Logarithmic Differentiation (Q11–Q13)';
 
+/** Build a locked 2D curve + tangent-line scene for y = fn(x) at x = x0. */
+function curveScene(fn, df, { minX, maxX, extent = 3, x0 = 0.5, steps = 48, extraCurve } = {}) {
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = minX + (i / steps) * (maxX - minX);
+    const y = fn(x);
+    if (Number.isFinite(y) && Math.abs(y) <= extent * 1.15) pts.push([x, y]);
+  }
+  const y0 = fn(x0);
+  const m = df(x0);
+  const lines2d = Number.isFinite(y0) && Number.isFinite(m)
+    ? [{ a: m, b: -1, c: y0 - m * x0, colorKey: 'rose', width: 2, dash: [5, 4], toggleId: 'tangent', label: `m=${m.toFixed(2)}` }]
+    : [];
+  const points = Number.isFinite(y0)
+    ? [{ point: [x0, y0, 0], colorKey: 'amber', label: `(${x0.toFixed(1)}, ${y0.toFixed(2)})` }]
+    : [];
+  const curves2d = [{ points: pts, colorKey: 'blue', width: 2.5 }];
+  if (extraCurve) curves2d.push(extraCurve);
+
+  return {
+    view: 'xy',
+    extent,
+    axes: extent * 0.9,
+    grid: { halfSize: extent * 0.9, step: extent >= 4 ? 1 : 0.5, toggleId: 'grid' },
+    curves2d,
+    lines2d,
+    points
+  };
+}
+
+const curveToggles = [
+  { id: 'tangent', label: 'Tangent Line', default: true },
+  { id: 'grid', label: 'XY Grid', default: true }
+];
+
+const curveLegend = (fnLabel) => [
+  { color: '#38bdf8', label: fnLabel },
+  { color: '#fb7185', label: 'Tangent (dy/dx)' },
+  { color: '#fbbf24', label: 'Point of Tangency' }
+];
+
 export const MODULE_DATA = {
   id: 'differentiation',
   title: 'Differentiation Lab',
@@ -20,6 +61,9 @@ export const MODULE_DATA = {
       shortTitle: '√(1−x²) + √(1−y²) = a(x−y)',
       tag: 'Implicit • Trig Sub',
       question: R`If \(\sqrt{1 - x^2} + \sqrt{1 - y^2} = a(x - y)\), then show that \(\frac{dy}{dx} = \sqrt{\frac{1 - y^2}{1 - x^2}}\).`,
+      scene: curveScene((x) => Math.sin(Math.asin(x) - 0.5), (x) => Math.sqrt((1 - Math.sin(Math.asin(x) - 0.5) ** 2) / (1 - x * x)), { minX: -0.95, maxX: 0.95, extent: 1.5, x0: 0.4 }),
+      legend: curveLegend('Implicit curve (sin⁻¹x − sin⁻¹y = 0.5)'),
+      toggles: curveToggles,
       quiz: {
         type: 'mcq',
         prompt: 'Which substitution simplifies √(1 − x²) + √(1 − y²) = a(x − y) cleanly?',
@@ -53,6 +97,9 @@ export const MODULE_DATA = {
       shortTitle: 'Tan⁻¹[(√(1+x²)+√(1−x²))/(√(1+x²)−√(1−x²))]',
       tag: 'Inverse Trig • x² = cos 2θ',
       question: R`If \(y = \operatorname{Tan}^{-1}\!\left[\frac{\sqrt{1+x^2} + \sqrt{1-x^2}}{\sqrt{1+x^2} - \sqrt{1-x^2}}\right]\) for \(0 < |x| < 1\), find \(\frac{dy}{dx}\).`,
+      scene: curveScene((x) => Math.PI / 4 + 0.5 * Math.acos(x * x), (x) => -x / Math.sqrt(1 - x ** 4), { minX: -0.95, maxX: 0.95, extent: 2, x0: 0.6 }),
+      legend: curveLegend('y = π/4 + ½ cos⁻¹(x²)'),
+      toggles: curveToggles,
       quiz: {
         type: 'mcq',
         prompt: 'What is dy/dx for 0 < |x| < 1?',
@@ -83,6 +130,13 @@ export const MODULE_DATA = {
       shortTitle: 'x^(tan x) + (sin x)^(cos x)',
       tag: 'Logarithmic • Sum',
       question: R`If \(y = x^{\tan x} + (\sin x)^{\cos x}\), find \(\frac{dy}{dx}\).`,
+      scene: curveScene(
+        (x) => x ** Math.tan(x) + Math.sin(x) ** Math.cos(x),
+        (x) => (x ** Math.tan(x)) * (Math.log(x) / Math.cos(x) ** 2 + Math.tan(x) / x) + (Math.sin(x) ** Math.cos(x)) * (Math.cos(x) / Math.tan(x) - Math.sin(x) * Math.log(Math.sin(x))),
+        { minX: 0.15, maxX: 1.25, extent: 3, x0: 0.8 }
+      ),
+      legend: curveLegend('y = x^(tan x) + (sin x)^(cos x)'),
+      toggles: curveToggles,
       quiz: {
         type: 'mcq',
         prompt: 'Why must we split y = u + v before taking logarithms?',
@@ -119,6 +173,33 @@ export const MODULE_DATA = {
       shortTitle: 'x^y + y^x = a^b',
       tag: 'Implicit • Exponentials',
       question: R`If \(x^y + y^x = a^b\), then show that \(\frac{dy}{dx} = -\left[\frac{y x^{y-1} + y^x \log y}{x^y \log x + x y^{x-1}}\right]\).`,
+      scene: {
+        view: 'xy',
+        extent: 2.5,
+        axes: 2.2,
+        grid: { halfSize: 2.2, step: 0.5, toggleId: 'grid' },
+        curves2d: [
+          {
+            points: Array.from({ length: 30 }, (_, i) => {
+              const x = 0.35 + (i / 29) * 1.45;
+              // Newton solve x^y + y^x = 2 starting near y = 1
+              let y = 1;
+              for (let k = 0; k < 8; k++) {
+                const f = x ** y + y ** x - 2;
+                const df = (x ** y) * Math.log(x) + x * (y ** (x - 1));
+                if (Math.abs(df) > 1e-6) y -= f / df;
+              }
+              return [x, y];
+            }),
+            colorKey: 'blue',
+            width: 2.5
+          }
+        ],
+        lines2d: [{ a: 1, b: 1, c: -2, colorKey: 'rose', width: 2, dash: [5, 4], toggleId: 'tangent', label: 'm=-1' }],
+        points: [{ point: [1, 1, 0], colorKey: 'amber', label: '(1, 1)' }]
+      },
+      legend: curveLegend('x^y + y^x = 2'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'At x = 1, y = 1 (so a^b = 2), what is the value of dy/dx?',
@@ -153,6 +234,13 @@ export const MODULE_DATA = {
       shortTitle: 'x√(a²+x²) + a² log(x + √(a²+x²))',
       tag: 'Product & Chain Rule',
       question: R`If \(y = x\sqrt{a^2 + x^2} + a^2\log\!\left(x + \sqrt{a^2 + x^2}\right)\), then prove that \(\frac{dy}{dx} = 2\sqrt{a^2 + x^2}\).`,
+      scene: curveScene(
+        (x) => x * Math.sqrt(1 + x * x) + Math.log(x + Math.sqrt(1 + x * x)),
+        (x) => 2 * Math.sqrt(1 + x * x),
+        { minX: -1.4, maxX: 1.4, extent: 3.5, x0: 0.6 }
+      ),
+      legend: curveLegend('y(x) for a = 1'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'When a = 3 and x = 4, what is dy/dx?',
@@ -183,6 +271,13 @@ export const MODULE_DATA = {
       shortTitle: '(a²−b²)^(-1/2) cos⁻¹((a cos x+b)/(a+b cos x))',
       tag: 'Inverse Trig • Chain Rule',
       question: R`If \(a > b > 0\), \(0 < x < \pi\), and \(f(x) = (a^2 - b^2)^{-1/2}\cos^{-1}\!\left(\frac{a\cos x + b}{a + b\cos x}\right)\), then show that \(f'(x) = (a + b\cos x)^{-1}\).`,
+      scene: curveScene(
+        (x) => 0.25 * Math.acos((5 * Math.cos(x) + 3) / (5 + 3 * Math.cos(x))),
+        (x) => 1 / (5 + 3 * Math.cos(x)),
+        { minX: 0.1, maxX: 3.0, extent: 3.2, x0: Math.PI / 2 }
+      ),
+      legend: curveLegend('f(x) for a=5, b=3'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'For a = 5, b = 3, x = π/2, what is f\'(π/2)?',
@@ -215,6 +310,27 @@ export const MODULE_DATA = {
       shortTitle: 'Parametric: x = 3at/(1+t³), y = 3at²/(1+t³)',
       tag: 'Parametric • Folium',
       question: R`If \(x = \frac{3at}{1 + t^3}\) and \(y = \frac{3at^2}{1 + t^3}\), find \(\frac{dy}{dx}\).`,
+      scene: {
+        view: 'xy',
+        extent: 2.5,
+        axes: 2.2,
+        grid: { halfSize: 2.2, step: 0.5, toggleId: 'grid' },
+        curves2d: [
+          {
+            points: Array.from({ length: 60 }, (_, i) => {
+              const t = -0.65 + (i / 59) * 3.5;
+              const d = 1 + t ** 3;
+              return Math.abs(d) > 0.2 ? [(3 * t) / d, (3 * t * t) / d] : [NaN, NaN];
+            }),
+            colorKey: 'blue',
+            width: 2.5
+          }
+        ],
+        lines2d: [{ a: -1, b: -1, c: 3, colorKey: 'rose', width: 2, dash: [5, 4], toggleId: 'tangent', label: 't=1, m=-1' }],
+        points: [{ point: [1.5, 1.5, 0], colorKey: 'amber', label: 't=1 (1.5, 1.5)' }]
+      },
+      legend: curveLegend('Folium (a = 1)'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'At parameter t = 1, what is dy/dx?',
@@ -245,6 +361,13 @@ export const MODULE_DATA = {
       shortTitle: 'Sin⁻¹√((x−β)/(α−β)) vs Tan⁻¹√((x−β)/(α−x))',
       tag: 'Inverse Trig • Equivalence',
       question: R`If \(f(x) = \operatorname{Sin}^{-1}\sqrt{\frac{x - \beta}{\alpha - \beta}}\) and \(g(x) = \operatorname{Tan}^{-1}\sqrt{\frac{x - \beta}{\alpha - x}}\), then show that \(f'(x) = g'(x)\) for \(\beta < x < \alpha\).`,
+      scene: curveScene(
+        (x) => Math.asin(Math.sqrt(x / 2)),
+        (x) => 1 / (2 * Math.sqrt(x * (2 - x))),
+        { minX: 0.05, maxX: 1.95, extent: 2.5, x0: 1.0 }
+      ),
+      legend: curveLegend('f(x) = g(x) for β=0, α=2'),
+      toggles: curveToggles,
       quiz: {
         type: 'mcq',
         prompt: 'What is the common value of f\'(x) and g\'(x)?',
@@ -276,6 +399,13 @@ export const MODULE_DATA = {
       shortTitle: 'Tan⁻¹(2x/(1−x²)) + Tan⁻¹((3x−x³)/(1−3x²)) − Tan⁻¹(...)',
       tag: 'Inverse Trig • Multiple Angles',
       question: R`If \(y = \operatorname{Tan}^{-1}\!\left(\frac{2x}{1-x^2}\right) + \operatorname{Tan}^{-1}\!\left(\frac{3x-x^3}{1-3x^2}\right) - \operatorname{Tan}^{-1}\!\left(\frac{4x-4x^3}{1-6x^2+x^4}\right)\), then show that \(\frac{dy}{dx} = \frac{1}{1+x^2}\).`,
+      scene: curveScene(
+        (x) => Math.atan(x),
+        (x) => 1 / (1 + x * x),
+        { minX: -2.2, maxX: 2.2, extent: 2.5, x0: 0.5 }
+      ),
+      legend: curveLegend('y = Tan⁻¹(x)'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'What is dy/dx at x = 0?',
@@ -306,6 +436,13 @@ export const MODULE_DATA = {
       shortTitle: 'Derivative of Tan⁻¹(2x/(1−x²)) w.r.t. Sin⁻¹(2x/(1+x²))',
       tag: 'Parametric • w.r.t.',
       question: R`Find the derivative of \(f(x) = \operatorname{Tan}^{-1}\!\left(\frac{2x}{1-x^2}\right)\) with respect to \(g(x) = \operatorname{Sin}^{-1}\!\left(\frac{2x}{1+x^2}\right)\).`,
+      scene: curveScene(
+        (x) => x,
+        () => 1,
+        { minX: -1.4, maxX: 1.4, extent: 2, x0: 0.6 }
+      ),
+      legend: curveLegend('f vs g (slope = 1 for |x|<1)'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'For |x| < 1, what is df/dg?',
@@ -333,6 +470,13 @@ export const MODULE_DATA = {
       shortTitle: 'x^y = y^x',
       tag: 'Logarithmic • Implicit',
       question: R`If \(x^y = y^x\), then show that \(\frac{dy}{dx} = \frac{y(x\log y - y)}{x(y\log x - x)}\).`,
+      scene: curveScene(
+        (x) => x,
+        () => 1,
+        { minX: 0.2, maxX: 3.5, extent: 4, x0: Math.E }
+      ),
+      legend: curveLegend('y = x branch (passes through (e, e))'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'At the point (e, e), what is dy/dx?',
@@ -363,6 +507,17 @@ export const MODULE_DATA = {
       shortTitle: 'x^(log y) = log x',
       tag: 'Logarithmic • Implicit',
       question: R`If \(x^{\log y} = \log x\), then show that \(\frac{dy}{dx} = \frac{y}{x} \cdot \frac{1 - \log x \log y}{(\log x)^2}\).`,
+      scene: curveScene(
+        (x) => Math.exp(Math.log(Math.log(x)) / Math.log(x)),
+        (x) => {
+          const lx = Math.log(x);
+          const ly = Math.log(lx) / lx;
+          return (Math.exp(ly) / x) * ((1 - lx * ly) / (lx * lx));
+        },
+        { minX: 1.35, maxX: 4.0, extent: 4, x0: 2.7 }
+      ),
+      legend: curveLegend('y = (log x)^(1 / log x)'),
+      toggles: curveToggles,
       quiz: {
         type: 'mcq',
         prompt: 'What is the first step after taking log of both sides of x^(log y) = log x?',
@@ -393,6 +548,16 @@ export const MODULE_DATA = {
       shortTitle: 'y = (1−2x)^(2/3)(1+3x)^(-3/4) / [(1−6x)^(5/6)(1+7x)^(-6/7)]',
       tag: 'Logarithmic • Factors',
       question: R`Find \(\frac{dy}{dx}\) of the function \(y = \frac{(1-2x)^{2/3}(1+3x)^{-3/4}}{(1-6x)^{5/6}(1+7x)^{-6/7}}\).`,
+      scene: curveScene(
+        (x) => ((1 - 2 * x) ** (2 / 3) * (1 + 3 * x) ** (-3 / 4)) / ((1 - 6 * x) ** (5 / 6) * (1 + 7 * x) ** (-6 / 7)),
+        (x) => {
+          const y = ((1 - 2 * x) ** (2 / 3) * (1 + 3 * x) ** (-3 / 4)) / ((1 - 6 * x) ** (5 / 6) * (1 + 7 * x) ** (-6 / 7));
+          return y * (-4 / (3 * (1 - 2 * x)) - 9 / (4 * (1 + 3 * x)) + 5 / (1 - 6 * x) + 6 / (1 + 7 * x));
+        },
+        { minX: -0.12, maxX: 0.14, extent: 2.5, x0: 0 }
+      ),
+      legend: curveLegend('y(x) near x = 0 (slope 49/12)'),
+      toggles: curveToggles,
       quiz: {
         type: 'numeric',
         prompt: 'At x = 0 (where y = 1), what is dy/dx?',

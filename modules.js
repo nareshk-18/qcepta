@@ -100,8 +100,7 @@ export const MODULES = [
       'Implicit, inverse trigonometric, parametric, and logarithmic differentiation proofs solved step by step.',
     tags: ['Implicit', 'Inverse Trig', 'Logarithmic'],
     path: './maths/differentiation/',
-    preview: 'differentiation',
-    visual: 'text'
+    preview: 'differentiation'
   },
   {
     id: 'straight-lines',

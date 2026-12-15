@@ -722,6 +722,23 @@ export class Scene3DRenderer {
       });
     }
 
+    if (sceneSpec.curves2d) {
+      sceneSpec.curves2d.forEach((curve) => {
+        if (!isVisible(curve.toggleId)) return;
+        const pts = curve.points || [];
+        const color = c[curve.colorKey] || curve.color || c.blue;
+        const width = curve.width ?? 2.4;
+        const dash = curve.dash || [];
+        for (let i = 1; i < pts.length; i++) {
+          const [x0, y0] = pts[i - 1];
+          const [x1, y1] = pts[i];
+          if (Number.isFinite(x0) && Number.isFinite(y0) && Number.isFinite(x1) && Number.isFinite(y1)) {
+            this.line3D([x0, y0, 0], [x1, y1, 0], color, width, dash);
+          }
+        }
+      });
+    }
+
     if (sceneSpec.parallelogram && isVisible(sceneSpec.parallelogram.toggleId)) {
       const { a, b, origin } = sceneSpec.parallelogram;
       this.drawParallelogram(a, b, c, origin || [0, 0, 0]);
