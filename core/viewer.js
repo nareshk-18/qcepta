@@ -3,12 +3,14 @@ import { checkQuizAnswer, resolveQuiz } from './quiz.js';
 import { renderMathIn } from './math.js';
 import { safeGet, safeSet, readIdList } from './storage.js';
 import { registerOffline } from './offline.js';
+import { buildShell } from './shell.js';
 
 /**
  * Initialize a 3D lesson viewer from a module data object.
  * Supports progress persistence, #q=<n> deep-linking, keyboard navigation, and theme sync.
  */
 export function initViewer(moduleData) {
+  buildShell(moduleData);
   registerOffline();
   const { id: moduleId, title, subtitle, questions } = moduleData;
   const storageKey = `qcepta_progress_${moduleId}`;
