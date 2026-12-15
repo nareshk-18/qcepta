@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Apply the saved theme before first paint to avoid a dark/light flash
+    try {
+      var t = localStorage.getItem('qcepta-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+  <title>Differentiation — Step-by-Step Solutions</title>
+  <link rel="stylesheet" href="../../core/styles.css" />
+  <link rel="stylesheet" href="../../core/vendor/katex/katex.min.css" />
+  <script defer src="../../core/vendor/katex/katex.min.js"></script>
+  <script defer src="../../core/vendor/katex/auto-render.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <noscript><p class="noscript-msg">This interactive lesson needs JavaScript. Please enable it and reload the page.</p></noscript>
+  </div>
+
+  <script type="module">
+    import { initViewer } from '../../core/viewer.js';
+    import { MODULE_DATA } from './data.js';
+    initViewer(MODULE_DATA);
+  </script>
+</body>
+</html>

@@ -26,6 +26,11 @@
 | **3D Vectors** | Vectors | 6 problems: dot/cross product, area, parallelepiped volume | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/vectors-3d/) |
 | **Lines & Planes in 3D** | 3D Geometry | 5 problems: plane angles, intersections, skew-line distance | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/lines-and-planes/) |
 | **Conic Sections** | Conics | 5 problems + live 3D cone-slicing plane tilt slider | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/conic-sections/) |
+| **Matrices** | Algebra | 19 problems: determinant proofs, Cramer's rule, inversion, Gauss–Jordan | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/matrices/) |
+| **Product of Vectors** | Vectors | 13 problems: skew-line distance, planes, vector & scalar triple products | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/product-of-vectors/) |
+| **Trigonometry up to Transformations** | Trigonometry | 34 problems: conditional identities, sum-to-product, special angles | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/trigonometry-transformations/) |
+| **Differentiation** | Calculus | 13 problems: implicit, inverse trig, parametric, logarithmic | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/differentiation/) |
+| **Straight Lines** | 2D Geometry | 25 parts: circumcentre, orthocentre, reflection/foot, concurrency, angles | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/straight-lines/) |
 
 <details>
 <summary><strong>View all 8 problems in Direction Cosines & Ratios</strong></summary>

@@ -89,5 +89,30 @@ export const MODULES = [
     path: './maths/trigonometry-transformations/',
     preview: 'trigonometry',
     visual: 'text'
+  },
+  {
+    id: 'differentiation',
+    title: 'Differentiation',
+    subject: 'Mathematics',
+    category: 'Calculus',
+    problemCount: 13,
+    description:
+      'Implicit, inverse trigonometric, parametric, and logarithmic differentiation proofs solved step by step.',
+    tags: ['Implicit', 'Inverse Trig', 'Logarithmic'],
+    path: './maths/differentiation/',
+    preview: 'differentiation',
+    visual: 'text'
+  },
+  {
+    id: 'straight-lines',
+    title: 'Straight Lines',
+    subject: 'Mathematics',
+    category: '2D Geometry',
+    problemCount: 25,
+    description:
+      'Interactive 2D coordinate plots for circumcentre, orthocentre, reflection/foot of perpendicular, concurrency, and line angles.',
+    tags: ['Triangle Centres', 'Concurrency', 'Normal Form'],
+    path: './maths/straight-lines/',
+    preview: 'straight-lines'
   }
 ];

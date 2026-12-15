@@ -1,0 +1,421 @@
+import { tex } from '../../core/math.js';
+
+const R = String.raw;
+const D = (expr) => tex(expr, true);
+const T = (expr) => tex(expr);
+
+const S1 = 'Implicit & Algebraic (Q1–Q5)';
+const S2 = 'Inverse Trig & Parametric (Q6–Q10)';
+const S3 = 'Logarithmic Differentiation (Q11–Q13)';
+
+export const MODULE_DATA = {
+  id: 'differentiation',
+  title: 'Differentiation Lab',
+  subtitle: 'Implicit, Logarithmic & Inverse Trig Derivatives',
+  questions: [
+    {
+      id: 1,
+      ref: 'Q1',
+      section: S1,
+      shortTitle: '√(1−x²) + √(1−y²) = a(x−y)',
+      tag: 'Implicit • Trig Sub',
+      question: R`If \(\sqrt{1 - x^2} + \sqrt{1 - y^2} = a(x - y)\), then show that \(\frac{dy}{dx} = \sqrt{\frac{1 - y^2}{1 - x^2}}\).`,
+      quiz: {
+        type: 'mcq',
+        prompt: 'Which substitution simplifies √(1 − x²) + √(1 − y²) = a(x − y) cleanly?',
+        options: ['x = sin α, y = sin β', 'x = tan α, y = tan β', 'x = sec α, y = sec β', 'x = e^α, y = e^β'],
+        correct: 0
+      },
+      steps: [
+        {
+          title: 'Step 1: Substitute x = sin α and y = sin β',
+          body: D(R`\alpha = \sin^{-1} x,\quad \beta = \sin^{-1} y`)
+            + D(R`\cos\alpha + \cos\beta = a(\sin\alpha - \sin\beta)`)
+        },
+        {
+          title: 'Step 2: Apply sum-to-product identities',
+          body: D(R`2\cos\tfrac{\alpha+\beta}{2}\cos\tfrac{\alpha-\beta}{2} = 2a\cos\tfrac{\alpha+\beta}{2}\sin\tfrac{\alpha-\beta}{2}`)
+            + D(R`\cot\tfrac{\alpha-\beta}{2} = a \;\Rightarrow\; \alpha - \beta = 2\cot^{-1} a`)
+        },
+        {
+          title: 'Step 3: Differentiate w.r.t. x',
+          body: D(R`\sin^{-1} x - \sin^{-1} y = 2\cot^{-1} a`)
+            + D(R`\frac{1}{\sqrt{1 - x^2}} - \frac{1}{\sqrt{1 - y^2}}\frac{dy}{dx} = 0 \;\Rightarrow\; \frac{dy}{dx} = \sqrt{\frac{1 - y^2}{1 - x^2}}`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = \sqrt{\frac{1 - y^2}{1 - x^2}}`),
+      intuition: `<strong>Eliminate the constant a:</strong> Converting to ${T(R`\sin^{-1} x - \sin^{-1} y = \text{const}`)} makes ${T('a')} vanish on differentiation!`
+    },
+    {
+      id: 2,
+      ref: 'Q2',
+      section: S1,
+      shortTitle: 'Tan⁻¹[(√(1+x²)+√(1−x²))/(√(1+x²)−√(1−x²))]',
+      tag: 'Inverse Trig • x² = cos 2θ',
+      question: R`If \(y = \operatorname{Tan}^{-1}\!\left[\frac{\sqrt{1+x^2} + \sqrt{1-x^2}}{\sqrt{1+x^2} - \sqrt{1-x^2}}\right]\) for \(0 < |x| < 1\), find \(\frac{dy}{dx}\).`,
+      quiz: {
+        type: 'mcq',
+        prompt: 'What is dy/dx for 0 < |x| < 1?',
+        options: ['−x / √(1 − x⁴)', 'x / √(1 − x⁴)', '1 / (1 + x²)', '−1 / √(1 − x⁴)'],
+        correct: 0
+      },
+      steps: [
+        {
+          title: 'Step 1: Substitute x² = cos 2θ (so 2θ = cos⁻¹(x²))',
+          body: D(R`\sqrt{1 + \cos 2\theta} = \sqrt{2}\cos\theta,\quad \sqrt{1 - \cos 2\theta} = \sqrt{2}\sin\theta`)
+        },
+        {
+          title: 'Step 2: Simplify inside Tan⁻¹',
+          body: D(R`y = \operatorname{Tan}^{-1}\!\left(\frac{\cos\theta + \sin\theta}{\cos\theta - \sin\theta}\right) = \operatorname{Tan}^{-1}\!\left(\tan\!\left(\frac{\pi}{4} + \theta\right)\right) = \frac{\pi}{4} + \frac{1}{2}\cos^{-1}(x^2)`)
+        },
+        {
+          title: 'Step 3: Differentiate w.r.t. x',
+          body: D(R`\frac{dy}{dx} = \frac{1}{2} \cdot \frac{-2x}{\sqrt{1 - x^4}} = \frac{-x}{\sqrt{1 - x^4}}`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = \frac{-x}{\sqrt{1 - x^4}}`),
+      intuition: `<strong>Double-angle trick:</strong> Whenever ${T(R`\sqrt{1+x^2}`)} and ${T(R`\sqrt{1-x^2}`)} appear together, set ${T(R`x^2 = \cos 2\theta`)}.`
+    },
+    {
+      id: 3,
+      ref: 'Q3',
+      section: S1,
+      shortTitle: 'x^(tan x) + (sin x)^(cos x)',
+      tag: 'Logarithmic • Sum',
+      question: R`If \(y = x^{\tan x} + (\sin x)^{\cos x}\), find \(\frac{dy}{dx}\).`,
+      quiz: {
+        type: 'mcq',
+        prompt: 'Why must we split y = u + v before taking logarithms?',
+        options: ['log(u + v) ≠ log u + log v', 'tan x is undefined at 0', 'sin x is periodic', 'Product rule fails on sums'],
+        correct: 0
+      },
+      steps: [
+        {
+          title: 'Step 1: Split y = u + v where u = x^(tan x), v = (sin x)^(cos x)',
+          body: `Take natural logs of ${T('u')} and ${T('v')} separately.`
+        },
+        {
+          title: 'Step 2: Differentiate u = x^(tan x)',
+          body: D(R`\log u = \tan x \log x \;\Rightarrow\; \frac{1}{u}\frac{du}{dx} = \sec^2 x \log x + \frac{\tan x}{x}`)
+            + D(R`\frac{du}{dx} = x^{\tan x}\!\left(\sec^2 x \log x + \frac{\tan x}{x}\right)`)
+        },
+        {
+          title: 'Step 3: Differentiate v = (sin x)^(cos x)',
+          body: D(R`\log v = \cos x \log(\sin x) \;\Rightarrow\; \frac{1}{v}\frac{dv}{dx} = -\sin x \log(\sin x) + \cos x \cot x`)
+            + D(R`\frac{dv}{dx} = (\sin x)^{\cos x}\!\left(\cos x \cot x - \sin x \log(\sin x)\right)`)
+        },
+        {
+          title: 'Step 4: Add du/dx + dv/dx',
+          body: D(R`\frac{dy}{dx} = x^{\tan x}\!\left(\sec^2 x \log x + \frac{\tan x}{x}\right) + (\sin x)^{\cos x}\!\left(\cos x \cot x - \sin x \log(\sin x)\right)`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = x^{\tan x}\!\left(\sec^2 x \log x + \frac{\tan x}{x}\right) + (\sin x)^{\cos x}(\cos x\cot x - \sin x\log\sin x)`),
+      intuition: `<strong>Never take log of a sum!</strong> Always name ${T('u')} and ${T('v')}, differentiate each via ${T(R`\log`)}, then add.`
+    },
+    {
+      id: 4,
+      ref: 'Q4',
+      section: S1,
+      shortTitle: 'x^y + y^x = a^b',
+      tag: 'Implicit • Exponentials',
+      question: R`If \(x^y + y^x = a^b\), then show that \(\frac{dy}{dx} = -\left[\frac{y x^{y-1} + y^x \log y}{x^y \log x + x y^{x-1}}\right]\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'At x = 1, y = 1 (so a^b = 2), what is the value of dy/dx?',
+        correct: -1,
+        tolerance: 0.01
+      },
+      steps: [
+        {
+          title: 'Step 1: Let u = x^y and v = y^x so u + v = a^b',
+          body: D(R`\frac{du}{dx} + \frac{dv}{dx} = 0`)
+        },
+        {
+          title: 'Step 2: Differentiate u = x^y via log u = y log x',
+          body: D(R`\frac{du}{dx} = x^y\!\left(\frac{y}{x} + \log x\,\frac{dy}{dx}\right) = y x^{y-1} + x^y\log x\,\frac{dy}{dx}`)
+        },
+        {
+          title: 'Step 3: Differentiate v = y^x via log v = x log y',
+          body: D(R`\frac{dv}{dx} = y^x\!\left(\log y + \frac{x}{y}\frac{dy}{dx}\right) = y^x\log y + x y^{x-1}\frac{dy}{dx}`)
+        },
+        {
+          title: 'Step 4: Collect dy/dx terms',
+          body: D(R`(x^y\log x + x y^{x-1})\frac{dy}{dx} = -(y x^{y-1} + y^x\log y) \;\Rightarrow\; \frac{dy}{dx} = -\left[\frac{y x^{y-1} + y^x\log y}{x^y\log x + x y^{x-1}}\right]`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = -\left[\frac{y x^{y-1} + y^x\log y}{x^y\log x + x y^{x-1}}\right]`),
+      intuition: `<strong>Symmetric check:</strong> Swapping ${T('x \\leftrightarrow y')} in the denominator produces the numerator (with a minus sign).`
+    },
+    {
+      id: 5,
+      ref: 'Q5',
+      section: S1,
+      shortTitle: 'x√(a²+x²) + a² log(x + √(a²+x²))',
+      tag: 'Product & Chain Rule',
+      question: R`If \(y = x\sqrt{a^2 + x^2} + a^2\log\!\left(x + \sqrt{a^2 + x^2}\right)\), then prove that \(\frac{dy}{dx} = 2\sqrt{a^2 + x^2}\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'When a = 3 and x = 4, what is dy/dx?',
+        correct: 10,
+        tolerance: 0.01
+      },
+      steps: [
+        {
+          title: 'Step 1: Differentiate the first term using product rule',
+          body: D(R`\frac{d}{dx}\!\left(x\sqrt{a^2+x^2}\right) = \sqrt{a^2+x^2} + \frac{x^2}{\sqrt{a^2+x^2}}`)
+        },
+        {
+          title: 'Step 2: Differentiate the log term',
+          body: D(R`\frac{d}{dx}\!\left[a^2\log\!\left(x+\sqrt{a^2+x^2}\right)\right] = \frac{a^2}{x+\sqrt{a^2+x^2}}\left(1 + \frac{x}{\sqrt{a^2+x^2}}\right) = \frac{a^2}{\sqrt{a^2+x^2}}`)
+        },
+        {
+          title: 'Step 3: Combine both terms',
+          body: D(R`\frac{dy}{dx} = \sqrt{a^2+x^2} + \frac{x^2 + a^2}{\sqrt{a^2+x^2}} = 2\sqrt{a^2+x^2}`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = 2\sqrt{a^2 + x^2}`),
+      intuition: `<strong>Integral connection:</strong> This is why ${T(R`\int \sqrt{a^2+x^2}\,dx`)} equals ${T(R`\tfrac{1}{2}y`)}.`
+    },
+    {
+      id: 6,
+      ref: 'Q6',
+      section: S2,
+      shortTitle: '(a²−b²)^(-1/2) cos⁻¹((a cos x+b)/(a+b cos x))',
+      tag: 'Inverse Trig • Chain Rule',
+      question: R`If \(a > b > 0\), \(0 < x < \pi\), and \(f(x) = (a^2 - b^2)^{-1/2}\cos^{-1}\!\left(\frac{a\cos x + b}{a + b\cos x}\right)\), then show that \(f'(x) = (a + b\cos x)^{-1}\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'For a = 5, b = 3, x = π/2, what is f\'(π/2)?',
+        correct: 0.2,
+        tolerance: 0.01,
+        placeholder: 'e.g. 1/5'
+      },
+      steps: [
+        {
+          title: 'Step 1: Differentiate cos⁻¹(u)',
+          body: `Let ${T(R`u = \frac{a\cos x + b}{a + b\cos x}`)}. First compute ${T(R`1 - u^2`)}:`
+            + D(R`1 - u^2 = \frac{(a+b\cos x)^2 - (a\cos x+b)^2}{(a+b\cos x)^2} = \frac{(a^2 - b^2)\sin^2 x}{(a+b\cos x)^2}`)
+        },
+        {
+          title: 'Step 2: Differentiate u w.r.t. x',
+          body: D(R`\frac{du}{dx} = \frac{(a+b\cos x)(-a\sin x) - (a\cos x+b)(-b\sin x)}{(a+b\cos x)^2} = \frac{-(a^2 - b^2)\sin x}{(a+b\cos x)^2}`)
+        },
+        {
+          title: 'Step 3: Combine into f\'(x) (using sin x > 0 on (0, π))',
+          body: D(R`f'(x) = \frac{1}{\sqrt{a^2-b^2}} \cdot \frac{-1}{\frac{\sqrt{a^2-b^2}\sin x}{a+b\cos x}} \cdot \frac{-(a^2-b^2)\sin x}{(a+b\cos x)^2} = \frac{1}{a + b\cos x}`)
+        }
+      ],
+      answer: T(R`f'(x) = (a + b\cos x)^{-1}`),
+      intuition: `<strong>Everything cancels:</strong> Both ${T(R`\sqrt{a^2-b^2}`)} and ${T(R`\sin x`)} cancel cleanly, leaving just ${T(R`1/(a+b\cos x)`)}.`
+    },
+    {
+      id: 7,
+      ref: 'Q7',
+      section: S2,
+      shortTitle: 'Parametric: x = 3at/(1+t³), y = 3at²/(1+t³)',
+      tag: 'Parametric • Folium',
+      question: R`If \(x = \frac{3at}{1 + t^3}\) and \(y = \frac{3at^2}{1 + t^3}\), find \(\frac{dy}{dx}\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'At parameter t = 1, what is dy/dx?',
+        correct: -1,
+        tolerance: 0.01
+      },
+      steps: [
+        {
+          title: 'Step 1: Compute dx/dt',
+          body: D(R`\frac{dx}{dt} = 3a\,\frac{(1+t^3)(1) - t(3t^2)}{(1+t^3)^2} = \frac{3a(1 - 2t^3)}{(1+t^3)^2}`)
+        },
+        {
+          title: 'Step 2: Compute dy/dt',
+          body: D(R`\frac{dy}{dt} = 3a\,\frac{(1+t^3)(2t) - t^2(3t^2)}{(1+t^3)^2} = \frac{3a(2t - t^4)}{(1+t^3)^2}`)
+        },
+        {
+          title: 'Step 3: Divide dy/dt by dx/dt',
+          body: D(R`\frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{2t - t^4}{1 - 2t^3}`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = \frac{2t - t^4}{1 - 2t^3}`),
+      intuition: `<strong>Folium of Descartes:</strong> Notice ${T('y/x = t')}, which gives a neat second way to solve by implicit differentiation of ${T('x^3 + y^3 = 3axy')}.`
+    },
+    {
+      id: 8,
+      ref: 'Q8',
+      section: S2,
+      shortTitle: 'Sin⁻¹√((x−β)/(α−β)) vs Tan⁻¹√((x−β)/(α−x))',
+      tag: 'Inverse Trig • Equivalence',
+      question: R`If \(f(x) = \operatorname{Sin}^{-1}\sqrt{\frac{x - \beta}{\alpha - \beta}}\) and \(g(x) = \operatorname{Tan}^{-1}\sqrt{\frac{x - \beta}{\alpha - x}}\), then show that \(f'(x) = g'(x)\) for \(\beta < x < \alpha\).`,
+      quiz: {
+        type: 'mcq',
+        prompt: 'What is the common value of f\'(x) and g\'(x)?',
+        options: ['1 / [2√((x − β)(α − x))]', '1 / √((x − β)(α − x))', '1 / (α − β)', '2 / √((x − β)(α − x))'],
+        correct: 0
+      },
+      steps: [
+        {
+          title: 'Step 1: Let sin θ = √((x − β)/(α − β))',
+          body: D(R`\sin^2\theta = \frac{x - \beta}{\alpha - \beta} \;\Rightarrow\; \cos^2\theta = 1 - \frac{x - \beta}{\alpha - \beta} = \frac{\alpha - x}{\alpha - \beta}`)
+        },
+        {
+          title: 'Step 2: Compute tan θ',
+          body: D(R`\tan\theta = \frac{\sin\theta}{\cos\theta} = \sqrt{\frac{x - \beta}{\alpha - x}} \;\Rightarrow\; f(x) = \theta = g(x)`)
+        },
+        {
+          title: 'Step 3: Differentiate',
+          body: `Since ${T('f(x) = g(x)')} on ${T(R`(\beta, \alpha)`)}, their derivatives are equal:`
+            + D(R`f'(x) = g'(x) = \frac{1}{2\sqrt{(x-\beta)(\alpha-x)}}`)
+        }
+      ],
+      answer: T(R`f'(x) = g'(x) = \frac{1}{2\sqrt{(x-\beta)(\alpha-x)}}`),
+      intuition: `<strong>Right-triangle check:</strong> Draw a right triangle with opposite ${T(R`\sqrt{x-\beta}`)} and hypotenuse ${T(R`\sqrt{\alpha-\beta}`)}; the adjacent side is ${T(R`\sqrt{\alpha-x}`)}, so ${T('f(x) = g(x)')}!`
+    },
+    {
+      id: 9,
+      ref: 'Q9',
+      section: S2,
+      shortTitle: 'Tan⁻¹(2x/(1−x²)) + Tan⁻¹((3x−x³)/(1−3x²)) − Tan⁻¹(...)',
+      tag: 'Inverse Trig • Multiple Angles',
+      question: R`If \(y = \operatorname{Tan}^{-1}\!\left(\frac{2x}{1-x^2}\right) + \operatorname{Tan}^{-1}\!\left(\frac{3x-x^3}{1-3x^2}\right) - \operatorname{Tan}^{-1}\!\left(\frac{4x-4x^3}{1-6x^2+x^4}\right)\), then show that \(\frac{dy}{dx} = \frac{1}{1+x^2}\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'What is dy/dx at x = 0?',
+        correct: 1,
+        tolerance: 0.01
+      },
+      steps: [
+        {
+          title: 'Step 1: Substitute x = tan θ',
+          body: D(R`\frac{2x}{1-x^2} = \tan 2\theta,\quad \frac{3x-x^3}{1-3x^2} = \tan 3\theta,\quad \frac{4x-4x^3}{1-6x^2+x^4} = \tan 4\theta`)
+        },
+        {
+          title: 'Step 2: Simplify y in terms of θ',
+          body: D(R`y = 2\theta + 3\theta - 4\theta = \theta = \operatorname{Tan}^{-1} x`)
+        },
+        {
+          title: 'Step 3: Differentiate w.r.t. x',
+          body: D(R`\frac{dy}{dx} = \frac{1}{1 + x^2}`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = \frac{1}{1+x^2}`),
+      intuition: `<strong>2θ + 3θ − 4θ = θ:</strong> All three fractions are exact multiple-angle tangent formulas.`
+    },
+    {
+      id: 10,
+      ref: 'Q10',
+      section: S2,
+      shortTitle: 'Derivative of Tan⁻¹(2x/(1−x²)) w.r.t. Sin⁻¹(2x/(1+x²))',
+      tag: 'Parametric • w.r.t.',
+      question: R`Find the derivative of \(f(x) = \operatorname{Tan}^{-1}\!\left(\frac{2x}{1-x^2}\right)\) with respect to \(g(x) = \operatorname{Sin}^{-1}\!\left(\frac{2x}{1+x^2}\right)\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'For |x| < 1, what is df/dg?',
+        correct: 1,
+        tolerance: 0.01
+      },
+      steps: [
+        {
+          title: 'Step 1: Substitute x = tan θ (for |x| < 1, θ ∈ (−π/4, π/4))',
+          body: D(R`f(x) = \operatorname{Tan}^{-1}(\tan 2\theta) = 2\theta,\quad g(x) = \operatorname{Sin}^{-1}(\sin 2\theta) = 2\theta`)
+        },
+        {
+          title: 'Step 2: Divide df/dx by dg/dx',
+          body: D(R`\frac{df}{dg} = \frac{df/d\theta}{dg/d\theta} = \frac{2}{2} = 1 \quad (|x| < 1)`)
+            + `<p>For ${T('|x| > 1')}, ${T('f(x) = 2\\theta - \\pi')} while ${T('g(x) = \\pi - 2\\theta')}, giving ${T('df/dg = -1')}.</p>`
+        }
+      ],
+      answer: T(R`\frac{df}{dg} = 1 \text{ for } |x| < 1 \quad (\text{and } -1 \text{ for } |x| > 1)`),
+      intuition: `<strong>Same angle 2θ:</strong> On the principal branch ${T('|x| < 1')}, both functions equal ${T('2\\operatorname{Tan}^{-1} x')}, so their ratio of rates is ${T('1')}.`
+    },
+    {
+      id: 11,
+      ref: 'Q11',
+      section: S3,
+      shortTitle: 'x^y = y^x',
+      tag: 'Logarithmic • Implicit',
+      question: R`If \(x^y = y^x\), then show that \(\frac{dy}{dx} = \frac{y(x\log y - y)}{x(y\log x - x)}\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'At the point (e, e), what is dy/dx?',
+        correct: 1,
+        tolerance: 0.01
+      },
+      steps: [
+        {
+          title: 'Step 1: Take natural logarithm on both sides',
+          body: D(R`y\log x = x\log y`)
+        },
+        {
+          title: 'Step 2: Differentiate implicitly w.r.t. x',
+          body: D(R`\frac{y}{x} + \log x\,\frac{dy}{dx} = \log y + \frac{x}{y}\frac{dy}{dx}`)
+        },
+        {
+          title: 'Step 3: Solve for dy/dx',
+          body: D(R`\left(\log x - \frac{x}{y}\right)\frac{dy}{dx} = \log y - \frac{y}{x} \;\Rightarrow\; \frac{dy}{dx} = \frac{y(x\log y - y)}{x(y\log x - x)}`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = \frac{y(x\log y - y)}{x(y\log x - x)}`),
+      intuition: `<strong>Clean log step:</strong> Taking ${T('\\log')} turns variable exponents into a simple product rule.`
+    },
+    {
+      id: 12,
+      ref: 'Q12',
+      section: S3,
+      shortTitle: 'x^(log y) = log x',
+      tag: 'Logarithmic • Implicit',
+      question: R`If \(x^{\log y} = \log x\), then show that \(\frac{dy}{dx} = \frac{y}{x} \cdot \frac{1 - \log x \log y}{(\log x)^2}\).`,
+      quiz: {
+        type: 'mcq',
+        prompt: 'What is the first step after taking log of both sides of x^(log y) = log x?',
+        options: ['(log y)(log x) = log(log x)', '(log y) + (log x) = log(log x)', 'y log x = log x', 'x log y = log(log x)'],
+        correct: 0
+      },
+      steps: [
+        {
+          title: 'Step 1: Take log on both sides',
+          body: D(R`(\log y)(\log x) = \log(\log x)`)
+        },
+        {
+          title: 'Step 2: Differentiate w.r.t. x',
+          body: D(R`\frac{\log x}{y}\frac{dy}{dx} + \frac{\log y}{x} = \frac{1}{x\log x}`)
+        },
+        {
+          title: 'Step 3: Isolate dy/dx',
+          body: D(R`\frac{\log x}{y}\frac{dy}{dx} = \frac{1 - \log x\log y}{x\log x} \;\Rightarrow\; \frac{dy}{dx} = \frac{y}{x}\cdot\frac{1 - \log x\log y}{(\log x)^2}`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = \frac{y}{x}\cdot\frac{1 - \log x\log y}{(\log x)^2}`),
+      intuition: `<strong>Double log:</strong> Notice ${T(R`\frac{d}{dx}\log(\log x) = \frac{1}{x\log x}`)}.`
+    },
+    {
+      id: 13,
+      ref: 'Q13',
+      section: S3,
+      shortTitle: 'y = (1−2x)^(2/3)(1+3x)^(-3/4) / [(1−6x)^(5/6)(1+7x)^(-6/7)]',
+      tag: 'Logarithmic • Factors',
+      question: R`Find \(\frac{dy}{dx}\) of the function \(y = \frac{(1-2x)^{2/3}(1+3x)^{-3/4}}{(1-6x)^{5/6}(1+7x)^{-6/7}}\).`,
+      quiz: {
+        type: 'numeric',
+        prompt: 'At x = 0 (where y = 1), what is dy/dx?',
+        correct: 49 / 12,
+        tolerance: 0.02,
+        placeholder: 'e.g. 49/12'
+      },
+      steps: [
+        {
+          title: 'Step 1: Take natural log to turn products & quotients into sums',
+          body: D(R`\log y = \frac{2}{3}\log(1-2x) - \frac{3}{4}\log(1+3x) - \frac{5}{6}\log(1-6x) + \frac{6}{7}\log(1+7x)`)
+        },
+        {
+          title: 'Step 2: Differentiate term by term',
+          body: D(R`\frac{1}{y}\frac{dy}{dx} = \frac{-4}{3(1-2x)} - \frac{9}{4(1+3x)} + \frac{5}{1-6x} + \frac{6}{1+7x}`)
+        },
+        {
+          title: 'Step 3: Multiply by y',
+          body: D(R`\frac{dy}{dx} = y\left[\frac{-4}{3(1-2x)} - \frac{9}{4(1+3x)} + \frac{5}{1-6x} + \frac{6}{1+7x}\right]`)
+        }
+      ],
+      answer: T(R`\frac{dy}{dx} = \frac{(1-2x)^{2/3}(1+3x)^{-3/4}}{(1-6x)^{5/6}(1+7x)^{-6/7}}\left[\frac{-4}{3(1-2x)} - \frac{9}{4(1+3x)} + \frac{5}{1-6x} + \frac{6}{1+7x}\right]`),
+      intuition: `<strong>Fractional powers made easy:</strong> Logarithmic differentiation turns a 4-factor quotient rule into 4 tiny linear derivatives.`
+    }
+  ]
+};
