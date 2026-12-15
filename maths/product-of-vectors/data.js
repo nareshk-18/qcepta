@@ -91,6 +91,7 @@ export const MODULE_DATA = {
     {
       id: 1,
       ref: 'Q1 (i)',
+      section: 'Shortest Distance',
       shortTitle: 'Shortest Distance: Skew Lines',
       tag: 'Skew Lines • Shortest Distance',
       question: 'Find the shortest distance between the skew lines \\(\\bar{r} = (6\\bar{i} + 2\\bar{j} + 2\\bar{k}) + t(\\bar{i} - 2\\bar{j} + 2\\bar{k})\\) and \\(\\bar{r} = (-4\\bar{i} - \\bar{k}) + s(3\\bar{i} - 2\\bar{j} - 2\\bar{k})\\), where s, t are scalars.',
@@ -144,6 +145,7 @@ export const MODULE_DATA = {
     {
       id: 2,
       ref: 'Q1 (ii)',
+      section: 'Shortest Distance',
       shortTitle: 'Distance Between AB and CD',
       tag: 'Skew Lines • Shortest Distance',
       question: 'If A = (1, −2, −1), B = (4, 0, −3), C = (1, 2, −1) and D = (2, −4, −5), find the distance between the lines AB and CD.',
@@ -194,6 +196,7 @@ export const MODULE_DATA = {
     {
       id: 3,
       ref: 'Q2 (i)',
+      section: 'Triple Product Expansions',
       shortTitle: '(a × b) × c Expansion',
       tag: 'Vector Triple Product • Proof',
       question: 'Let \\(\\bar{a}, \\bar{b}, \\bar{c}\\) be three vectors. Show that \\((\\bar{a} \\times \\bar{b}) \\times \\bar{c} = (\\bar{a}\\cdot\\bar{c})\\bar{b} - (\\bar{b}\\cdot\\bar{c})\\bar{a}\\).',
@@ -235,6 +238,7 @@ export const MODULE_DATA = {
     {
       id: 4,
       ref: 'Q2 (ii)',
+      section: 'Triple Product Expansions',
       shortTitle: 'a × (b × c) Expansion',
       tag: 'Vector Triple Product • Proof',
       question: 'Let \\(\\bar{a}, \\bar{b}, \\bar{c}\\) be three vectors. Show that \\(\\bar{a} \\times (\\bar{b} \\times \\bar{c}) = (\\bar{a}\\cdot\\bar{c})\\bar{b} - (\\bar{a}\\cdot\\bar{b})\\bar{c}\\).',
@@ -265,6 +269,7 @@ export const MODULE_DATA = {
     {
       id: 5,
       ref: 'Q3',
+      section: 'Planes & Triangles',
       shortTitle: 'Plane Through 3 Points',
       tag: 'Cross Product • Plane',
       question: 'Find the equation of the plane passing through the points A = (2, 3, −1), B = (4, 5, 2) and C = (3, 6, 5).',
@@ -318,6 +323,7 @@ export const MODULE_DATA = {
     {
       id: 6,
       ref: 'Q4',
+      section: 'Planes & Triangles',
       shortTitle: 'Altitudes Are Concurrent',
       tag: 'Dot Product • Proof',
       question: 'Show that in any triangle the altitudes are concurrent.',
@@ -373,6 +379,7 @@ export const MODULE_DATA = {
     {
       id: 7,
       ref: 'Q5',
+      section: 'Planes & Triangles',
       shortTitle: 'Plane Through Line of Intersection',
       tag: 'Planes • Family of Planes',
       question: 'Find the vector equation of the plane passing through the intersection of the planes \\(\\bar{r}\\cdot(\\bar{i} + \\bar{j} + \\bar{k}) = 6\\) and \\(\\bar{r}\\cdot(2\\bar{i} + 3\\bar{j} + 4\\bar{k}) = -5\\) and the point (1, 1, 1).',
@@ -431,6 +438,7 @@ export const MODULE_DATA = {
     {
       id: 8,
       ref: 'Q6',
+      section: 'Computing Triple Products',
       shortTitle: '|(a × b) × c| and |a × (b × c)|',
       tag: 'Vector Triple Product • Numeric',
       question: 'If \\(\\bar{a} = \\bar{i} - 2\\bar{j} + 3\\bar{k},\\ \\bar{b} = 2\\bar{i} + \\bar{j} + \\bar{k},\\ \\bar{c} = \\bar{i} + \\bar{j} + 2\\bar{k}\\), then find \\(|(\\bar{a} \\times \\bar{b}) \\times \\bar{c}|\\) and \\(|\\bar{a} \\times (\\bar{b} \\times \\bar{c})|\\).',
@@ -483,6 +491,7 @@ export const MODULE_DATA = {
     {
       id: 9,
       ref: 'Q7',
+      section: 'Computing Triple Products',
       shortTitle: 'a × (b × c) and |(a × b) × c|',
       tag: 'Vector Triple Product • Numeric',
       question: 'If \\(\\bar{a} = \\bar{i} - 2\\bar{j} + \\bar{k},\\ \\bar{b} = 2\\bar{i} + \\bar{j} + \\bar{k},\\ \\bar{c} = \\bar{i} + 2\\bar{j} - \\bar{k}\\), find \\(\\bar{a} \\times (\\bar{b} \\times \\bar{c})\\) and \\(|(\\bar{a} \\times \\bar{b}) \\times \\bar{c}|\\).',
@@ -534,6 +543,7 @@ export const MODULE_DATA = {
     {
       id: 10,
       ref: 'Q8',
+      section: 'Computing Triple Products',
       shortTitle: '|(a × b) × (c × d)|',
       tag: 'Cross Product • Four Vectors',
       question: 'If \\(\\bar{a} = 2\\bar{i} + \\bar{j} - 3\\bar{k},\\ \\bar{b} = \\bar{i} - 2\\bar{j} + \\bar{k},\\ \\bar{c} = -\\bar{i} + \\bar{j} - 4\\bar{k}\\) and \\(\\bar{d} = \\bar{i} + \\bar{j} + \\bar{k}\\), then compute \\(|(\\bar{a} \\times \\bar{b}) \\times (\\bar{c} \\times \\bar{d})|\\).',
@@ -557,6 +567,7 @@ export const MODULE_DATA = {
     {
       id: 11,
       ref: 'Q9',
+      section: 'Box Product Proofs',
       shortTitle: 'Coplanarity of Four Points',
       tag: 'Scalar Triple Product • Proof',
       question: 'If \\([\\bar{b}\\ \\bar{c}\\ \\bar{d}] + [\\bar{c}\\ \\bar{a}\\ \\bar{d}] + [\\bar{a}\\ \\bar{b}\\ \\bar{d}] = [\\bar{a}\\ \\bar{b}\\ \\bar{c}]\\), then show that the points with position vectors \\(\\bar{a}, \\bar{b}, \\bar{c}\\) and \\(\\bar{d}\\) are coplanar.',
@@ -614,6 +625,7 @@ export const MODULE_DATA = {
     {
       id: 12,
       ref: 'Q10',
+      section: 'Box Product Proofs',
       shortTitle: 'Tetrahedron Volume = |[a b c]| / 6',
       tag: 'Scalar Triple Product • Volume',
       question: 'Show that the volume of a tetrahedron with \\(\\bar{a}, \\bar{b}\\) and \\(\\bar{c}\\) as coterminous edges is \\(\\dfrac{1}{6}\\big|[\\bar{a}\\ \\bar{b}\\ \\bar{c}]\\big|\\).',
@@ -669,6 +681,7 @@ export const MODULE_DATA = {
     {
       id: 13,
       ref: 'Q11',
+      section: 'Box Product Proofs',
       shortTitle: '(a × b) × (c × d) Two Ways',
       tag: 'Vector Triple Product • Proof',
       question: 'For any four vectors \\(\\bar{a}, \\bar{b}, \\bar{c}\\) and \\(\\bar{d}\\), prove that \\((\\bar{a} \\times \\bar{b}) \\times (\\bar{c} \\times \\bar{d}) = [\\bar{a}\\ \\bar{c}\\ \\bar{d}]\\bar{b} - [\\bar{b}\\ \\bar{c}\\ \\bar{d}]\\bar{a}\\) and \\((\\bar{a} \\times \\bar{b}) \\times (\\bar{c} \\times \\bar{d}) = [\\bar{a}\\ \\bar{b}\\ \\bar{d}]\\bar{c} - [\\bar{a}\\ \\bar{b}\\ \\bar{c}]\\bar{d}\\).',

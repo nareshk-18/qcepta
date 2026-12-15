@@ -4,6 +4,8 @@
  * initViewer() calls buildShell() first so the element ids the viewer looks up exist.
  */
 
+import { FILTER_THRESHOLD } from './nav.js';
+
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
 
@@ -21,7 +23,17 @@ export function shellMarkup(moduleData) {
         <button id="theme-toggle" class="theme-btn" type="button" title="Switch Light/Dark Mode">☀ Light</button>
       </div>
 
-      <div id="nav-list" class="nav-list"></div>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel">
+        <span class="nav-toggle-label">Questions</span>
+        <span id="nav-toggle-current" class="nav-toggle-current"></span>
+        <span class="nav-toggle-chev" aria-hidden="true">▾</span>
+      </button>
+
+      <div id="nav-panel" class="nav-panel">
+        <input id="nav-filter" class="nav-filter" type="search" placeholder="Filter questions…" aria-label="Filter questions"${questions.length > FILTER_THRESHOLD ? '' : ' hidden'} />
+        <div id="nav-list" class="nav-list"></div>
+        <p id="nav-empty" class="nav-empty" hidden>No questions match this filter.</p>
+      </div>
 
       <div class="progress-box">
         <div class="progress-head">

@@ -31,12 +31,13 @@
 
 ## 1. Data Conventions (all new modules)
 
-Same schema as `maths/vectors-3d/data.js`, plus three optional fields:
+Same schema as `maths/vectors-3d/data.js`, plus four optional fields:
 
 ```js
 {
   id: 14,                       // sequential integer: keeps #q=<n> links and progress storage working
   ref: 'Q10 (iv)',              // NEW: the PDF's numbering, shown in the question badge
+  section: 'Solving Linear Systems', // NEW: sidebar group; consecutive, all-or-none per module
   shortTitle: 'Cramer / Inverse / Gauss–Jordan (iv)',
   tag: 'Linear Systems • 3 Methods',
   question: 'Solve … \\(x - y + 3z = 5\\) …',   // KaTeX delimiters render in question text
@@ -64,7 +65,7 @@ Same schema as `maths/vectors-3d/data.js`, plus three optional fields:
 - [x] **1c. Step groups.** When consecutive steps share a `group`, render a small heading before the first one. Matrices Q10 needs this for its three methods. "Next Step" still reveals one step at a time.
 - [x] **1d. 2D mode.** Add `scene.view: 'xy'` to lock the camera top-down: disable orbit and auto-rotate, hide the Iso/XZ/YZ presets, keep zoom. Add a `lines2d` primitive, `{ a, b, c, colorKey, label, labelAt: 'start' | 'end', toggleId }`, which draws `ax + by + c = 0` clipped to the grid. The existing `points` and `triangle` primitives cover vertices, circumcentre and orthocentre.
   - *Done:* `scene.extent` (data units mapped onto the ±1.5 world box) lets scenes use real coordinates like (13, 2). With `extent` set, `triangle` draws at its true coordinates instead of auto-fitting. Set `axes` and `grid.halfSize` in the same data units. The card heading and hint switch to 2D wording.
-- [ ] **1e. Long sidebar.** *(Deferred until Task 4 adds the 34 Trigonometry entries.)* Trigonometry will list 34 items. Check that the nav list scrolls on desktop and that the horizontal switcher works at 375 px. Add a per-module filter box only if it is unusable without one.
+- [x] **1e. Long sidebar.** A flat list of every question was hard to use, so the sidebar now groups questions by `section` into collapsible groups (only the current one open, each with a done count). Modules with more than 8 questions get a filter box (`core/nav.js`). At 960 px and below the list folds behind a "Questions • N of M" bar, so the question shows first. Modules with more than 12 questions must have sections (`tests/modules-data.test.mjs`).
 - [x] **1f. Content-integrity test**, merged into the existing `tests/modules-data.test.mjs`, which already checked ids, required fields and `problemCount`. Added checks: `ref`/`group` types, `scene.view`, valid quiz type, unique MCQ options, and balanced braces in every LaTeX segment. For every module in `MODULES`, import its `data.js` and assert:
   - ids are unique, sequential integers
   - required fields are present

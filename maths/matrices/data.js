@@ -188,6 +188,7 @@ const systemQuestions = romans.map((r, idx) => {
   return {
     id: 10 + idx,
     ref: `Q10 (${r})`,
+    section: 'Solving Linear Systems',
     shortTitle: `Three Methods: System (${r})`,
     tag: "Cramer • Inverse • Gauss–Jordan",
     question: `Solve by Cramer's rule, matrix inversion and the Gauss–Jordan method: \\(${systemTex(s.A, s.b)}\\).`,
@@ -213,6 +214,7 @@ export const MODULE_DATA = {
     {
       id: 1,
       ref: 'Q1',
+      section: 'Determinant Proofs',
       shortTitle: 'A⁻¹ = adj A / det A',
       tag: 'Inverse • Proof',
       question: 'If \\(A = \\begin{bmatrix} a_1 & b_1 & c_1 \\\\ a_2 & b_2 & c_2 \\\\ a_3 & b_3 & c_3 \\end{bmatrix}\\) is a non-singular matrix, then show that A is invertible and \\(A^{-1} = \\dfrac{\\operatorname{adj} A}{\\det A}\\).',
@@ -255,6 +257,7 @@ export const MODULE_DATA = {
     {
       id: 2,
       ref: 'Q2',
+      section: 'Determinant Proofs',
       shortTitle: 'Cyclic Sums = 2 × Cyclic',
       tag: 'Determinant • Column Operations',
       question: `Show that \\(${V([['b+c', 'c+a', 'a+b'], ['c+a', 'a+b', 'b+c'], ['a+b', 'b+c', 'c+a']])} = 2${V([['a', 'b', 'c'], ['b', 'c', 'a'], ['c', 'a', 'b']])}\\).`,
@@ -286,6 +289,7 @@ export const MODULE_DATA = {
     {
       id: 3,
       ref: 'Q3',
+      section: 'Determinant Proofs',
       shortTitle: 'Split Column ⇒ abc = −1',
       tag: 'Determinant • Splitting',
       question: `If \\(${V([['a', 'a^2', '1+a^3'], ['b', 'b^2', '1+b^3'], ['c', 'c^2', '1+c^3']])} = 0\\) and \\(${V([['a', 'a^2', '1'], ['b', 'b^2', '1'], ['c', 'c^2', '1']])} \\neq 0\\), then show that abc = −1.`,
@@ -321,6 +325,7 @@ export const MODULE_DATA = {
     {
       id: 4,
       ref: 'Q4',
+      section: 'Determinant Proofs',
       shortTitle: 'Square of a Cyclic Determinant',
       tag: 'Determinant • Product Rule',
       question: `Show that \\(${V([['a', 'b', 'c'], ['b', 'c', 'a'], ['c', 'a', 'b']])}^2 = ${V([['2bc-a^2', 'c^2', 'b^2'], ['c^2', '2ac-b^2', 'a^2'], ['b^2', 'a^2', '2ab-c^2']])} = (a^3+b^3+c^3-3abc)^2\\).`,
@@ -357,6 +362,7 @@ export const MODULE_DATA = {
     {
       id: 5,
       ref: 'Q5',
+      section: 'Determinant Proofs',
       shortTitle: '|1 a² a³| Factorisation',
       tag: 'Determinant • Factor Theorem',
       question: `Show that \\(${V([['1', 'a^2', 'a^3'], ['1', 'b^2', 'b^3'], ['1', 'c^2', 'c^3']])} = (a-b)(b-c)(c-a)(ab+bc+ca)\\).`,
@@ -391,6 +397,7 @@ export const MODULE_DATA = {
     {
       id: 6,
       ref: 'Q6',
+      section: 'Determinant Proofs',
       shortTitle: '= (a + b + c)³',
       tag: 'Determinant • Row Operations',
       question: `Show that \\(${V([['a-b-c', '2a', '2a'], ['2b', 'b-c-a', '2b'], ['2c', '2c', 'c-a-b']])} = (a+b+c)^3\\).`,
@@ -421,6 +428,7 @@ export const MODULE_DATA = {
     {
       id: 7,
       ref: 'Q7',
+      section: 'Determinant Proofs',
       shortTitle: '= 2(a + b + c)³',
       tag: 'Determinant • Column Operations',
       question: `Show that \\(${V([['a+b+2c', 'a', 'b'], ['c', 'b+c+2a', 'b'], ['c', 'a', 'c+a+2b']])} = 2(a+b+c)^3\\).`,
@@ -451,6 +459,7 @@ export const MODULE_DATA = {
     {
       id: 8,
       ref: 'Q8',
+      section: 'Determinant Proofs',
       shortTitle: '= a³ + b³ + c³ − 3abc',
       tag: 'Determinant • Row Operations',
       question: `Show that \\(${V([['b+c', 'c+a', 'a+b'], ['a+b', 'b+c', 'c+a'], ['a', 'b', 'c']])} = a^3+b^3+c^3-3abc\\).`,
@@ -485,6 +494,7 @@ export const MODULE_DATA = {
     {
       id: 9,
       ref: 'Q9',
+      section: 'Determinant Proofs',
       shortTitle: '|a b c; a² b² c²; a³ b³ c³|',
       tag: 'Determinant • Vandermonde',
       question: `Show that \\(${V([['a', 'b', 'c'], ['a^2', 'b^2', 'c^2'], ['a^3', 'b^3', 'c^3']])} = abc(a-b)(b-c)(c-a)\\).`,
@@ -515,6 +525,7 @@ export const MODULE_DATA = {
     {
       id: 16,
       ref: 'Q11 (i)',
+      section: 'Consistency & Rank',
       shortTitle: 'Gauss–Jordan: No Solution',
       tag: 'Gauss–Jordan • Inconsistent',
       question: 'By using the Gauss–Jordan method, show that the system \\(2x + 4y - z = 0,\\quad x + 2y + 2z = 5,\\quad 3x + 6y - 7z = 2\\) has no solution.',
@@ -543,6 +554,7 @@ export const MODULE_DATA = {
     {
       id: 17,
       ref: 'Q12 (i)',
+      section: 'Consistency & Rank',
       shortTitle: 'Consistency (i): Inconsistent',
       tag: 'Rank • Consistency',
       question: 'Examine whether the system \\(2x + 6y = -11,\\quad 6x + 20y - 6z = -3,\\quad 6y - 18z = -1\\) is consistent or inconsistent. If consistent, find the complete solution.',
@@ -569,6 +581,7 @@ export const MODULE_DATA = {
     {
       id: 18,
       ref: 'Q12 (ii), (iv)',
+      section: 'Consistency & Rank',
       shortTitle: 'Consistency (ii): Infinite',
       tag: 'Rank • Consistency',
       question: 'Examine whether the system \\(x + y + z = 3,\\quad 2x + 2y - z = 3,\\quad x + y - z = 1\\) is consistent or inconsistent. If consistent, find the complete solution.',
@@ -601,6 +614,7 @@ export const MODULE_DATA = {
     {
       id: 19,
       ref: 'Q12 (iii)',
+      section: 'Consistency & Rank',
       shortTitle: 'Consistency (iii): Unique',
       tag: 'Rank • Consistency',
       question: 'Examine whether the system \\(2x - y + 3z = 8,\\quad -x + 2y + z = 4,\\quad 3x + y - 4z = 0\\) is consistent or inconsistent. If consistent, find the complete solution.',
