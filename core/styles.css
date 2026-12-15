@@ -323,6 +323,31 @@ canvas#scene3d:active { cursor: grabbing; }
 }
 .btn:hover:not(:disabled) { background: var(--card-hover); border-color: var(--accent); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-sm {
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  border-radius: 6px;
+}
+
+.cam-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.cam-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
 
 .btn-primary {
   background: var(--accent);

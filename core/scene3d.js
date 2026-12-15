@@ -15,6 +15,9 @@ export class Scene3DRenderer {
     this._lastY = 0;
     this._pinchStartDist = null;
     this._pinchStartZoom = 1.0;
+    this._autoRotateRaf = null;
+    this.isAutoRotating = false;
+    this._onAutoRotateChange = () => {};
     this._onDrawRequest = () => {};
 
     this._bindEvents();
@@ -25,8 +28,65 @@ export class Scene3DRenderer {
     this._onDrawRequest = cb;
   }
 
+  /** Register callback invoked when auto-rotate starts or stops. */
+  onAutoRotateChange(cb) {
+    this._onAutoRotateChange = cb;
+  }
+
+  /** Set camera yaw and pitch (clamped) and redraw. */
+  setView(yaw, pitch) {
+    this.yaw = yaw;
+    this.pitch = Math.max(-1.45, Math.min(1.45, pitch));
+    this._onDrawRequest();
+  }
+
+  /** Set camera zoom (clamped to [0.6, 2.0]) and redraw. */
+  setZoom(nextZoom) {
+    this.zoom = Math.max(0.6, Math.min(2.0, nextZoom));
+    this._onDrawRequest();
+  }
+
+  /** Stop auto-rotation if active. */
+  stopAutoRotate() {
+    if (this._autoRotateRaf !== null) {
+      cancelAnimationFrame(this._autoRotateRaf);
+      this._autoRotateRaf = null;
+    }
+    if (this.isAutoRotating) {
+      this.isAutoRotating = false;
+      this._onAutoRotateChange(false);
+    }
+  }
+
+  /** Toggle (or explicitly set) smooth yaw auto-rotation. */
+  toggleAutoRotate(forceState) {
+    const next = typeof forceState === 'boolean' ? forceState : !this.isAutoRotating;
+    if (!next) {
+      this.stopAutoRotate();
+      return false;
+    }
+    if (this.isAutoRotating) return true;
+    this.isAutoRotating = true;
+    this._onAutoRotateChange(true);
+
+    let lastTs = null;
+    const step = (ts) => {
+      if (!this.isAutoRotating) return;
+      if (lastTs !== null) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        this.yaw += dt * 0.55;
+        this._onDrawRequest();
+      }
+      lastTs = ts;
+      this._autoRotateRaf = requestAnimationFrame(step);
+    };
+    this._autoRotateRaf = requestAnimationFrame(step);
+    return true;
+  }
+
   /** Reset camera to default isometric angle and zoom. */
   resetCamera() {
+    this.stopAutoRotate();
     this.yaw = 0.65;
     this.pitch = 0.42;
     this.zoom = 1.0;
@@ -379,6 +439,7 @@ export class Scene3DRenderer {
     const canvas = this.canvas;
 
     canvas.addEventListener('pointerdown', (e) => {
+      this.stopAutoRotate();
       this._activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       canvas.setPointerCapture(e.pointerId);
       if (this._activePointers.size === 1) {

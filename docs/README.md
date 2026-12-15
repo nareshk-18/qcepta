@@ -11,8 +11,8 @@ Detailed, task-by-task implementation plans for each feature milestone in **qcep
 
 | # | Milestone | Plan File | Status |
 | :--- | :--- | :--- | :--- |
-| 1 | Camera Presets, Zoom Controls & Copy Link | [01-camera-presets-and-copy-link.md](plans/01-camera-presets-and-copy-link.md) | Ready |
-| 2 | Richer 3D Visual Cues (Arrowheads, Grid, Depth) | [02-3d-visual-cues.md](plans/02-3d-visual-cues.md) | Planned |
+| 1 | Camera Presets, Zoom Controls & Copy Link | [01-camera-presets-and-copy-link.md](plans/01-camera-presets-and-copy-link.md) | Done |
+| 2 | Richer 3D Visual Cues (Arrowheads, Grid, Depth) | [02-3d-visual-cues.md](plans/02-3d-visual-cues.md) | Ready |
 | 3 | Interactive "Try Your Own Values" Sandbox | [03-interactive-values-sandbox.md](plans/03-interactive-values-sandbox.md) | Planned |
 | 4 | Practice / Quiz Mode & Review Bookmarks | [04-practice-mode-and-bookmarks.md](plans/04-practice-mode-and-bookmarks.md) | Planned |
 | 5 | Self-Hosted KaTeX Math Rendering | [05-offline-katex.md](plans/05-offline-katex.md) | Planned |

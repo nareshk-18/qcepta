@@ -38,6 +38,14 @@ export function initViewer(moduleData) {
   const btnNextStep = document.getElementById('btn-next-step');
   const btnShowAll = document.getElementById('btn-show-all');
   const btnResetCam = document.getElementById('btn-reset-cam');
+  const btnViewIso = document.getElementById('btn-view-iso');
+  const btnViewXy = document.getElementById('btn-view-xy');
+  const btnViewXz = document.getElementById('btn-view-xz');
+  const btnViewYz = document.getElementById('btn-view-yz');
+  const btnZoomIn = document.getElementById('btn-zoom-in');
+  const btnZoomOut = document.getElementById('btn-zoom-out');
+  const btnAutoRotate = document.getElementById('btn-auto-rotate');
+  const btnCopyLink = document.getElementById('btn-copy-link');
   const themeBtn = document.getElementById('theme-toggle');
   const canvas = document.getElementById('scene3d');
 
@@ -192,6 +200,40 @@ export function initViewer(moduleData) {
   });
 
   btnResetCam.addEventListener('click', () => renderer.resetCamera());
+
+  if (btnViewIso) btnViewIso.addEventListener('click', () => { renderer.stopAutoRotate(); renderer.setView(0.65, 0.42); });
+  if (btnViewXy) btnViewXy.addEventListener('click', () => { renderer.stopAutoRotate(); renderer.setView(0, 1.45); });
+  if (btnViewXz) btnViewXz.addEventListener('click', () => { renderer.stopAutoRotate(); renderer.setView(0, 0); });
+  if (btnViewYz) btnViewYz.addEventListener('click', () => { renderer.stopAutoRotate(); renderer.setView(-Math.PI / 2, 0); });
+  if (btnZoomIn) btnZoomIn.addEventListener('click', () => renderer.setZoom(renderer.zoom + 0.15));
+  if (btnZoomOut) btnZoomOut.addEventListener('click', () => renderer.setZoom(renderer.zoom - 0.15));
+
+  if (btnAutoRotate) {
+    renderer.onAutoRotateChange((active) => {
+      btnAutoRotate.classList.toggle('active', active);
+    });
+    btnAutoRotate.addEventListener('click', () => {
+      renderer.toggleAutoRotate();
+    });
+  }
+
+  if (btnCopyLink) {
+    btnCopyLink.addEventListener('click', async () => {
+      const url = window.location.href;
+      const prev = btnCopyLink.textContent;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          btnCopyLink.textContent = 'Copied!';
+        } else {
+          btnCopyLink.textContent = `#q=${questions[currentIdx].id}`;
+        }
+      } catch {
+        btnCopyLink.textContent = `#q=${questions[currentIdx].id}`;
+      }
+      setTimeout(() => { btnCopyLink.textContent = prev; }, 1500);
+    });
+  }
 
   chkComplete.addEventListener('change', (e) => {
     const id = questions[currentIdx].id;

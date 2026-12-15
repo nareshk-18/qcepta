@@ -37,7 +37,8 @@
       <section class="card">
         <div class="q-header">
           <span id="q-badge" class="badge">Question 1</span>
-          <div style="display:flex; gap:8px; align-items:center;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button id="btn-copy-link" class="btn btn-sm" type="button" title="Copy direct link to this question">Copy Link</button>
             <label style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input id="chk-complete" type="checkbox" style="accent-color:var(--green);" />
               Mark as understood
@@ -50,9 +51,23 @@
       <div class="content-grid">
         <!-- Left: Interactive 3D Visual -->
         <section class="card visual-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
             <h2 style="margin:0; font-size:0.95rem;">Interactive 3D Visual</h2>
-            <button id="btn-reset-cam" class="btn" type="button">Reset 3D View</button>
+            <button id="btn-reset-cam" class="btn btn-sm" type="button">Reset View</button>
+          </div>
+
+          <div class="cam-toolbar">
+            <div class="cam-group" aria-label="Camera presets">
+              <button id="btn-view-iso" class="btn btn-sm" type="button">Iso</button>
+              <button id="btn-view-xy" class="btn btn-sm" type="button">XY</button>
+              <button id="btn-view-xz" class="btn btn-sm" type="button">XZ</button>
+              <button id="btn-view-yz" class="btn btn-sm" type="button">YZ</button>
+            </div>
+            <div class="cam-group" aria-label="Zoom and rotation">
+              <button id="btn-zoom-out" class="btn btn-sm" type="button" title="Zoom out">−</button>
+              <button id="btn-zoom-in" class="btn btn-sm" type="button" title="Zoom in">+</button>
+              <button id="btn-auto-rotate" class="btn btn-sm" type="button">Auto-Rotate</button>
+            </div>
           </div>
 
           <div class="canvas-wrap">

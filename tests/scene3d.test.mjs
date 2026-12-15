@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+// Minimal global mocks for Node test environment
+globalThis.window = globalThis.window || {
+  devicePixelRatio: 1,
+  addEventListener: () => {},
+  requestAnimationFrame: (cb) => setTimeout(() => cb(performance.now()), 16),
+  cancelAnimationFrame: (id) => clearTimeout(id)
+};
+globalThis.requestAnimationFrame = globalThis.window.requestAnimationFrame;
+globalThis.cancelAnimationFrame = globalThis.window.cancelAnimationFrame;
+globalThis.document = globalThis.document || {
+  documentElement: { getAttribute: () => 'dark' }
+};
+
+function createMockCanvas() {
+  const listeners = {};
+  return {
+    clientWidth: 400,
+    clientHeight: 300,
+    width: 400,
+    height: 300,
+    listeners,
+    addEventListener(type, fn) {
+      listeners[type] = listeners[type] || [];
+      listeners[type].push(fn);
+    },
+    setPointerCapture() {},
+    getContext() {
+      return {
+        setTransform() {},
+        clearRect() {},
+        save() {},
+        restore() {},
+        beginPath() {},
+        moveTo() {},
+        lineTo() {},
+        closePath() {},
+        stroke() {},
+        fill() {},
+        arc() {},
+        fillText() {},
+        setLineDash() {}
+      };
+    }
+  };
+}
+
+import { Scene3DRenderer } from '../core/scene3d.js';
+
+test('setView updates yaw and pitch (clamping pitch to [-1.45, 1.45]) and triggers redraw', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  let draws = 0;
+  renderer.onChange(() => { draws++; });
+
+  renderer.setView(1.2, 2.5);
+  assert.equal(renderer.yaw, 1.2);
+  assert.equal(renderer.pitch, 1.45);
+  assert.equal(draws, 1);
+
+  renderer.setView(0, -3.0);
+  assert.equal(renderer.pitch, -1.45);
+});
+
+test('setZoom clamps zoom to [0.6, 2.0] and triggers redraw', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  let draws = 0;
+  renderer.onChange(() => { draws++; });
+
+  renderer.setZoom(5.0);
+  assert.equal(renderer.zoom, 2.0);
+  renderer.setZoom(0.1);
+  assert.equal(renderer.zoom, 0.6);
+  renderer.setZoom(1.35);
+  assert.equal(renderer.zoom, 1.35);
+  assert.equal(draws, 3);
+});
+
+test('toggleAutoRotate toggles state and stops on resetCamera or pointerdown', () => {
+  const canvas = createMockCanvas();
+  const renderer = new Scene3DRenderer(canvas);
+
+  assert.equal(renderer.toggleAutoRotate(), true);
+  assert.equal(renderer.isAutoRotating, true);
+
+  // Calling with explicit false stops it
+  assert.equal(renderer.toggleAutoRotate(false), false);
+  assert.equal(renderer.isAutoRotating, false);
+
+  // Pointerdown stops active auto-rotation
+  renderer.toggleAutoRotate(true);
+  canvas.listeners.pointerdown[0]({ pointerId: 1, clientX: 10, clientY: 10 });
+  assert.equal(renderer.isAutoRotating, false);
+
+  // resetCamera stops active auto-rotation
+  renderer.toggleAutoRotate(true);
+  renderer.resetCamera();
+  assert.equal(renderer.isAutoRotating, false);
+});
