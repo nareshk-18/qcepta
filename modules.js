@@ -38,5 +38,17 @@ export const MODULES = [
     tags: ['Plane Angles', 'Intersections', 'Skew Lines'],
     path: './maths/lines-and-planes/',
     preview: 'lines-and-planes'
+  },
+  {
+    id: 'conic-sections',
+    title: 'Conic Sections',
+    subject: 'Mathematics',
+    category: 'Conics',
+    problemCount: 5,
+    description:
+      'Slice a 3D double cone with an interactive tilting plane to explore Circles, Ellipses, Parabolas, and Hyperbolas.',
+    tags: ['Circle', 'Ellipse', 'Parabola & Hyperbola'],
+    path: './maths/conic-sections/',
+    preview: 'conics'
   }
 ];

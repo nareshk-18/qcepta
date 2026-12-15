@@ -1,4 +1,25 @@
 /**
+ * Classify a conic section formed by a plane at tiltDeg (from horizontal)
+ * intersecting a double cone with half-angle coneHalfAngleDeg.
+ */
+export function classifyConic(tiltDeg, coneHalfAngleDeg = 45) {
+  const t = Math.abs(tiltDeg);
+  if (t < 1e-3) return 'circle';
+  if (Math.abs(t - coneHalfAngleDeg) < 0.5) return 'parabola';
+  return t < coneHalfAngleDeg ? 'ellipse' : 'hyperbola';
+}
+
+/**
+ * Compute eccentricity e = sin(tilt) / cos(coneHalfAngle) = sin(tilt) / sin(90° - coneHalfAngle).
+ * For standard 45° cone: e = sin(tilt) / sin(45°).
+ */
+export function conicEccentricity(tiltDeg, coneHalfAngleDeg = 45) {
+  const tiltRad = (Math.abs(tiltDeg) * Math.PI) / 180;
+  const coneRad = (coneHalfAngleDeg * Math.PI) / 180;
+  return Math.sin(tiltRad) / Math.cos(coneRad);
+}
+
+/**
  * Reusable 3D Canvas renderer with mouse/touch orbit, pinch-to-zoom, and wheel zoom.
  */
 export class Scene3DRenderer {
@@ -315,6 +336,52 @@ export class Scene3DRenderer {
       ctx.stroke();
       ctx.restore();
     }
+    // Draw 4 slant generator lines to give clear 3D cone volume
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2;
+      const x = radius * Math.cos(ang);
+      const y = radius * Math.sin(ang);
+      this.line3D([x, y, radius], [-x, -y, -radius], c.coneStroke, 1.1);
+    }
+  }
+
+  /** Draw the 3D intersection curve of a tilted plane slicing a 45-degree double cone. */
+  drawConicSlice(c, { tiltDeg = 20, offsetZ = 0.55, maxR = 1.15 } = {}) {
+    const tiltRad = (tiltDeg * Math.PI) / 180;
+    const tanTilt = Math.tan(tiltRad);
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const ctx = this.ctx;
+    const steps = 160;
+
+    for (const nappe of [1, -1]) {
+      ctx.save();
+      ctx.strokeStyle = c.rose;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      let penDown = false;
+
+      for (let i = 0; i <= steps; i++) {
+        const th = (i / steps) * Math.PI * 2;
+        const cosT = Math.cos(th);
+        const denom = nappe === 1 ? 1 - cosT * tanTilt : 1 + cosT * tanTilt;
+        const r = Math.abs(denom) > 1e-4 ? (nappe === 1 ? offsetZ / denom : -offsetZ / denom) : -1;
+
+        if (r > 0 && r <= maxR) {
+          const pt = this.project(r * cosT, r * Math.sin(th), nappe * r, w, h);
+          if (!penDown) {
+            ctx.moveTo(pt.x, pt.y);
+            penDown = true;
+          } else {
+            ctx.lineTo(pt.x, pt.y);
+          }
+        } else {
+          penDown = false;
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   drawPlaneNormal(nx, ny, nz, c, options = {}) {
@@ -495,6 +562,10 @@ export class Scene3DRenderer {
 
     if (sceneSpec.cone && isVisible(sceneSpec.cone.toggleId)) {
       this.drawCone(c, sceneSpec.cone.radius ?? 1.15, sceneSpec.cone.steps ?? 24);
+    }
+
+    if (sceneSpec.conicSlice && isVisible(sceneSpec.conicSlice.toggleId)) {
+      this.drawConicSlice(c, sceneSpec.conicSlice);
     }
 
     if (sceneSpec.plane && isVisible(sceneSpec.plane.toggleId)) {
