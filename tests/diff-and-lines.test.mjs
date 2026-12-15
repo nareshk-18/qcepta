@@ -14,6 +14,10 @@ test('differentiation covers all 13 PDF questions in order', () => {
 
 test('straight-lines covers all 25 PDF parts and circumcentres are equidistant', () => {
   assert.equal(LINES.questions.length, 25);
+  for (const q of LINES.questions) {
+    assert.ok(q.scene, `straight-lines ${q.ref} should define a 2D scene`);
+    assert.equal(q.scene.view, 'xy', `straight-lines ${q.ref} should lock view to xy`);
+  }
 
   const circumCases = [
     { S: [1.5, 2.5], verts: [[-2, 3], [2, -1], [4, 0]] },

@@ -29,7 +29,6 @@ export const MODULE_DATA = {
   id: 'straight-lines',
   title: 'Straight Lines Lab',
   subtitle: 'Centres, Image, Concurrency & Angles',
-  viewLock: 'xy',
   questions: [
     {
       id: 1,
@@ -45,6 +44,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 5,
         axes: 4.5,
         grid: { halfSize: 4.5, step: 1, toggleId: 'grid' },
@@ -103,6 +103,7 @@ export const MODULE_DATA = {
         correct: 1
       },
       scene: {
+        view: 'xy',
         extent: 4,
         axes: 3.6,
         grid: { halfSize: 3.5, step: 1, toggleId: 'grid' },
@@ -154,6 +155,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 7,
         axes: 6.5,
         grid: { halfSize: 6, step: 1, toggleId: 'grid' },
@@ -211,6 +213,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 14,
         axes: 13,
         grid: { halfSize: 13, step: 2, toggleId: 'grid' },
@@ -267,6 +270,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 12,
         axes: 11,
         grid: { halfSize: 11, step: 2, toggleId: 'grid' },
@@ -318,6 +322,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 4,
         axes: 3.6,
         grid: { halfSize: 3.5, step: 1, toggleId: 'grid' },
@@ -371,6 +376,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 4,
         axes: 3.6,
         grid: { halfSize: 3.5, step: 1, toggleId: 'grid' },
@@ -418,6 +424,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 5,
         axes: 4.5,
         grid: { halfSize: 4.5, step: 1, toggleId: 'grid' },
@@ -470,6 +477,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 5,
         axes: 4.5,
         grid: { halfSize: 4.5, step: 1, toggleId: 'grid' },
@@ -523,6 +531,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 4,
         axes: 3.5,
         grid: { halfSize: 3.5, step: 1, toggleId: 'grid' },
@@ -564,6 +573,32 @@ export const MODULE_DATA = {
         correct: 25,
         tolerance: 0.01
       },
+      scene: {
+        view: 'xy',
+        extent: 5,
+        axes: 4.5,
+        grid: { halfSize: 4.5, step: 1, toggleId: 'grid' },
+        lines2d: [
+          { a: 2 / Math.sqrt(3), b: 2, c: -4, colorKey: 'blue', label: 'Line 1 (p)' },
+          { a: Math.sqrt(3) / 2, b: -0.5, c: -2, colorKey: 'green', label: 'Line 2 (q)' }
+        ],
+        extraLines: [
+          seg([0, 0], [1.5, Math.sqrt(3) / 2], 'rose', 2.2, [4, 4]),
+          seg([0, 0], [Math.sqrt(3), -1], 'amber', 2.2, [4, 4])
+        ],
+        points: [
+          pt2([0, 0], 'O(0,0)', 'fg'),
+          pt2([1.5, Math.sqrt(3) / 2], 'p', 'rose'),
+          pt2([Math.sqrt(3), -1], 'q', 'amber')
+        ]
+      },
+      legend: [
+        { color: '#38bdf8', label: 'x sec α + y csc α = a (α=30°, a=4)' },
+        { color: '#34d399', label: 'x cos α − y sin α = a cos 2α' },
+        { color: '#fb7185', label: 'p = √3' },
+        { color: '#fbbf24', label: 'q = 2' }
+      ],
+      toggles: [{ id: 'grid', label: 'XY Grid', default: true }],
       steps: [
         {
           title: 'Step 1: Compute p (distance from origin to line 1)',
@@ -595,6 +630,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 6,
         axes: 5.5,
         grid: { halfSize: 5.5, step: 1, toggleId: 'grid' },
@@ -646,6 +682,7 @@ export const MODULE_DATA = {
         tolerance: 0.01
       },
       scene: {
+        view: 'xy',
         extent: 13,
         axes: 12,
         grid: { halfSize: 12, step: 2, toggleId: 'grid' },
@@ -689,6 +726,7 @@ export const MODULE_DATA = {
         tolerance: 0.01
       },
       scene: {
+        view: 'xy',
         extent: 4,
         axes: 3.5,
         grid: { halfSize: 3.5, step: 1, toggleId: 'grid' },
@@ -730,6 +768,23 @@ export const MODULE_DATA = {
         options: ['The 3×3 determinant of coefficients equals 0', 'a₁ + b₁ + c₁ = 0', 'Slopes are equal', 'Product of slopes is −1'],
         correct: 0
       },
+      scene: {
+        view: 'xy',
+        extent: 4,
+        axes: 3.5,
+        grid: { halfSize: 3.5, step: 1, toggleId: 'grid' },
+        lines2d: [
+          { a: 1, b: 2, c: -3, colorKey: 'blue', label: 'x+2y-3=0' },
+          { a: 2, b: -3, c: 1, colorKey: 'green', label: '2x-3y+1=0' },
+          { a: -3, b: 1, c: 2, colorKey: 'amber', label: '-3x+y+2=0' }
+        ],
+        points: [pt2([1, 1], 'P(1,1)', 'rose')]
+      },
+      legend: [
+        { color: '#38bdf8', label: 'Sample (a=1, b=2, c=−3)' },
+        { color: '#fb7185', label: 'Concurrent at (1, 1)' }
+      ],
+      toggles: [{ id: 'grid', label: 'XY Grid', default: true }],
       steps: [
         {
           title: 'Step 1: Write the determinant condition for concurrency',
@@ -757,6 +812,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 7,
         axes: 6.5,
         grid: { halfSize: 6.5, step: 1, toggleId: 'grid' },
@@ -800,6 +856,7 @@ export const MODULE_DATA = {
         placeholder: 'e.g. 12/5'
       },
       scene: {
+        view: 'xy',
         extent: 5,
         axes: 4.5,
         grid: { halfSize: 4.5, step: 1, toggleId: 'grid' },
@@ -847,6 +904,7 @@ export const MODULE_DATA = {
         tolerance: 0.05
       },
       scene: {
+        view: 'xy',
         extent: 8,
         axes: 7.5,
         grid: { halfSize: 7.5, step: 1, toggleId: 'grid' },
@@ -889,6 +947,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 8,
         axes: 7.5,
         grid: { halfSize: 7.5, step: 1, toggleId: 'grid' },
@@ -932,6 +991,7 @@ export const MODULE_DATA = {
         tolerance: 0.03
       },
       scene: {
+        view: 'xy',
         extent: 7,
         axes: 6.5,
         grid: { halfSize: 6.5, step: 1, toggleId: 'grid' },
@@ -973,6 +1033,23 @@ export const MODULE_DATA = {
         options: ['3 and −25/3', '−3 and 25/3', '4 and −5', '1 and −1'],
         correct: 0
       },
+      scene: {
+        view: 'xy',
+        extent: 6,
+        axes: 5.5,
+        grid: { halfSize: 5.5, step: 1, toggleId: 'grid' },
+        lines2d: [
+          { a: 4, b: -1, c: 7, colorKey: 'blue', label: '4x-y+7=0' },
+          { a: 3, b: -5, c: -9, colorKey: 'green', label: 'k=3' },
+          { a: -25 / 3, b: -5, c: -9, colorKey: 'rose', label: 'k=-25/3' }
+        ]
+      },
+      legend: [
+        { color: '#38bdf8', label: '4x − y + 7 = 0' },
+        { color: '#34d399', label: 'k = 3 (45°)' },
+        { color: '#fb7185', label: 'k = −25/3 (45°)' }
+      ],
+      toggles: [{ id: 'grid', label: 'XY Grid', default: true }],
       steps: [
         {
           title: 'Step 1: Read slopes m₁ = 4 and m₂ = k/5',
@@ -1000,6 +1077,23 @@ export const MODULE_DATA = {
         options: ['2 and −1/2', '−2 and 1/2', '3 and −1/3', '1 and −1'],
         correct: 0
       },
+      scene: {
+        view: 'xy',
+        extent: 8,
+        axes: 7.5,
+        grid: { halfSize: 7.5, step: 1, toggleId: 'grid' },
+        lines2d: [
+          { a: 3, b: -1, c: 4, colorKey: 'blue', label: '3x-y+4=0' },
+          { a: 2, b: 1, c: 9, colorKey: 'green', label: 'k=2' },
+          { a: -0.5, b: 1, c: 9, colorKey: 'rose', label: 'k=-1/2' }
+        ]
+      },
+      legend: [
+        { color: '#38bdf8', label: '3x − y + 4 = 0' },
+        { color: '#34d399', label: 'k = 2 (45°)' },
+        { color: '#fb7185', label: 'k = −1/2 (45°)' }
+      ],
+      toggles: [{ id: 'grid', label: 'XY Grid', default: true }],
       steps: [
         {
           title: 'Step 1: Read slopes m₁ = −k and m₂ = 3',
@@ -1029,6 +1123,7 @@ export const MODULE_DATA = {
         placeholder: 'e.g. 12/5'
       },
       scene: {
+        view: 'xy',
         extent: 5,
         axes: 4.5,
         grid: { halfSize: 4.5, step: 1, toggleId: 'grid' },
@@ -1072,6 +1167,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 6,
         axes: 5.5,
         grid: { halfSize: 5.5, step: 1, toggleId: 'grid' },
@@ -1115,6 +1211,7 @@ export const MODULE_DATA = {
         correct: 0
       },
       scene: {
+        view: 'xy',
         extent: 4,
         axes: 3.6,
         grid: { halfSize: 3.5, step: 1, toggleId: 'grid' },
