@@ -282,6 +282,7 @@ html, body {
   padding: 24px 28px 48px;
   max-width: 1120px;
   width: 100%;
+  min-width: 0; /* let wide maths scroll inside its box instead of widening the page */
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -322,6 +323,8 @@ html, body {
   font-size: 1.1rem;
   font-weight: 600;
   margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 /* Grid for Visual + Solution */
@@ -336,6 +339,16 @@ html, body {
   position: sticky;
   top: 20px;
 }
+
+/* Grid children default to min-width: auto, which lets a wide determinant stretch the column */
+.content-grid > * { min-width: 0; }
+
+/* Keep the hidden attribute authoritative over component display rules */
+[hidden] { display: none !important; }
+
+/* Questions without a scene: solution takes the full width */
+.content-grid.no-visual { grid-template-columns: 1fr; }
+.content-grid.no-visual .visual-card { display: none; }
 
 .canvas-wrap {
   position: relative;
@@ -523,6 +536,19 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 .step-box.hidden-step { display: none; }
+
+/* Heading above a run of steps that share a `group` (e.g. one solution method) */
+.step-group {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 6px 2px 0;
+  border-top: 1px dashed var(--border);
+}
+.step-group:first-child { border-top: none; padding-top: 0; }
+.step-group.hidden-step { display: none; }
 
 .step-title {
   font-size: 0.82rem;

@@ -66,6 +66,10 @@ export function initViewer(moduleData) {
   const btnCopyLink = document.getElementById('btn-copy-link');
   const themeBtn = document.getElementById('theme-toggle');
   const canvas = document.getElementById('scene3d');
+  const contentGrid = document.querySelector('.content-grid');
+  const visualHeading = document.querySelector('.visual-card h2');
+  const canvasHint = document.querySelector('.canvas-controls > span');
+  const rotateOnlyButtons = [btnViewIso, btnViewXy, btnViewXz, btnViewYz, btnAutoRotate].filter(Boolean);
 
   if (brandTitle && title) brandTitle.textContent = title;
   if (brandSub && subtitle) brandSub.textContent = subtitle;
@@ -95,13 +99,36 @@ export function initViewer(moduleData) {
   }
 
   function updateCanvasLabel(q) {
+    if (!q.scene) {
+      canvas.removeAttribute('aria-label');
+      return;
+    }
+    const is2D = q.scene.view === 'xy';
     const items = activeOverrides?.legend || q.legend || [];
     const parts = items.map((i) => i.label.replace(/<[^>]*>/g, '')).join('; ');
     canvas.setAttribute(
       'aria-label',
-      `3D diagram for question ${q.id}, ${q.shortTitle}${parts ? `. Shows: ${parts}` : ''}. ` +
-      'Use arrow keys to rotate, plus and minus to zoom, 0 to reset the view.'
+      `${is2D ? '2D' : '3D'} diagram for question ${q.id}, ${q.shortTitle}${parts ? `. Shows: ${parts}` : ''}. ` +
+      (is2D
+        ? 'Use plus and minus to zoom, 0 to reset the view.'
+        : 'Use arrow keys to rotate, plus and minus to zoom, 0 to reset the view.')
     );
+  }
+
+  /** Show or hide the visual card, and lock the camera for 2D scenes. */
+  function applyVisualMode(q) {
+    const hasScene = Boolean(q.scene);
+    if (contentGrid) contentGrid.classList.toggle('no-visual', !hasScene);
+    canvas.tabIndex = hasScene ? 0 : -1;
+    const lock = hasScene && q.scene.view === 'xy' ? 'xy' : null;
+    renderer.setViewLock(lock);
+    rotateOnlyButtons.forEach((b) => { b.hidden = Boolean(lock); });
+    if (visualHeading) visualHeading.textContent = lock ? 'Interactive 2D Visual' : 'Interactive 3D Visual';
+    if (canvasHint) {
+      canvasHint.textContent = lock
+        ? 'Pinch or Ctrl+scroll to zoom • +/− keys when focused'
+        : 'Drag to rotate • Pinch or Ctrl+scroll to zoom • Arrow keys when focused';
+    }
   }
 
   function renderQuestionText(q) {
@@ -144,7 +171,7 @@ export function initViewer(moduleData) {
         <span class="nav-num">${q.id}</span>
         <span class="nav-meta">
           <span class="nav-title">${q.shortTitle}</span>
-          <span class="nav-tag">${q.tag}</span>
+          <span class="nav-tag">${q.ref ? `${q.ref} • ` : ''}${q.tag}</span>
         </span>
         <span class="nav-flag" title="Flagged for review">⚑</span>
         <span class="nav-done">✓</span>
@@ -167,9 +194,18 @@ export function initViewer(moduleData) {
     const steps = activeOverrides?.steps || q.steps;
     const answer = activeOverrides?.answer || q.answer;
     stepsContainer.innerHTML = '';
+    let prevGroup = null;
     steps.forEach((s, idx) => {
+      const hidden = idx >= revealedSteps;
+      if (s.group && s.group !== prevGroup) {
+        const heading = document.createElement('div');
+        heading.className = `step-group ${hidden ? 'hidden-step' : ''}`;
+        heading.textContent = s.group;
+        stepsContainer.appendChild(heading);
+      }
+      prevGroup = s.group || null;
       const div = document.createElement('div');
-      div.className = `step-box ${idx >= revealedSteps ? 'hidden-step' : ''}`;
+      div.className = `step-box ${hidden ? 'hidden-step' : ''}`;
       div.innerHTML = `
         <div class="step-title">${s.title}</div>
         <div class="step-body">${s.body}</div>
@@ -349,8 +385,11 @@ export function initViewer(moduleData) {
     const q = questions[idx];
     activeOverrides = null;
     revealedSteps = practiceMode ? 0 : 1;
-    renderer.yaw = 0.65;
-    renderer.pitch = 0.42;
+    applyVisualMode(q);
+    if (!renderer.viewLock) {
+      renderer.yaw = 0.65;
+      renderer.pitch = 0.42;
+    }
     renderer.zoom = 1.0;
 
     layerState = {};
@@ -358,7 +397,7 @@ export function initViewer(moduleData) {
       layerState[t.id] = t.default;
     });
 
-    qBadge.textContent = `Question ${q.id} of ${questions.length} • ${q.tag}`;
+    qBadge.textContent = `Question ${q.id} of ${questions.length}${q.ref ? ` • ${q.ref}` : ''} • ${q.tag}`;
     renderQuestionText(q);
     chkComplete.checked = completedSet.has(q.id);
     if (chkReview) chkReview.checked = reviewSet.has(q.id);

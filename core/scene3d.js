@@ -20,6 +20,44 @@ export function conicEccentricity(tiltDeg, coneHalfAngleDeg = 45) {
 }
 
 /**
+ * Clip the infinite line ax + by + c = 0 to the square [-half, half]².
+ * Returns the two end points [[x1, y1], [x2, y2]] ordered left to right (bottom to top for a
+ * vertical line), or null when the line misses the square (or a = b = 0).
+ */
+export function clipLine2D(a, b, c, half) {
+  const eps = 1e-9;
+  if (Math.abs(a) < eps && Math.abs(b) < eps) return null;
+  const pts = [];
+  const push = (x, y) => {
+    if (Math.abs(x) > half + eps || Math.abs(y) > half + eps) return;
+    if (pts.some(([px, py]) => Math.hypot(px - x, py - y) < 1e-7)) return;
+    pts.push([x, y]);
+  };
+  if (Math.abs(b) > eps) {
+    push(-half, (-c + a * half) / b);
+    push(half, (-c - a * half) / b);
+  }
+  if (Math.abs(a) > eps) {
+    push((-c + b * half) / a, -half);
+    push((-c - b * half) / a, half);
+  }
+  if (pts.length < 2) return null;
+  // A line through a corner can yield extra points; keep the two farthest apart.
+  let best = [pts[0], pts[1]];
+  let bestD = -1;
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) {
+      const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
+      if (d > bestD) { bestD = d; best = [pts[i], pts[j]]; }
+    }
+  }
+  return best.sort((p, q) => (Math.abs(p[0] - q[0]) > 1e-9 ? p[0] - q[0] : p[1] - q[1]));
+}
+
+/** World half-size that scene data coordinates are scaled into (see `scene.extent`). */
+export const WORLD_HALF = 1.5;
+
+/**
  * Reusable 3D Canvas renderer with mouse/touch orbit, pinch-to-zoom, and wheel zoom.
  */
 export class Scene3DRenderer {
@@ -29,6 +67,8 @@ export class Scene3DRenderer {
     this.yaw = 0.65;
     this.pitch = 0.42;
     this.zoom = 1.0;
+    this.viewLock = null; // null (free orbit) or 'xy' (fixed top-down 2D view)
+    this.unitScale = 1; // data units → world units, set from scene.extent on render
 
     this._activePointers = new Map();
     this._dragging = false;
@@ -70,8 +110,22 @@ export class Scene3DRenderer {
     this._onAutoRotateChange = cb;
   }
 
-  /** Set camera yaw and pitch (clamped) and redraw. */
+  /**
+   * Lock the camera to a fixed view ('xy': top-down, x right, y up) or unlock it (null).
+   * While locked, rotation (drag, arrow keys, presets, auto-rotate) is ignored; zoom still works.
+   */
+  setViewLock(mode) {
+    this.viewLock = mode === 'xy' ? 'xy' : null;
+    if (this.viewLock) {
+      this.stopAutoRotate();
+      this.yaw = 0;
+      this.pitch = Math.PI / 2;
+    }
+  }
+
+  /** Set camera yaw and pitch (clamped) and redraw. Ignored while the view is locked. */
   setView(yaw, pitch) {
+    if (this.viewLock) return;
     this.yaw = yaw;
     this.pitch = Math.max(-1.45, Math.min(1.45, pitch));
     this._onDrawRequest();
@@ -98,7 +152,7 @@ export class Scene3DRenderer {
   /** Toggle (or explicitly set) smooth yaw auto-rotation. */
   toggleAutoRotate(forceState) {
     const next = typeof forceState === 'boolean' ? forceState : !this.isAutoRotating;
-    if (!next) {
+    if (!next || this.viewLock) {
       this.stopAutoRotate();
       return false;
     }
@@ -124,8 +178,8 @@ export class Scene3DRenderer {
   /** Reset camera to default isometric angle and zoom. */
   resetCamera() {
     this.stopAutoRotate();
-    this.yaw = 0.65;
-    this.pitch = 0.42;
+    this.yaw = this.viewLock ? 0 : 0.65;
+    this.pitch = this.viewLock ? Math.PI / 2 : 0.42;
     this.zoom = 1.0;
     this._onDrawRequest();
   }
@@ -151,6 +205,9 @@ export class Scene3DRenderer {
   }
 
   project(x, y, z, w, h) {
+    x *= this.unitScale;
+    y *= this.unitScale;
+    z *= this.unitScale;
     const cy = Math.cos(this.yaw);
     const sy = Math.sin(this.yaw);
     const cp = Math.cos(this.pitch);
@@ -483,14 +540,24 @@ export class Scene3DRenderer {
     }
   }
 
-  drawTriangle3D(A, B, C, rightIdx, labels, c, showLengths = true) {
-    const cx = (A[0] + B[0] + C[0]) / 3;
-    const cy = (A[1] + B[1] + C[1]) / 3;
-    const cz = (A[2] + B[2] + C[2]) / 3;
-    const pts = [A, B, C].map(([x, y, z]) => [x - cx, y - cy, z - cz]);
-    const maxR = Math.max(...pts.map((p) => Math.hypot(...p))) || 1;
-    const s = 1.35 / maxR;
-    const [pA, pB, pC] = pts.map((p) => p.map((v) => v * s));
+  /**
+   * Draw a filled triangle with coloured sides and vertex labels.
+   * By default the triangle is centred and scaled to fit the view; pass normalize = false
+   * to draw it at its true coordinates (used by scenes that set `extent`).
+   */
+  drawTriangle3D(A, B, C, rightIdx, labels, c, showLengths = true, normalize = true) {
+    let pA = A;
+    let pB = B;
+    let pC = C;
+    if (normalize) {
+      const cx = (A[0] + B[0] + C[0]) / 3;
+      const cy = (A[1] + B[1] + C[1]) / 3;
+      const cz = (A[2] + B[2] + C[2]) / 3;
+      const pts = [A, B, C].map(([x, y, z]) => [x - cx, y - cy, z - cz]);
+      const maxR = Math.max(...pts.map((p) => Math.hypot(...p))) || 1;
+      const s = 1.35 / maxR;
+      [pA, pB, pC] = pts.map((p) => p.map((v) => v * s));
+    }
 
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
@@ -560,6 +627,7 @@ export class Scene3DRenderer {
     this.ctx.clearRect(0, 0, w, h);
 
     if (!sceneSpec) return;
+    this.unitScale = sceneSpec.extent > 0 ? WORLD_HALF / sceneSpec.extent : 1;
     const c = this.getThemePalette();
     const isVisible = (toggleId) => !toggleId || Boolean(layerState[toggleId]);
 
@@ -618,6 +686,19 @@ export class Scene3DRenderer {
       });
     }
 
+    if (sceneSpec.lines2d) {
+      const half = sceneSpec.extent > 0 ? sceneSpec.extent : WORLD_HALF;
+      sceneSpec.lines2d.forEach((ln) => {
+        if (!isVisible(ln.toggleId)) return;
+        const seg = clipLine2D(ln.a, ln.b, ln.c, half);
+        if (!seg) return;
+        const color = c[ln.colorKey] || ln.color || c.blue;
+        const [p, q] = seg;
+        this.line3D([p[0], p[1], 0], [q[0], q[1], 0], color, ln.width ?? 2, ln.dash || []);
+        if (ln.label) this._label2D(ln.labelAt === 'start' ? p : q, color, ln.label);
+      });
+    }
+
     if (sceneSpec.parallelogram && isVisible(sceneSpec.parallelogram.toggleId)) {
       const { a, b, origin } = sceneSpec.parallelogram;
       this.drawParallelogram(a, b, c, origin || [0, 0, 0]);
@@ -666,9 +747,26 @@ export class Scene3DRenderer {
         rightIdx,
         labels,
         c,
-        isVisible(lengthsToggleId)
+        isVisible(lengthsToggleId),
+        !(sceneSpec.extent > 0)
       );
     }
+  }
+
+  /** Draw a text label just inside the canvas near a 2D scene point. */
+  _label2D(p, color, text) {
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const pt = this.project(p[0], p[1], 0, w, h);
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = '12px Inter, system-ui, sans-serif';
+    ctx.fillStyle = color;
+    const tw = ctx.measureText?.(text)?.width ?? text.length * 7;
+    const x = Math.max(4, Math.min(w - tw - 4, pt.x + 6));
+    const y = Math.max(14, Math.min(h - 6, pt.y - 6));
+    ctx.fillText(text, x, y);
+    ctx.restore();
   }
 
   _getPinchDistance() {
@@ -710,7 +808,7 @@ export class Scene3DRenderer {
         return;
       }
 
-      if (!this._dragging || this._activePointers.size !== 1) return;
+      if (!this._dragging || this._activePointers.size !== 1 || this.viewLock) return;
       this.yaw += (e.clientX - this._lastX) * 0.01;
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + (e.clientY - this._lastY) * 0.01));
       this._lastX = e.clientX;

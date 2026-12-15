@@ -22,6 +22,35 @@ function sceneToggleIds(scene, out = new Set()) {
   return out;
 }
 
+/** Bodies of the \( … \) and \[ … \] segments in an HTML string. */
+function texSegments(html) {
+  return [...String(html).matchAll(/\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]/g)].map((m) => m[1] ?? m[2]);
+}
+
+/** True when unescaped { and } balance and never close before they open. */
+function bracesBalanced(expr) {
+  let depth = 0;
+  for (let i = 0; i < expr.length; i++) {
+    if (expr[i] === '\\') { i++; continue; } // skip \{ \} and command characters
+    if (expr[i] === '{') depth++;
+    else if (expr[i] === '}' && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+/** Every string of a question that may contain LaTeX, labelled by field. */
+function texFields(q) {
+  return [
+    ['question', q.question],
+    ['answer', q.answer],
+    ['intuition', q.intuition],
+    ['quiz.prompt', q.quiz?.prompt],
+    ...(q.quiz?.options || []).map((o, i) => [`quiz.options[${i}]`, o]),
+    ...(q.legend || []).map((l, i) => [`legend[${i}]`, l.label]),
+    ...q.steps.flatMap((s, i) => [[`steps[${i}].title`, s.title], [`steps[${i}].body`, s.body]])
+  ].filter(([, v]) => typeof v === 'string');
+}
+
 /** Every combination of sandbox slider values. */
 function paramGrid(params) {
   return params.reduce((combos, p) => {
@@ -65,11 +94,24 @@ for (const { meta, data } of loaded) {
       }
       assert.ok(Array.isArray(q.steps) && q.steps.length > 0, 'steps missing');
       q.steps.forEach((s, i) => assert.ok(s.title && s.body, `step ${i + 1} incomplete`));
+      q.steps.forEach((s, i) => {
+        if (s.group !== undefined) assert.ok(typeof s.group === 'string' && s.group, `step ${i + 1} group must be a non-empty string`);
+      });
+      if (q.ref !== undefined) assert.ok(typeof q.ref === 'string' && q.ref, 'ref must be a non-empty string');
+      if (q.scene?.view !== undefined) assert.equal(q.scene.view, 'xy', 'scene.view must be "xy"');
 
       if (q.quiz?.type === 'mcq') {
         assert.ok(Number.isInteger(q.quiz.correct) && q.quiz.correct >= 0 && q.quiz.correct < q.quiz.options.length);
+        assert.equal(new Set(q.quiz.options).size, q.quiz.options.length, 'duplicate MCQ options');
       } else if (q.quiz) {
+        assert.equal(q.quiz.type, 'numeric', 'quiz.type must be "mcq" or "numeric"');
         assert.ok(Number.isFinite(q.quiz.correct), 'numeric quiz needs a finite answer');
+      }
+
+      for (const [field, html] of texFields(q)) {
+        for (const seg of texSegments(html)) {
+          assert.ok(bracesBalanced(seg), `${field}: unbalanced braces in "${seg.slice(0, 80)}"`);
+        }
       }
 
       const toggleIds = new Set((q.toggles || []).map((t) => t.id));
