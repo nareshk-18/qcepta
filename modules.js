@@ -64,5 +64,30 @@ export const MODULES = [
     path: './maths/matrices/',
     preview: 'matrices',
     visual: 'text' // worked solutions without a 3D scene
+  },
+  {
+    id: 'product-of-vectors',
+    title: 'Product of Vectors',
+    subject: 'Mathematics',
+    category: 'Vectors',
+    problemCount: 13,
+    description:
+      'Skew-line distances, planes through points, vector triple products and box products, with 3D scenes where the geometry helps.',
+    tags: ['Skew Lines', 'Triple Products', 'Tetrahedron Volume'],
+    path: './maths/product-of-vectors/',
+    preview: 'product-of-vectors'
+  },
+  {
+    id: 'trigonometry-transformations',
+    title: 'Trigonometry up to Transformations',
+    subject: 'Mathematics',
+    category: 'Trigonometry',
+    problemCount: 34,
+    description:
+      'Conditional identities for A + B + C = π, 2S, π/2 and 0, compound angles, cosine-doubling products and special-angle values, each proved step by step.',
+    tags: ['Conditional Identities', 'Sum to Product', 'Special Angles'],
+    path: './maths/trigonometry-transformations/',
+    preview: 'trigonometry',
+    visual: 'text'
   }
 ];

@@ -4,6 +4,7 @@ import { renderMathIn } from './math.js';
 import { safeGet, safeSet, readIdList } from './storage.js';
 import { registerOffline } from './offline.js';
 import { buildShell } from './shell.js';
+import { navGroups, groupIndexOf, matchesFilter } from './nav.js';
 
 /**
  * Initialize a 3D lesson viewer from a module data object.
@@ -39,6 +40,11 @@ export function initViewer(moduleData) {
   const brandTitle = document.getElementById('brand-title');
   const brandSub = document.getElementById('brand-sub');
   const navList = document.getElementById('nav-list');
+  const navFilter = document.getElementById('nav-filter');
+  const navEmpty = document.getElementById('nav-empty');
+  const navToggle = document.getElementById('nav-toggle');
+  const navToggleCurrent = document.getElementById('nav-toggle-current');
+  const sidebar = navList.closest('.sidebar');
   const qBadge = document.getElementById('q-badge');
   const qText = document.getElementById('q-text');
   const chkComplete = document.getElementById('chk-complete');
@@ -163,27 +169,108 @@ export function initViewer(moduleData) {
     drawCurrentScene();
   });
 
-  function renderSidebar() {
-    navList.innerHTML = '';
-    questions.forEach((q, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `nav-item ${idx === currentIdx ? 'active' : ''} ${completedSet.has(q.id) ? 'completed' : ''} ${reviewSet.has(q.id) ? 'flagged' : ''}`;
-      btn.innerHTML = `
-        <span class="nav-num">${q.id}</span>
-        <span class="nav-meta">
-          <span class="nav-title">${q.shortTitle}</span>
-          <span class="nav-tag">${q.ref ? `${q.ref} • ` : ''}${q.tag}</span>
-        </span>
-        <span class="nav-flag" title="Flagged for review">⚑</span>
-        <span class="nav-done">✓</span>
-      `;
-      btn.addEventListener('click', () => loadQuestion(idx));
-      navList.appendChild(btn);
+  // Sidebar: questions grouped by `section` into collapsible groups, with a filter box for
+  // long modules. On narrow screens the whole list folds behind the "Questions" toggle.
+  const groups = navGroups(questions);
+  const sectioned = groups.length > 1 || groups[0]?.title !== null;
+  const openGroups = new Set();
+  let lastActiveGroup = -1;
+  let autoOpenedGroup = null;
+
+  function setNavOpen(open) {
+    sidebar?.classList.toggle('nav-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+  }
+  navToggle.addEventListener('click', () => setNavOpen(!sidebar?.classList.contains('nav-open')));
+
+  navFilter.addEventListener('input', () => renderSidebar(false));
+  navFilter.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navFilter.value) {
+      e.preventDefault();
+      navFilter.value = '';
+      renderSidebar(false);
+    }
+  });
+
+  function navButton(q, idx) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `nav-item ${idx === currentIdx ? 'active' : ''} ${completedSet.has(q.id) ? 'completed' : ''} ${reviewSet.has(q.id) ? 'flagged' : ''}`;
+    btn.innerHTML = `
+      <span class="nav-num">${q.id}</span>
+      <span class="nav-meta">
+        <span class="nav-title">${q.shortTitle}</span>
+        <span class="nav-tag">${q.ref ? `${q.ref} • ` : ''}${q.tag}</span>
+      </span>
+      <span class="nav-flag" title="Flagged for review">⚑</span>
+      <span class="nav-done">✓</span>
+    `;
+    btn.addEventListener('click', () => {
+      loadQuestion(idx);
+      setNavOpen(false);
     });
+    return btn;
+  }
+
+  function renderSidebar(scrollToActive = true) {
+    const filter = navFilter.value.trim();
+    const filtering = filter.length > 0;
+    // Open the active question's group when the active question moves to a new group
+    const activeGroup = groupIndexOf(groups, currentIdx);
+    if (activeGroup !== lastActiveGroup) {
+      // Fold the group we opened automatically for the previous question; groups the
+      // reader opened by hand stay open.
+      if (autoOpenedGroup !== null) openGroups.delete(autoOpenedGroup);
+      autoOpenedGroup = openGroups.has(activeGroup) ? null : activeGroup;
+      openGroups.add(activeGroup);
+      lastActiveGroup = activeGroup;
+    }
+
+    navList.innerHTML = '';
+    let shown = 0;
+    for (const g of groups) {
+      const items = g.items.filter(({ q }) => matchesFilter(q, filter));
+      shown += items.length;
+      if (!sectioned) {
+        items.forEach(({ q, idx }) => navList.appendChild(navButton(q, idx)));
+        continue;
+      }
+      if (!items.length) continue;
+      const open = filtering || openGroups.has(g.key);
+      const wrap = document.createElement('div');
+      wrap.className = `nav-group${open ? '' : ' collapsed'}${g.key === activeGroup ? ' has-active' : ''}`;
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'nav-group-head';
+      head.setAttribute('aria-expanded', String(open));
+      const done = g.items.filter(({ q }) => completedSet.has(q.id)).length;
+      head.innerHTML = `
+        <span class="nav-group-title"></span>
+        <span class="nav-group-count" title="Marked as understood">${done}/${g.items.length}</span>
+        <span class="nav-group-chev" aria-hidden="true">▾</span>
+      `;
+      head.querySelector('.nav-group-title').textContent = g.title ?? 'Questions';
+      const body = document.createElement('div');
+      body.className = 'nav-group-items';
+      items.forEach(({ q, idx }) => body.appendChild(navButton(q, idx)));
+      head.addEventListener('click', () => {
+        if (navFilter.value.trim()) return; // all groups stay open while filtering
+        const nowOpen = wrap.classList.toggle('collapsed') === false;
+        head.setAttribute('aria-expanded', String(nowOpen));
+        if (nowOpen) openGroups.add(g.key);
+        else openGroups.delete(g.key);
+        if (g.key === autoOpenedGroup) autoOpenedGroup = null; // the reader has taken charge of it
+      });
+      wrap.append(head, body);
+      navList.appendChild(wrap);
+    }
+    navEmpty.hidden = shown > 0;
+
+    const cur = questions[currentIdx];
+    navToggleCurrent.textContent = cur ? `${currentIdx + 1} of ${questions.length} • ${cur.shortTitle}` : '';
 
     const activeBtn = navList.querySelector('.nav-item.active');
-    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+    if (scrollToActive && activeBtn && typeof activeBtn.scrollIntoView === 'function') {
       activeBtn.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'nearest', block: 'nearest' });
     }
 

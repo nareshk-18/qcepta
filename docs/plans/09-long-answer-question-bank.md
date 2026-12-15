@@ -31,12 +31,13 @@
 
 ## 1. Data Conventions (all new modules)
 
-Same schema as `maths/vectors-3d/data.js`, plus three optional fields:
+Same schema as `maths/vectors-3d/data.js`, plus four optional fields:
 
 ```js
 {
   id: 14,                       // sequential integer: keeps #q=<n> links and progress storage working
   ref: 'Q10 (iv)',              // NEW: the PDF's numbering, shown in the question badge
+  section: 'Solving Linear Systems', // NEW: sidebar group; consecutive, all-or-none per module
   shortTitle: 'Cramer / Inverse / Gauss–Jordan (iv)',
   tag: 'Linear Systems • 3 Methods',
   question: 'Solve … \\(x - y + 3z = 5\\) …',   // KaTeX delimiters render in question text
@@ -64,7 +65,7 @@ Same schema as `maths/vectors-3d/data.js`, plus three optional fields:
 - [x] **1c. Step groups.** When consecutive steps share a `group`, render a small heading before the first one. Matrices Q10 needs this for its three methods. "Next Step" still reveals one step at a time.
 - [x] **1d. 2D mode.** Add `scene.view: 'xy'` to lock the camera top-down: disable orbit and auto-rotate, hide the Iso/XZ/YZ presets, keep zoom. Add a `lines2d` primitive, `{ a, b, c, colorKey, label, labelAt: 'start' | 'end', toggleId }`, which draws `ax + by + c = 0` clipped to the grid. The existing `points` and `triangle` primitives cover vertices, circumcentre and orthocentre.
   - *Done:* `scene.extent` (data units mapped onto the ±1.5 world box) lets scenes use real coordinates like (13, 2). With `extent` set, `triangle` draws at its true coordinates instead of auto-fitting. Set `axes` and `grid.halfSize` in the same data units. The card heading and hint switch to 2D wording.
-- [ ] **1e. Long sidebar.** *(Deferred until Task 4 adds the 34 Trigonometry entries.)* Trigonometry will list 34 items. Check that the nav list scrolls on desktop and that the horizontal switcher works at 375 px. Add a per-module filter box only if it is unusable without one.
+- [x] **1e. Long sidebar.** A flat list of every question was hard to use, so the sidebar now groups questions by `section` into collapsible groups (only the current one open, each with a done count). Modules with more than 8 questions get a filter box (`core/nav.js`). At 960 px and below the list folds behind a "Questions • N of M" bar, so the question shows first. Modules with more than 12 questions must have sections (`tests/modules-data.test.mjs`).
 - [x] **1f. Content-integrity test**, merged into the existing `tests/modules-data.test.mjs`, which already checked ids, required fields and `problemCount`. Added checks: `ref`/`group` types, `scene.view`, valid quiz type, unique MCQ options, and balanced braces in every LaTeX segment. For every module in `MODULES`, import its `data.js` and assert:
   - ids are unique, sequential integers
   - required fields are present
@@ -87,23 +88,33 @@ Same schema as `maths/vectors-3d/data.js`, plus three optional fields:
   - Each module registers itself as it lands (`modules.js`, `sw.js` `MODULE_DIRS`, hub preview), because the offline and data tests require every listed module to be precached and complete. The new `visual: 'text'` field changes the hub button to "Open Lab".
   - CSS fix: `.main` and grid children get `min-width: 0`, so wide determinants scroll inside their box on phones instead of being cut off.
 
-## Task 3: Product of Vectors (`maths/product-of-vectors/`), 13 entries, mixed
+## Task 3: Product of Vectors (`maths/product-of-vectors/`), 13 entries, mixed — Done
 
-- [ ] Q1 (i) skew lines and (ii) distance between AB and CD: 3D with the `twoLines`/`extraLines` primitives plus a common-perpendicular segment. Numeric quiz.
-- [ ] Q2 (i), (ii) vector triple product proofs: text-only, or vectors a, b, c with b×c shown.
-- [ ] Q3 plane through 3 points: `points` + `planes`. Q5 plane through the intersection of two planes: `planes`.
-- [ ] Q4 altitudes concurrent: `triangle` + 3 altitude segments meeting at H.
-- [ ] Q6, Q7, Q8 numeric |(a×b)×c| etc.: vectors scene + numeric quiz.
-- [ ] Q9 coplanarity, Q10 tetrahedron volume (reuse `parallelepiped` and draw the tetrahedron edges inside it), Q11 four-vector identity (text-only).
-- [ ] **Verification test:** compute every numeric answer with small vector helpers and compare.
+- [x] Q1 (i) skew lines and (ii) distance between AB and CD: 3D with the `twoLines`/`extraLines` primitives plus a common-perpendicular segment. Numeric quiz.
+- [x] Q2 (i), (ii) vector triple product proofs: text-only, or vectors a, b, c with b×c shown.
+- [x] Q3 plane through 3 points: `points` + `planes`. Q5 plane through the intersection of two planes: `planes`.
+- [x] Q4 altitudes concurrent: `triangle` + 3 altitude segments meeting at H.
+- [x] Q6, Q7, Q8 numeric |(a×b)×c| etc.: vectors scene + numeric quiz.
+- [x] Q9 coplanarity, Q10 tetrahedron volume (reuse `parallelepiped` and draw the tetrahedron edges inside it), Q11 four-vector identity (text-only).
+- [x] **Verification test:** compute every numeric answer with small vector helpers and compare.
+- *Done notes:*
+  - No new scene primitives were needed. `scene.extent` plus `planes` (origin, size), `extraLines`, `points`, `vectors`, `triangle` and `parallelepiped` cover every scene. Q2 (i), (ii), Q8 and Q11 are text-only.
+  - Cross-product expansions are generated from the numbers.
+  - `tests/product-of-vectors.test.mjs` checks the transcribed inputs, every numeric answer, every MCQ distractor, the scene geometry (perpendicular feet, altitudes meeting at O, coplanar points, results lying in their planes) and the general identities at random vectors.
+  - The page uses the generated shell from `core/shell.js`. `sw.js` cache is at v4.
 
-## Task 4: Trigonometry up to Transformations (`maths/trigonometry-transformations/`), 34 entries, text-only
+## Task 4: Trigonometry up to Transformations (`maths/trigonometry-transformations/`), 34 entries, text-only — Done
 
-- [ ] Q1–Q9, Q11–Q14: conditional identities (A + B + C = π, 2S, 3π/2, π/2, 0). Use a consistent step pattern: pair the terms → sum-to-product → substitute the constraint → simplify.
-- [ ] Q10 (i), (ii); Q16 (i)–(iii); Q19 (i)–(iv); Q21 (i)–(iii); Q22 (i), (ii) as separate entries. "Hence deduce" parts reference the earlier entry in the step text.
-- [ ] Q15, Q17, Q18, Q20, Q23, Q24, Q25.
-- [ ] Quiz: `numeric` for value results (Q17 = 1/16, Q19 (iii) = 3/16, Q20, Q21, Q22, Q23 = 5/16). No quiz for pure identities.
-- [ ] **Verification test:** for each identity, sample 50 random angle sets that satisfy the stated constraint (for example C = π − A − B) and check that LHS ≈ RHS. Evaluate every numeric product directly.
+- [x] Q1–Q9, Q11–Q14: conditional identities (A + B + C = π, 2S, 3π/2, π/2, 0). Use a consistent step pattern: pair the terms → sum-to-product → substitute the constraint → simplify.
+- [x] Q10 (i), (ii); Q16 (i)–(iii); Q19 (i)–(iv); Q21 (i)–(iii); Q22 (i), (ii) as separate entries. "Hence deduce" parts reference the earlier entry in the step text.
+- [x] Q15, Q17, Q18, Q20, Q23, Q24, Q25.
+- [x] Quiz: `numeric` for value results (Q17 = 1/16, Q19 (iii) = 3/16, Q20, Q21, Q22, Q23 = 5/16). No quiz for pure identities.
+- [x] **Verification test:** for each identity, sample 50 random angle sets that satisfy the stated constraint (for example C = π − A − B) and check that LHS ≈ RHS. Evaluate every numeric product directly.
+- *Done notes:*
+  - All 34 parts, in six sidebar sections. Every identity and value was checked numerically first, and none of the PDF statements has a misprint.
+  - Every question has a quiz. Identities ask for one side evaluated at a simple angle set that satisfies the condition (for example A = B = C = 60°), value questions ask for the value, and four questions use key-step MCQs.
+  - `tests/trigonometry.test.mjs` re-states each identity and checks it on 50 random angle sets that satisfy its condition, and it recomputes every quiz answer.
+  - **Mobile formulas:** `core/math.js` `stackLongMath()` stacks long display formulas at 640 px and below. It breaks at top-level relations first, then at binary + and −, never inside braces, parentheses, `\left…\right` or environments. Trigonometry and Product of Vectors fit a 375 px screen with no sideways scrolling. In Matrices, 11 of 156 formulas (full 3×3 determinants and augmented matrices) still scroll inside their own box.
 
 ## Task 5: Differentiation (`maths/differentiation/`), 13 entries, text-only
 

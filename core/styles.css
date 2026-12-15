@@ -632,6 +632,8 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
   padding: 4px 0;
   -webkit-overflow-scrolling: touch;
 }
+/* KaTeX nests its own .katex-display inside ours: only the outer box should scroll */
+.katex-display .katex-display { overflow: visible; }
 
 .math-inline {
   font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
@@ -687,6 +689,96 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
 }
 .intuition-box strong { color: var(--amber); }
 
+/* ---- Sidebar groups, filter and narrow-screen toggle ---- */
+.nav-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.nav-filter {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 8px 10px;
+}
+.nav-filter:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.nav-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.nav-group { display: flex; flex-direction: column; gap: 6px; }
+.nav-group + .nav-group { margin-top: 4px; }
+
+.nav-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 6px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-group-head:hover { color: var(--text); background: var(--card-hover); }
+.nav-group.has-active .nav-group-title { color: var(--accent); }
+.nav-group-title { flex: 1; min-width: 0; }
+.nav-group-count {
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.nav-group-chev,
+.nav-toggle-chev { transition: transform 0.15s ease; }
+.nav-group.collapsed .nav-group-chev { transform: rotate(-90deg); }
+.nav-group-items { display: flex; flex-direction: column; gap: 6px; }
+.nav-group.collapsed .nav-group-items { display: none; }
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-toggle-label { font-size: 0.82rem; font-weight: 700; }
+.nav-toggle-current {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sidebar.nav-open .nav-toggle-chev { transform: rotate(180deg); }
+
 .footer-nav {
   display: flex;
   justify-content: space-between;
@@ -703,9 +795,12 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
-  .nav-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  .nav-toggle { display: flex; }
+  .nav-panel { display: none; }
+  .sidebar.nav-open .nav-panel {
+    display: flex;
+    max-height: 60vh;
+    overflow-y: auto;
   }
   .content-grid { grid-template-columns: 1fr; }
   .visual-card { position: static; }
@@ -717,24 +812,7 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
     gap: 12px;
   }
   .brand { padding-bottom: 10px; }
-  .nav-list {
-    display: flex;
-    overflow-x: auto;
-    gap: 8px;
-    padding-bottom: 4px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-  }
-  .nav-item {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 175px;
-    max-width: 220px;
-    padding: 8px 10px;
-    scroll-snap-align: start;
-    background: var(--card);
-    border-color: var(--border);
-  }
+  .nav-item { padding: 8px 10px; }
   .progress-box { padding: 10px 12px; }
   .main {
     padding: 14px 12px 32px;
@@ -757,4 +835,6 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
     font-size: 0.95rem;
     -webkit-overflow-scrolling: touch;
   }
+  /* A touch smaller than KaTeX's 1.21em so stacked lines fit a phone width */
+  .katex-display .katex { font-size: 1.1em; }
 }

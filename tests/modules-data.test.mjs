@@ -98,6 +98,7 @@ for (const { meta, data } of loaded) {
         if (s.group !== undefined) assert.ok(typeof s.group === 'string' && s.group, `step ${i + 1} group must be a non-empty string`);
       });
       if (q.ref !== undefined) assert.ok(typeof q.ref === 'string' && q.ref, 'ref must be a non-empty string');
+      if (q.section !== undefined) assert.ok(typeof q.section === 'string' && q.section, 'section must be a non-empty string');
       if (q.scene?.view !== undefined) assert.equal(q.scene.view, 'xy', 'scene.view must be "xy"');
 
       if (q.quiz?.type === 'mcq') {
@@ -155,3 +156,20 @@ for (const { meta, data } of loaded) {
     });
   }
 }
+
+test('sidebar sections: all-or-none per module, and each section is one contiguous run', () => {
+  for (const { meta: mod, data } of loaded) {
+    const { questions } = data;
+    const withSection = questions.filter((q) => q.section !== undefined).length;
+    assert.ok(withSection === 0 || withSection === questions.length, `${mod.id}: only ${withSection}/${questions.length} questions have a section`);
+    const seen = new Set();
+    let prev;
+    for (const q of questions) {
+      if (q.section === undefined || q.section === prev) continue;
+      assert.ok(!seen.has(q.section), `${mod.id}: section "${q.section}" reappears at Q${q.id}`);
+      seen.add(q.section);
+      prev = q.section;
+    }
+    if (questions.length > 12) assert.ok(withSection > 0, `${mod.id}: ${questions.length} questions need sidebar sections`);
+  }
+});
