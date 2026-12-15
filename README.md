@@ -1,43 +1,57 @@
+<div align="center">
+
 # qcepta
 
-**Interactive 3D visualizations and step-by-step proofs for mathematics concepts.**
+**Interactive 3D visualizations and step-by-step proofs for mathematics.**
 
-qcepta turns abstract 3D geometry and algebraic derivations into hands-on, browser-based visual labs. Each module pairs a real-time interactive 3D canvas with toggleable construction layers and guided step-by-step solutions—built with zero external dependencies so it runs smoothly offline and on mobile devices.
+[![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-6366f1?style=for-the-badge&logo=github)](https://nareshk-18.github.io/qcepta/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-34d399?style=for-the-badge)](https://nareshk-18.github.io/qcepta/)
+[![Mobile Ready](https://img.shields.io/badge/Mobile-Touch%20%26%20Pinch-38bdf8?style=for-the-badge)](https://nareshk-18.github.io/qcepta/maths/direction-cosines/)
 
-## Live Demo
+[Explore Live Hub](https://nareshk-18.github.io/qcepta/) · [Open Direction Cosines 3D Lab](https://nareshk-18.github.io/qcepta/maths/direction-cosines/)
 
-- **Home (Module Hub):** [https://nareshk-18.github.io/qcepta/](https://nareshk-18.github.io/qcepta/)
-- **Direction Cosines & Ratios 3D Lab:** [https://nareshk-18.github.io/qcepta/maths/direction-cosines/](https://nareshk-18.github.io/qcepta/maths/direction-cosines/)
+</div>
+
+---
+
+## Overview
+
+**qcepta** turns abstract 3D geometry and algebraic derivations into hands-on, browser-based visual labs. Every module pairs a real-time 3D canvas with toggleable construction layers and guided step-by-step proofs—engineered with pure HTML, CSS, and vanilla JavaScript so it works smoothly on both desktop and mobile without any build tools or external dependencies.
+
+## Live Modules
+
+| Module | Topic | Highlights | Live Link |
+| :--- | :--- | :--- | :--- |
+| **Direction Cosines & Ratios** | 3D Geometry | 8 interactive 3D problems, layer toggles, step-by-step proofs | [Launch Lab →](https://nareshk-18.github.io/qcepta/maths/direction-cosines/) |
+
+<details>
+<summary><strong>View all 8 problems in Direction Cosines & Ratios</strong></summary>
+
+1. **Ray & 4 Cube Diagonals** — $\cos^2\alpha + \cos^2\beta + \cos^2\gamma + \cos^2\delta = \frac{4}{3}$
+2. **Simultaneous Equations I** — $l + m + n = 0$ & $l^2 + m^2 - n^2 = 0$
+3. **Simultaneous Equations II** — $3l + m + 5n = 0$ & $6mn - 2nl + 5lm = 0$
+4. **Angle Between 2 Cube Diagonals**
+5. **Simultaneous Equations III** — $l + m + n = 0$ & $mn - 2nl - 2lm = 0$
+6. **Simultaneous Equations IV** — $l - 5m + 3n = 0$ & $7l^2 + 5m^2 - 3n^2 = 0$
+7. **Angles of Triangle $A, B, C$**
+8. **Classify Triangle by Sides**
+
+</details>
 
 ## Features
 
-- **Interactive 3D Viewport:** Drag to orbit, pinch-to-zoom on touchscreens or scroll-to-zoom on desktop, and reset the camera view at any time.
-- **Toggleable Construction Layers:** Show or hide individual geometric elements (cubes, diagonals, rays, planes, triangles) to isolate relationships.
-- **Step-by-Step Proofs:** Reveal algebraic derivations one step at a time or expand the full solution with intuition notes.
-- **Mobile-First & Responsive:** Horizontal question switcher on small screens, touch-friendly controls, and scrollable math blocks.
-- **Dark & Light Themes:** Persistent theme preference across pages.
-- **100% Offline Ready:** Pure HTML, CSS, and vanilla JavaScript with no build step or external CDN dependencies.
-
-## Modules
-
-### Mathematics — Direction Cosines & Ratios ([`maths/direction-cosines/`](maths/direction-cosines/))
-
-An interactive 3D geometry lab covering 8 classic problems:
-
-1. Ray & 4 Cube Diagonals ($\cos^2\alpha + \cos^2\beta + \cos^2\gamma + \cos^2\delta = \frac{4}{3}$)
-2. $l + m + n = 0$ & $l^2 + m^2 - n^2 = 0$
-3. $3l + m + 5n = 0$ & $6mn - 2nl + 5lm = 0$
-4. Angle Between 2 Cube Diagonals
-5. $l + m + n = 0$ & $mn - 2nl - 2lm = 0$
-6. $l - 5m + 3n = 0$ & $7l^2 + 5m^2 - 3n^2 = 0$
-7. Angles of Triangle $A, B, C$
-8. Classify Triangle by Sides
+- **Real-Time 3D Canvas:** Drag to orbit, pinch-to-zoom on touchscreens, scroll-to-zoom on desktop, and one-tap camera reset.
+- **Layer Controls:** Toggle geometric elements (cubes, diagonals, rays, planes, triangles) independently to build spatial intuition.
+- **Guided Proofs:** Reveal solutions step by step or expand all steps with intuition notes.
+- **Mobile-First UX:** Horizontal scrollable problem switcher, touch-friendly controls, and scrollable math blocks.
+- **Dark & Light Themes:** Persistent theme switcher synced across pages.
+- **100% Offline Ready:** Zero frameworks, bundlers, or CDN calls.
 
 ## Project Structure
 
 ```text
 qcepta/
-├── .nojekyll
+├── .nojekyll                   # Bypass Jekyll for direct static hosting
 ├── index.html                  # Landing page & module hub
 ├── README.md
 └── maths/
