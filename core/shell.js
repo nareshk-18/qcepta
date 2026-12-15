@@ -16,7 +16,13 @@ export function shellMarkup(moduleData) {
     <aside class="sidebar">
       <div class="brand">
         <div>
-          <a class="home-link" href="../../">← qcepta</a>
+          <a class="home-link" href="../../" aria-label="Back to qcepta home">
+            <svg class="home-link-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5"/>
+              <path d="M12 19l-7-7 7-7"/>
+            </svg>
+            <span>qcepta</span>
+          </a>
           <div id="brand-title" class="brand-title">${escapeHtml(title)}</div>
           <div id="brand-sub" class="brand-sub">${escapeHtml(subtitle)}</div>
         </div>
