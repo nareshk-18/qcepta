@@ -153,10 +153,54 @@ html, body {
 }
 
 .app-shell.sidebar-collapsed .main-topbar {
+  position: sticky;
+  top: 10px;
+  z-index: 15;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: -6px;
+  padding: 6px 10px;
+  margin: -4px -10px -6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-shell.sidebar-collapsed .main-topbar.scrolled {
+  background: var(--bg-elev);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 45;
+  pointer-events: none;
+  background: transparent;
+}
+
+.read-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--blue));
+  transition: width 0.08s linear;
+}
+
+.scroll-top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 25;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .crumb-sep {
@@ -1137,6 +1181,10 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
   .mobile-action-bar .btn {
     flex: 1;
     min-height: 42px;
+  }
+  .scroll-top-btn {
+    right: 14px;
+    bottom: 74px;
   }
   .card {
     padding: 14px 16px;

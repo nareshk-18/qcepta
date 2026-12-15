@@ -69,9 +69,13 @@ export function initViewer(moduleData) {
   const progressFill = document.getElementById('progress-fill');
   const btnPrev = document.getElementById('btn-prev');
   const btnNext = document.getElementById('btn-next');
+  const btnPrevStep = document.getElementById('btn-prev-step');
   const btnNextStep = document.getElementById('btn-next-step');
   const btnShowAll = document.getElementById('btn-show-all');
   const btnResetSteps = document.getElementById('btn-reset-steps');
+  const btnScrollTop = document.getElementById('btn-scroll-top');
+  const readProgressFill = document.getElementById('read-progress-fill');
+  const mainTopbar = document.querySelector('.main-topbar');
   const stepCounter = document.getElementById('step-counter');
   const visualCaption = document.getElementById('visual-caption');
   const canvasWrap = document.getElementById('canvas-wrap');
@@ -504,6 +508,10 @@ export function initViewer(moduleData) {
     if (stepCounter) {
       stepCounter.textContent = `Step ${Math.min(revealedSteps, steps.length)} / ${steps.length}`;
     }
+    const minStep = practiceMode ? 0 : 1;
+    if (btnPrevStep) {
+      btnPrevStep.disabled = revealedSteps <= minStep;
+    }
     if (btnResetSteps) {
       btnResetSteps.disabled = revealedSteps <= 1;
     }
@@ -740,8 +748,20 @@ export function initViewer(moduleData) {
 
     if (updateHash) {
       history.replaceState(null, '', `#q=${q.id}`);
+      if (window.scrollY > 40) {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      }
     }
   }
+
+  const prevStep = () => {
+    const minStep = practiceMode ? 0 : 1;
+    if (revealedSteps > minStep) {
+      revealedSteps--;
+      syncStepLayers(questions[currentIdx], true);
+      renderSteps(true);
+    }
+  };
 
   const advanceStep = () => {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;
@@ -752,8 +772,28 @@ export function initViewer(moduleData) {
     }
   };
 
+  if (btnPrevStep) btnPrevStep.addEventListener('click', prevStep);
   btnNextStep.addEventListener('click', advanceStep);
   if (btnMobNextStep) btnMobNextStep.addEventListener('click', advanceStep);
+
+  // Scroll awareness: reading progress bar, sticky topbar elevation, and Back to Top
+  const syncScrollUI = () => {
+    const y = window.scrollY || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (readProgressFill) {
+      const pct = Math.min(100, Math.max(0, (y / maxScroll) * 100));
+      readProgressFill.style.width = `${pct.toFixed(1)}%`;
+    }
+    if (mainTopbar) mainTopbar.classList.toggle('scrolled', y > 12);
+    if (btnScrollTop) btnScrollTop.hidden = y < 320;
+  };
+  window.addEventListener('scroll', syncScrollUI, { passive: true });
+  if (btnScrollTop) {
+    btnScrollTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
+  syncScrollUI();
 
   btnShowAll.addEventListener('click', () => {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;

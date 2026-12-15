@@ -58,6 +58,7 @@ export function shellMarkup(moduleData) {
     </aside>
 
     <main class="main">
+      <div id="read-progress" class="read-progress" aria-hidden="true"><div id="read-progress-fill" class="read-progress-fill"></div></div>
       <div class="main-topbar">
         <button id="btn-expand-sidebar" class="icon-ctrl" type="button" title="Show sidebar ([)" aria-label="Show sidebar" aria-expanded="false">${ICONS.panelLeft}</button>
         <a class="crumb-home" href="../../" title="All qcepta modules">
@@ -146,7 +147,8 @@ export function shellMarkup(moduleData) {
               <span id="step-counter" class="step-counter"></span>
             </div>
             <div class="sol-actions">
-              <button id="btn-next-step" class="btn btn-primary" type="button">Next Step</button>
+              <button id="btn-prev-step" class="btn" type="button">← Prev Step</button>
+              <button id="btn-next-step" class="btn btn-primary" type="button">Next Step →</button>
               <button id="btn-show-all" class="btn" type="button">Show All</button>
               <button id="btn-reset-steps" class="btn btn-sm" type="button" title="Collapse back to Step 1">Reset</button>
             </div>
@@ -179,6 +181,7 @@ export function shellMarkup(moduleData) {
         </div>
         <div id="formula-body" class="formula-body"></div>
       </aside>
+      <button id="btn-scroll-top" class="btn btn-sm scroll-top-btn" type="button" aria-label="Back to top" title="Back to top" hidden>↑ Top</button>
     </main>`;
 }
 

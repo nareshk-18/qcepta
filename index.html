@@ -77,7 +77,32 @@
       -webkit-backdrop-filter: blur(14px);
       background: var(--bg-elev);
       border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.2s ease;
     }
+    .navbar.scrolled {
+      box-shadow: var(--shadow);
+    }
+    .hub-scroll-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 25;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .hub-scroll-top:hover {
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+    }
+    .hub-scroll-top[hidden] { display: none; }
 
     .nav-inner {
       width: 100%;
@@ -865,6 +890,7 @@
     </footer>
   </main>
   </div>
+  <button id="hub-scroll-top" class="hub-scroll-top" type="button" aria-label="Back to top" hidden>↑ Top</button>
 
   <script type="module">
     import { MODULES } from './modules.js';
@@ -1205,6 +1231,21 @@
       renderGrid();
     });
 
+    const hubNavbar = document.querySelector('.navbar');
+    const hubScrollTop = document.getElementById('hub-scroll-top');
+    const syncHubScroll = () => {
+      const y = window.scrollY || 0;
+      if (hubNavbar) hubNavbar.classList.toggle('scrolled', y > 10);
+      if (hubScrollTop) hubScrollTop.hidden = y < 360;
+    };
+    window.addEventListener('scroll', syncHubScroll, { passive: true });
+    if (hubScrollTop) {
+      hubScrollTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    syncHubScroll();
+
     renderResumeBanner();
     renderFilters();
     renderSidebar();
@@ -1216,7 +1257,22 @@
       const t = safeGet('qcepta-theme');
       if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
       syncLabel();
-      renderResumeBanner();
+      const hubNavbar = document.querySelector('.navbar');
+    const hubScrollTop = document.getElementById('hub-scroll-top');
+    const syncHubScroll = () => {
+      const y = window.scrollY || 0;
+      if (hubNavbar) hubNavbar.classList.toggle('scrolled', y > 10);
+      if (hubScrollTop) hubScrollTop.hidden = y < 360;
+    };
+    window.addEventListener('scroll', syncHubScroll, { passive: true });
+    if (hubScrollTop) {
+      hubScrollTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    syncHubScroll();
+
+    renderResumeBanner();
       renderFilters();
       renderSidebar();
       renderGrid();
