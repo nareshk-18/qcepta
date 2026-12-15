@@ -47,7 +47,7 @@ function createMockCanvas() {
   };
 }
 
-import { Scene3DRenderer } from '../core/scene3d.js';
+import { Scene3DRenderer, clipLine2D } from '../core/scene3d.js';
 
 test('setView updates yaw and pitch (clamping pitch to [-1.45, 1.45]) and triggers redraw', () => {
   const renderer = new Scene3DRenderer(createMockCanvas());
@@ -185,4 +185,82 @@ test('wheel only zooms (and blocks page scroll) after clicking the canvas or wit
 
   canvas.listeners.pointerleave.forEach((fn) => fn({ pointerType: 'mouse' }));
   assert.equal(wheel(), false, 'leaving the canvas disarms wheel zoom');
+});
+
+test('clipLine2D clips ax + by + c = 0 to the square and handles edge cases', () => {
+  const close = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-9;
+  const has = (seg, pt) => seg.some((p) => close(p, pt));
+
+  const horiz = clipLine2D(0, 1, -1, 5); // y = 1
+  assert.ok(has(horiz, [-5, 1]) && has(horiz, [5, 1]));
+
+  const vert = clipLine2D(1, 0, 2, 5); // x = -2
+  assert.ok(has(vert, [-2, -5]) && has(vert, [-2, 5]));
+
+  const diag = clipLine2D(1, -1, 0, 5); // y = x, passes through two corners
+  assert.equal(diag.length, 2);
+  assert.ok(has(diag, [-5, -5]) && has(diag, [5, 5]));
+
+  const steep = clipLine2D(7, 1, -10, 10); // 7x + y - 10 = 0
+  steep.forEach(([x, y]) => {
+    assert.ok(Math.abs(7 * x + y - 10) < 1e-9, 'end points lie on the line');
+    assert.ok(Math.abs(x) <= 10 + 1e-9 && Math.abs(y) <= 10 + 1e-9, 'end points lie in the square');
+  });
+
+  assert.equal(clipLine2D(0, 1, -20, 5), null, 'line outside the square');
+  assert.equal(clipLine2D(0, 0, 1, 5), null, 'degenerate a = b = 0');
+});
+
+test('setViewLock("xy") fixes a top-down view, blocks rotation and keeps zoom', () => {
+  const canvas = createMockCanvas();
+  const renderer = new Scene3DRenderer(canvas);
+  renderer.onChange(() => {});
+
+  renderer.setViewLock('xy');
+  assert.equal(renderer.yaw, 0);
+  assert.equal(renderer.pitch, Math.PI / 2);
+
+  // Top-down: +x maps right, +y maps up, z has no effect on screen position
+  const o = renderer.project(0, 0, 0, 400, 300);
+  const px = renderer.project(1, 0, 0, 400, 300);
+  const py = renderer.project(0, 1, 0, 400, 300);
+  assert.ok(px.x > o.x && Math.abs(px.y - o.y) < 1e-9);
+  assert.ok(py.y < o.y && Math.abs(py.x - o.x) < 1e-9);
+
+  renderer.setView(1, 0.2);
+  assert.equal(renderer.yaw, 0, 'setView ignored while locked');
+  assert.equal(renderer.toggleAutoRotate(true), false, 'auto-rotate refused while locked');
+
+  canvas.listeners.pointerdown.forEach((fn) => fn({ pointerId: 1, clientX: 0, clientY: 0 }));
+  canvas.listeners.pointermove.forEach((fn) => fn({ pointerId: 1, clientX: 80, clientY: 40 }));
+  canvas.listeners.pointerup.forEach((fn) => fn({ pointerId: 1 }));
+  assert.equal(renderer.yaw, 0, 'drag does not rotate while locked');
+  assert.equal(renderer.pitch, Math.PI / 2);
+
+  renderer.setZoom(1.5);
+  assert.equal(renderer.zoom, 1.5, 'zoom still works while locked');
+
+  renderer.resetCamera();
+  assert.equal(renderer.pitch, Math.PI / 2, 'reset keeps the locked view');
+
+  renderer.setViewLock(null);
+  renderer.setView(1, 0.2);
+  assert.equal(renderer.yaw, 1, 'unlocked again');
+});
+
+test('scene.extent scales data coordinates into the world box', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  renderer.setViewLock('xy');
+  renderer.render({ axes: 1.5 });
+  const ref = renderer.project(1.5, 0, 0, 400, 300);
+  renderer.render({ extent: 15, lines2d: [{ a: 1, b: -1, c: 0 }] });
+  const scaled = renderer.project(15, 0, 0, 400, 300);
+  assert.ok(Math.abs(ref.x - scaled.x) < 1e-9, 'x = 15 with extent 15 lands where x = 1.5 does by default');
+});
+
+test('clipLine2D returns end points left to right, bottom to top when vertical', () => {
+  const [p, q] = clipLine2D(2, 1, -2, 15); // 2x + y - 2 = 0
+  assert.ok(p[0] < q[0]);
+  const [v1, v2] = clipLine2D(1, 0, 5, 15); // x = -5
+  assert.ok(v1[1] < v2[1]);
 });

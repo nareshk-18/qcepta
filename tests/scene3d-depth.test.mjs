@@ -88,3 +88,23 @@ test('points and labels are painted after everything else', () => {
   };
   assert.deepEqual(paintOrder(scene, ['pt', 'line', 'plane']), ['fill:plane', 'stroke:line', 'fill:pt']);
 });
+
+test('2D line labels are queued and painted after every line and fill', () => {
+  const canvas = createMockCanvas({ record: true });
+  const renderer = new Scene3DRenderer(canvas);
+  const ctx = canvas.getContext();
+  ctx.fillText = (text) => canvas.paints.push({ op: 'text', text });
+  ctx.measureText = (text) => ({ width: text.length * 6 });
+
+  renderer.render({
+    extent: 5,
+    plane: { normal: [0, 0, 1], size: 1.4 },
+    lines2d: [{ a: 1, b: -1, c: 0, label: 'y = x', colorKey: 'blue' }]
+  });
+
+  const labelAt = canvas.paints.findIndex((p) => p.op === 'text' && p.text === 'y = x');
+  const lastShape = canvas.paints.map((p) => p.op).lastIndexOf('fill');
+  const lastStroke = canvas.paints.map((p) => p.op).lastIndexOf('stroke');
+  assert.ok(labelAt >= 0, 'label drawn');
+  assert.ok(labelAt > lastShape && labelAt > lastStroke, 'label painted on top of shapes');
+});

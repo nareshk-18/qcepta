@@ -598,6 +598,24 @@
           <line x1="60" y1="20" x2="120" y2="90" stroke="#fbbf24" stroke-width="1.4"/>
           <line x1="120" y1="20" x2="60" y2="90" stroke="#fbbf24" stroke-width="1.4"/>
           <ellipse cx="90" cy="36" rx="18" ry="6" transform="rotate(-18 90 36)" stroke="#fb7185" stroke-width="2.2" fill="rgba(251,113,133,0.14)"/>
+        </svg>`,
+      'matrices': `
+        <svg width="180" height="110" viewBox="0 0 180 110" fill="none">
+          <path d="M44 18 h-8 v74 h8" stroke="#6366f1" stroke-width="2"/>
+          <path d="M136 18 h8 v74 h-8" stroke="#6366f1" stroke-width="2"/>
+          <line x1="112" y1="22" x2="112" y2="88" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <rect x="48" y="26" width="14" height="14" rx="3" fill="#38bdf8"/>
+          <rect x="70" y="26" width="14" height="14" rx="3" fill="rgba(148,163,184,0.25)"/>
+          <rect x="92" y="26" width="14" height="14" rx="3" fill="rgba(148,163,184,0.25)"/>
+          <rect x="48" y="48" width="14" height="14" rx="3" fill="rgba(148,163,184,0.25)"/>
+          <rect x="70" y="48" width="14" height="14" rx="3" fill="#34d399"/>
+          <rect x="92" y="48" width="14" height="14" rx="3" fill="rgba(148,163,184,0.25)"/>
+          <rect x="48" y="70" width="14" height="14" rx="3" fill="rgba(148,163,184,0.25)"/>
+          <rect x="70" y="70" width="14" height="14" rx="3" fill="rgba(148,163,184,0.25)"/>
+          <rect x="92" y="70" width="14" height="14" rx="3" fill="#fbbf24"/>
+          <rect x="118" y="26" width="14" height="14" rx="3" fill="#fb7185"/>
+          <rect x="118" y="48" width="14" height="14" rx="3" fill="#fb7185"/>
+          <rect x="118" y="70" width="14" height="14" rx="3" fill="#fb7185"/>
         </svg>`
     };
 
@@ -676,7 +694,7 @@
                 <div class="pill-list">${tagsHtml}</div>
               </div>
               <div class="card-footer">
-                <span>Open 3D Lab (${m.problemCount} Problems)</span>
+                <span>Open ${m.visual === 'text' ? 'Lab' : '3D Lab'} (${m.problemCount} Problems)</span>
                 <span aria-hidden="true">→</span>
               </div>
             </a>`;

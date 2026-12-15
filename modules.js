@@ -1,6 +1,7 @@
 /**
  * Central catalog of interactive qcepta modules.
  * Add new modules here to automatically list them on the home hub.
+ * Optional `visual: 'text'` marks a module whose questions have no 3D scene.
  */
 export const MODULES = [
   {
@@ -50,5 +51,18 @@ export const MODULES = [
     tags: ['Circle', 'Ellipse', 'Parabola & Hyperbola'],
     path: './maths/conic-sections/',
     preview: 'conics'
+  },
+  {
+    id: 'matrices',
+    title: 'Matrices',
+    subject: 'Mathematics',
+    category: 'Algebra',
+    problemCount: 19,
+    description:
+      'Determinant proofs by row and column operations, and linear systems solved by Cramer\'s rule, matrix inversion and Gauss–Jordan.',
+    tags: ['Determinants', 'Cramer\'s Rule', 'Gauss–Jordan'],
+    path: './maths/matrices/',
+    preview: 'matrices',
+    visual: 'text' // worked solutions without a 3D scene
   }
 ];
