@@ -11,6 +11,7 @@ test('differentiation covers all 13 PDF questions in order with 2D visuals', () 
     assert.equal(q.ref, `Q${idx + 1}`);
     assert.ok(q.scene, `differentiation ${q.ref} should define a 2D scene`);
     assert.equal(q.scene.view, 'xy', `differentiation ${q.ref} should lock view to xy`);
+    assert.ok(q.sandbox, `differentiation ${q.ref} should define a movable point sandbox`);
   });
 });
 

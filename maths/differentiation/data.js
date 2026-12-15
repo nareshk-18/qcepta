@@ -49,6 +49,33 @@ const curveLegend = (fnLabel) => [
   { color: '#fbbf24', label: 'Point of Tangency' }
 ];
 
+/** Create a movable x0 tangent-point sandbox for a 2D curve question. */
+function curveSandbox(fn, df, opts, baseSteps, baseAnswer) {
+  const sMin = opts.sMin ?? opts.minX;
+  const sMax = opts.sMax ?? opts.maxX;
+  const sStep = opts.sStep ?? 0.2;
+  const def = opts.x0 ?? 0.5;
+  return {
+    params: [{ id: 'x0', label: 'Point x₀', min: sMin, max: sMax, step: sStep, default: def }],
+    compute: ({ x0 }) => {
+      const y0 = fn(x0);
+      const m = df(x0);
+      const valid = Number.isFinite(y0) && Number.isFinite(m);
+      const readout = valid
+        ? `At ${T(`x_0 = ${x0.toFixed(2)}`)}, ${T(`y_0 = ${y0.toFixed(3)}`)} and slope ${T(`\\frac{dy}{dx} = ${m.toFixed(3)}`)}.`
+        : `Slope is undefined at ${T(`x_0 = ${x0.toFixed(2)}`)}.`;
+      return {
+        scene: curveScene(fn, df, { ...opts, x0 }),
+        steps: [
+          ...baseSteps,
+          { title: 'Live Tangent Readout', body: readout }
+        ],
+        answer: valid ? `${baseAnswer} &nbsp;|&nbsp; At x₀=${x0.toFixed(2)}: dy/dx ≈ ${m.toFixed(3)}` : baseAnswer
+      };
+    }
+  };
+}
+
 export const MODULE_DATA = {
   id: 'differentiation',
   title: 'Differentiation Lab',
@@ -584,3 +611,95 @@ export const MODULE_DATA = {
     }
   ]
 };
+
+// Attach movable tangent-point sliders to all 13 Differentiation questions
+const q4SolveY = (x) => {
+  let y = 1;
+  for (let k = 0; k < 12; k++) {
+    const f = x ** y + y ** x - 2;
+    const df = (x ** y) * Math.log(x) + x * (y ** (x - 1));
+    if (Math.abs(df) > 1e-6) y = Math.max(0.05, Math.min(4, y - f / df));
+  }
+  return y;
+};
+const q13Y = (x) => ((1 - 2 * x) ** (2 / 3) * (1 + 3 * x) ** (-3 / 4)) / ((1 - 6 * x) ** (5 / 6) * (1 + 7 * x) ** (-6 / 7));
+
+const SANDBOX_SPECS = {
+  1: [(x) => Math.sin(Math.asin(x) - 0.5), (x) => Math.sqrt(Math.max(0, (1 - Math.sin(Math.asin(x) - 0.5) ** 2) / (1 - x * x))), { minX: -0.95, maxX: 0.95, sMin: -0.8, sMax: 0.8, sStep: 0.2, extent: 1.5, x0: 0.4 }],
+  2: [(x) => Math.PI / 4 + 0.5 * Math.acos(x * x), (x) => -x / Math.sqrt(1 - x ** 4), { minX: -0.95, maxX: 0.95, sMin: -0.8, sMax: 0.8, sStep: 0.2, extent: 2, x0: 0.6 }],
+  3: [
+    (x) => x ** Math.tan(x) + Math.sin(x) ** Math.cos(x),
+    (x) => (x ** Math.tan(x)) * (Math.log(x) / Math.cos(x) ** 2 + Math.tan(x) / x) + (Math.sin(x) ** Math.cos(x)) * (Math.cos(x) / Math.tan(x) - Math.sin(x) * Math.log(Math.sin(x))),
+    { minX: 0.15, maxX: 1.25, sMin: 0.2, sMax: 1.2, sStep: 0.2, extent: 3, x0: 0.8 }
+  ],
+  4: [
+    q4SolveY,
+    (x) => {
+      const y = q4SolveY(x);
+      return -((y * (x ** (y - 1)) + (y ** x) * Math.log(y)) / ((x ** y) * Math.log(x) + x * (y ** (x - 1))));
+    },
+    { minX: 0.5, maxX: 1.8, sMin: 0.6, sMax: 1.6, sStep: 0.2, extent: 2.5, x0: 1.0 }
+  ],
+  5: [(x) => x * Math.sqrt(1 + x * x) + Math.log(x + Math.sqrt(1 + x * x)), (x) => 2 * Math.sqrt(1 + x * x), { minX: -1.4, maxX: 1.4, sMin: -1.2, sMax: 1.2, sStep: 0.2, extent: 3.5, x0: 0.6 }],
+  6: [(x) => 0.25 * Math.acos((5 * Math.cos(x) + 3) / (5 + 3 * Math.cos(x))), (x) => 1 / (5 + 3 * Math.cos(x)), { minX: 0.1, maxX: 3.0, sMin: 0.4, sMax: 2.8, sStep: 0.4, extent: 3.2, x0: 1.6 }],
+  8: [(x) => Math.asin(Math.sqrt(x / 2)), (x) => 1 / (2 * Math.sqrt(x * (2 - x))), { minX: 0.05, maxX: 1.95, sMin: 0.2, sMax: 1.8, sStep: 0.2, extent: 2.5, x0: 1.0 }],
+  9: [(x) => Math.atan(x), (x) => 1 / (1 + x * x), { minX: -2.2, maxX: 2.2, sMin: -2.0, sMax: 2.0, sStep: 0.4, extent: 2.5, x0: 0.4 }],
+  10: [(x) => x, () => 1, { minX: -1.4, maxX: 1.4, sMin: -1.0, sMax: 1.0, sStep: 0.2, extent: 2, x0: 0.6 }],
+  11: [(x) => x, () => 1, { minX: 0.2, maxX: 3.5, sMin: 0.5, sMax: 3.3, sStep: 0.4, extent: 4, x0: 2.5 }],
+  12: [
+    (x) => Math.exp(Math.log(Math.log(x)) / Math.log(x)),
+    (x) => {
+      const lx = Math.log(x);
+      const ly = Math.log(lx) / lx;
+      return (Math.exp(ly) / x) * ((1 - lx * ly) / (lx * lx));
+    },
+    { minX: 1.35, maxX: 4.0, sMin: 1.5, sMax: 3.5, sStep: 0.4, extent: 4, x0: 2.7 }
+  ],
+  13: [
+    q13Y,
+    (x) => q13Y(x) * (-4 / (3 * (1 - 2 * x)) - 9 / (4 * (1 + 3 * x)) + 5 / (1 - 6 * x) + 6 / (1 + 7 * x)),
+    { minX: -0.12, maxX: 0.14, sMin: -0.1, sMax: 0.1, sStep: 0.05, extent: 2.5, x0: 0 }
+  ]
+};
+
+MODULE_DATA.questions.forEach((q) => {
+  if (q.id === 7) {
+    const foliumPts = Array.from({ length: 60 }, (_, i) => {
+      const t = -0.65 + (i / 59) * 3.5;
+      const d = 1 + t ** 3;
+      return Math.abs(d) > 0.2 ? [(3 * t) / d, (3 * t * t) / d] : [NaN, NaN];
+    });
+    q.sandbox = {
+      params: [{ id: 't0', label: 'Param t₀', min: 0.2, max: 2.0, step: 0.2, default: 1.0 }],
+      compute: ({ t0 }) => {
+        const d = 1 + t0 ** 3;
+        const x0 = (3 * t0) / d;
+        const y0 = (3 * t0 * t0) / d;
+        const denom = 1 - 2 * (t0 ** 3);
+        const m = Math.abs(denom) > 1e-4 ? (2 * t0 - t0 ** 4) / denom : NaN;
+        const lines2d = Number.isFinite(m)
+          ? [{ a: m, b: -1, c: y0 - m * x0, colorKey: 'rose', width: 2, dash: [5, 4], toggleId: 'tangent', label: `m=${m.toFixed(2)}` }]
+          : [];
+        const readout = Number.isFinite(m)
+          ? `At ${T(`t_0 = ${t0.toFixed(1)}`)}, ${T(`(${x0.toFixed(2)}, ${y0.toFixed(2)})`)} with slope ${T(`\\frac{dy}{dx} = ${m.toFixed(3)}`)}.`
+          : `Vertical tangent at ${T(`t_0 = ${t0.toFixed(1)}`)}.`;
+        return {
+          scene: {
+            view: 'xy',
+            extent: 2.5,
+            axes: 2.2,
+            grid: { halfSize: 2.2, step: 0.5, toggleId: 'grid' },
+            curves2d: [{ points: foliumPts, colorKey: 'blue', width: 2.5 }],
+            lines2d,
+            points: [{ point: [x0, y0, 0], colorKey: 'amber', label: `t=${t0.toFixed(1)}` }]
+          },
+          steps: [...q.steps, { title: 'Live Tangent Readout', body: readout }],
+          answer: Number.isFinite(m) ? `${q.answer} &nbsp;|&nbsp; At t₀=${t0.toFixed(1)}: dy/dx ≈ ${m.toFixed(3)}` : q.answer
+        };
+      }
+    };
+    return;
+  }
+  const spec = SANDBOX_SPECS[q.id];
+  if (spec) q.sandbox = curveSandbox(spec[0], spec[1], spec[2], q.steps, q.answer);
+});
