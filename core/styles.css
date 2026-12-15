@@ -152,26 +152,46 @@ html, body {
   display: none;
 }
 
-.app-shell.sidebar-collapsed .main-topbar {
+.app-shell.sidebar-collapsed .main-topbar,
+.main-topbar.scrolled {
   position: sticky;
   top: 10px;
   z-index: 15;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
   margin: -4px -10px -6px;
   border-radius: 10px;
   border: 1px solid transparent;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.app-shell.sidebar-collapsed .main-topbar.scrolled {
+.main-topbar.scrolled {
   background: var(--bg-elev);
   border-color: var(--border);
   box-shadow: var(--shadow);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+.topbar-left,
+.topbar-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.topbar-steps {
+  flex-shrink: 0;
+}
+
+.app-shell:not(.sidebar-collapsed) .topbar-expand-btn,
+.app-shell:not(.sidebar-collapsed) .crumb-home,
+.app-shell:not(.sidebar-collapsed) .crumb-sep {
+  display: none;
 }
 
 .read-progress {

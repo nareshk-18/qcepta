@@ -60,13 +60,20 @@ export function shellMarkup(moduleData) {
     <main class="main">
       <div id="read-progress" class="read-progress" aria-hidden="true"><div id="read-progress-fill" class="read-progress-fill"></div></div>
       <div class="main-topbar">
-        <button id="btn-expand-sidebar" class="icon-ctrl" type="button" title="Show sidebar ([)" aria-label="Show sidebar" aria-expanded="false">${ICONS.panelLeft}</button>
-        <a class="crumb-home" href="../../" title="All qcepta modules">
-          <span class="brand-mark brand-mark-sm">${ICONS.logo}</span>
-          <span>qcepta</span>
-        </a>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <span class="crumb-current">${escapeHtml(title)}</span>
+        <div class="topbar-left">
+          <button id="btn-expand-sidebar" class="icon-ctrl topbar-expand-btn" type="button" title="Show sidebar ([)" aria-label="Show sidebar" aria-expanded="false">${ICONS.panelLeft}</button>
+          <a class="crumb-home" href="../../" title="All qcepta modules">
+            <span class="brand-mark brand-mark-sm">${ICONS.logo}</span>
+            <span>qcepta</span>
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current">${escapeHtml(title)}</span>
+        </div>
+        <div class="topbar-steps">
+          <span id="topbar-step-counter" class="step-counter"></span>
+          <button id="btn-top-prev-step" class="btn btn-sm" type="button">← Prev Step</button>
+          <button id="btn-top-next-step" class="btn btn-primary btn-sm" type="button">Next Step →</button>
+        </div>
       </div>
       <div id="onboarding-tip" class="onboarding-tip" hidden>
         <span><strong>Tip:</strong> Drag or pinch the canvas to inspect, and click <strong>Next Step</strong> to build the visual step by step.</span>
@@ -168,9 +175,10 @@ export function shellMarkup(moduleData) {
       </div>
 
       <div class="mobile-action-bar" aria-label="Quick navigation">
-        <button id="btn-mob-prev" class="btn btn-sm" type="button">← Prev</button>
-        <button id="btn-mob-next-step" class="btn btn-primary btn-sm" type="button">Next Step</button>
-        <button id="btn-mob-next" class="btn btn-sm" type="button">Next →</button>
+        <button id="btn-mob-prev" class="btn btn-sm" type="button">← Q</button>
+        <button id="btn-mob-prev-step" class="btn btn-sm" type="button">← Step</button>
+        <button id="btn-mob-next-step" class="btn btn-primary btn-sm" type="button">Step →</button>
+        <button id="btn-mob-next" class="btn btn-sm" type="button">Q →</button>
       </div>
 
       <div id="formula-backdrop" class="formula-backdrop" hidden></div>

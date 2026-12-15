@@ -71,6 +71,9 @@ export function initViewer(moduleData) {
   const btnNext = document.getElementById('btn-next');
   const btnPrevStep = document.getElementById('btn-prev-step');
   const btnNextStep = document.getElementById('btn-next-step');
+  const btnTopPrevStep = document.getElementById('btn-top-prev-step');
+  const btnTopNextStep = document.getElementById('btn-top-next-step');
+  const topbarStepCounter = document.getElementById('topbar-step-counter');
   const btnShowAll = document.getElementById('btn-show-all');
   const btnResetSteps = document.getElementById('btn-reset-steps');
   const btnScrollTop = document.getElementById('btn-scroll-top');
@@ -82,6 +85,7 @@ export function initViewer(moduleData) {
   const onboardingTip = document.getElementById('onboarding-tip');
   const btnDismissTip = document.getElementById('btn-dismiss-tip');
   const btnMobPrev = document.getElementById('btn-mob-prev');
+  const btnMobPrevStep = document.getElementById('btn-mob-prev-step');
   const btnMobNextStep = document.getElementById('btn-mob-next-step');
   const btnMobNext = document.getElementById('btn-mob-next');
   const btnFormulas = document.getElementById('btn-formulas');
@@ -505,27 +509,28 @@ export function initViewer(moduleData) {
       stepsContainer.appendChild(div);
     });
 
-    if (stepCounter) {
-      stepCounter.textContent = `Step ${Math.min(revealedSteps, steps.length)} / ${steps.length}`;
-    }
+    const stepText = `Step ${Math.min(revealedSteps, steps.length)} / ${steps.length}`;
+    if (stepCounter) stepCounter.textContent = stepText;
+    if (topbarStepCounter) topbarStepCounter.textContent = stepText;
     const minStep = practiceMode ? 0 : 1;
-    if (btnPrevStep) {
-      btnPrevStep.disabled = revealedSteps <= minStep;
-    }
+    const atStart = revealedSteps <= minStep;
+    if (btnPrevStep) btnPrevStep.disabled = atStart;
+    if (btnTopPrevStep) btnTopPrevStep.disabled = atStart;
+    if (btnMobPrevStep) btnMobPrevStep.disabled = atStart;
     if (btnResetSteps) {
       btnResetSteps.disabled = revealedSteps <= 1;
     }
 
-    if (revealedSteps >= steps.length) {
+    const atEnd = revealedSteps >= steps.length;
+    if (atEnd) {
       answerBanner.style.display = 'block';
       answerBanner.innerHTML = `Final Answer: ${answer}`;
-      btnNextStep.disabled = true;
-      if (btnMobNextStep) btnMobNextStep.disabled = true;
     } else {
       answerBanner.style.display = 'none';
-      btnNextStep.disabled = false;
-      if (btnMobNextStep) btnMobNextStep.disabled = false;
     }
+    btnNextStep.disabled = atEnd;
+    if (btnTopNextStep) btnTopNextStep.disabled = atEnd;
+    if (btnMobNextStep) btnMobNextStep.disabled = atEnd;
     renderMathIn(stepsContainer);
     renderMathIn(answerBanner);
     if (scrollToNew && activeEl && typeof activeEl.scrollIntoView === 'function') {
@@ -773,7 +778,10 @@ export function initViewer(moduleData) {
   };
 
   if (btnPrevStep) btnPrevStep.addEventListener('click', prevStep);
+  if (btnTopPrevStep) btnTopPrevStep.addEventListener('click', prevStep);
+  if (btnMobPrevStep) btnMobPrevStep.addEventListener('click', prevStep);
   btnNextStep.addEventListener('click', advanceStep);
+  if (btnTopNextStep) btnTopNextStep.addEventListener('click', advanceStep);
   if (btnMobNextStep) btnMobNextStep.addEventListener('click', advanceStep);
 
   // Scroll awareness: reading progress bar, sticky topbar elevation, and Back to Top
