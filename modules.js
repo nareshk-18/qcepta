@@ -14,5 +14,17 @@ export const MODULES = [
     tags: ['Cube Diagonals', 'Angle Proofs', '3D Triangles'],
     path: './maths/direction-cosines/',
     preview: 'cube-ray'
+  },
+  {
+    id: 'vectors-3d',
+    title: '3D Vectors',
+    subject: 'Mathematics',
+    category: 'Vectors',
+    problemCount: 6,
+    description:
+      'Visualize dot product projections, cross product normals, parallelogram areas, and parallelepiped volumes in 3D.',
+    tags: ['Dot Product', 'Cross Product', 'Triple Product'],
+    path: './maths/vectors-3d/',
+    preview: 'vectors-3d'
   }
 ];

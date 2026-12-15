@@ -118,3 +118,20 @@ test('drawGrid renders without throwing in dark and light themes', () => {
   assert.equal(typeof c.grid, 'string');
   assert.doesNotThrow(() => renderer.drawGrid(c, 1.5, 0.5));
 });
+
+test('drawParallelogram, drawParallelepiped, and declarative vectors render safely', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  const c = renderer.getThemePalette();
+  assert.doesNotThrow(() => {
+    renderer.drawParallelogram([1, 0, 0], [0.4, 1, 0.2], c);
+    renderer.drawParallelepiped([1, 0, 0], [0.3, 1, 0], [0.2, 0.2, 1], c);
+    renderer.render({
+      axes: 1.5,
+      vectors: [
+        { to: [1, 0.5, 0], colorKey: 'blue', label: 'a' },
+        { to: [0, 1, 0.5], colorKey: 'green', label: 'b' }
+      ],
+      parallelogram: { a: [1, 0.5, 0], b: [0, 1, 0.5] }
+    });
+  });
+});

@@ -214,6 +214,52 @@ export class Scene3DRenderer {
     }
   }
 
+  /** Draw a filled parallelogram spanned by vectors a and b from origin. */
+  drawParallelogram(a, b, c, origin = [0, 0, 0]) {
+    const add = (u, v) => [u[0] + v[0], u[1] + v[1], u[2] + v[2]];
+    const p0 = origin;
+    const p1 = add(origin, a);
+    const p2 = add(p1, b);
+    const p3 = add(origin, b);
+
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const s = [p0, p1, p2, p3].map((p) => this.project(p[0], p[1], p[2], w, h));
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = c.planeFill;
+    ctx.strokeStyle = c.planeStroke;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    s.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Draw a wireframe parallelepiped spanned by vectors a, b, and v from origin. */
+  drawParallelepiped(a, b, v, c, origin = [0, 0, 0]) {
+    const add = (u, w) => [u[0] + w[0], u[1] + w[1], u[2] + w[2]];
+    const p000 = origin;
+    const p100 = add(origin, a);
+    const p010 = add(origin, b);
+    const p110 = add(p100, b);
+    const p001 = add(origin, v);
+    const p101 = add(p100, v);
+    const p011 = add(p010, v);
+    const p111 = add(p110, v);
+
+    const verts = [p000, p100, p110, p010, p001, p101, p111, p011];
+    const edges = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7]
+    ];
+    edges.forEach(([i, j]) => this.line3D(verts[i], verts[j], c.cube, 1.5));
+    this.drawParallelogram(a, b, c, origin);
+  }
+
   drawAxes(c, len = 1.6) {
     this.line3D([-len, 0, 0], [len, 0, 0], c.axis, 1.2, [4, 4]);
     this.line3D([0, -len, 0], [0, len, 0], c.axis, 1.2, [4, 4]);
@@ -459,6 +505,32 @@ export class Scene3DRenderer {
         if (!isVisible(line.toggleId)) return;
         const color = c[line.colorKey] || line.color || c.rose;
         this.line3D(line.from, line.to, color, line.width ?? 2, line.dash || []);
+      });
+    }
+
+    if (sceneSpec.parallelogram && isVisible(sceneSpec.parallelogram.toggleId)) {
+      const { a, b, origin } = sceneSpec.parallelogram;
+      this.drawParallelogram(a, b, c, origin || [0, 0, 0]);
+    }
+
+    if (sceneSpec.parallelepiped && isVisible(sceneSpec.parallelepiped.toggleId)) {
+      const { a, b, v, origin } = sceneSpec.parallelepiped;
+      this.drawParallelepiped(a, b, v, c, origin || [0, 0, 0]);
+    }
+
+    if (sceneSpec.vectors) {
+      sceneSpec.vectors.forEach((vec) => {
+        if (!isVisible(vec.toggleId)) return;
+        const color = c[vec.colorKey] || vec.color || c.blue;
+        const from = vec.from || [0, 0, 0];
+        if (vec.dashed) {
+          this.line3D(from, vec.to, color, vec.width ?? 2, [4, 4]);
+        } else {
+          this.arrow3D(from, vec.to, color, vec.width ?? 2.8, 9);
+        }
+        if (vec.label) {
+          this.point3D(vec.to, color, 3.5, vec.label);
+        }
       });
     }
 
