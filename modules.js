@@ -62,8 +62,7 @@ export const MODULES = [
       'Determinant proofs by row and column operations, and linear systems solved by Cramer\'s rule, matrix inversion and Gauss–Jordan.',
     tags: ['Determinants', 'Cramer\'s Rule', 'Gauss–Jordan'],
     path: './maths/matrices/',
-    preview: 'matrices',
-    visual: 'text' // worked solutions without a 3D scene
+    preview: 'matrices'
   },
   {
     id: 'product-of-vectors',
@@ -87,8 +86,7 @@ export const MODULES = [
       'Conditional identities for A + B + C = π, 2S, π/2 and 0, compound angles, cosine-doubling products and special-angle values, each proved step by step.',
     tags: ['Conditional Identities', 'Sum to Product', 'Special Angles'],
     path: './maths/trigonometry-transformations/',
-    preview: 'trigonometry',
-    visual: 'text'
+    preview: 'trigonometry'
   },
   {
     id: 'differentiation',

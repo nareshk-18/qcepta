@@ -1005,3 +1005,84 @@ export const MODULE_DATA = {
     }
   ]
 };
+
+/** Unit-circle inscribed triangle scene where vertex angles are A°, B°, C° = 180° − A° − B°. */
+function triangleCircleScene(Adeg = 50, Bdeg = 60) {
+  const Cdeg = 180 - Adeg - Bdeg;
+  // Inscribed angle theorem: central angles are 2A, 2B, 2C
+  const thA = 0;
+  const thB = (2 * Cdeg * Math.PI) / 180;
+  const thC = ((2 * Cdeg + 2 * Adeg) * Math.PI) / 180;
+  const pt = (th) => [Math.cos(th), Math.sin(th)];
+  const pA = pt(thA), pB = pt(thB), pC = pt(thC);
+  const circlePts = Array.from({ length: 49 }, (_, i) => {
+    const th = (i / 48) * Math.PI * 2;
+    return [Math.cos(th), Math.sin(th)];
+  });
+
+  return {
+    view: 'xy',
+    extent: 1.4,
+    axes: 1.25,
+    grid: { halfSize: 1.2, step: 0.5, toggleId: 'grid' },
+    curves2d: [{ points: circlePts, colorKey: 'muted', width: 1.5, toggleId: 'circle' }],
+    extraLines: [
+      { from: [pA[0], pA[1], 0], to: [pB[0], pB[1], 0], colorKey: 'blue', width: 2.4 },
+      { from: [pB[0], pB[1], 0], to: [pC[0], pC[1], 0], colorKey: 'green', width: 2.4 },
+      { from: [pC[0], pC[1], 0], to: [pA[0], pA[1], 0], colorKey: 'amber', width: 2.4 }
+    ],
+    points: [
+      { point: [pA[0], pA[1], 0], colorKey: 'blue', label: `A(${Adeg}°)` },
+      { point: [pB[0], pB[1], 0], colorKey: 'green', label: `B(${Bdeg}°)` },
+      { point: [pC[0], pC[1], 0], colorKey: 'amber', label: `C(${Cdeg}°)` }
+    ]
+  };
+}
+
+const trigToggles = [
+  { id: 'circle', label: 'Unit Circle', default: true },
+  { id: 'grid', label: 'XY Grid', default: false }
+];
+
+const trigLegend = [
+  { color: '#38bdf8', label: 'Vertex A' },
+  { color: '#34d399', label: 'Vertex B' },
+  { color: '#fbbf24', label: 'Vertex C = 180° − A − B' }
+];
+
+MODULE_DATA.questions.forEach((q) => {
+  if (q.id <= 15) {
+    q.scene = triangleCircleScene(50, 60);
+    q.toggles = trigToggles;
+    q.legend = trigLegend;
+  }
+  if (q.id === 1 || q.id === 13) {
+    q.sandbox = {
+      params: [
+        { id: 'A', label: 'Angle A (°)', min: 20, max: 80, step: 10, default: 50 },
+        { id: 'B', label: 'Angle B (°)', min: 20, max: 80, step: 10, default: 60 }
+      ],
+      compute: ({ A, B }) => {
+        const C = 180 - A - B;
+        const r = Math.PI / 180;
+        const lhs = q.id === 1
+          ? Math.cos(A * r) + Math.cos(B * r) - Math.cos(C * r)
+          : Math.sin(A * r) + Math.sin(B * r) + Math.sin(C * r);
+        const rhs = q.id === 1
+          ? -1 + 4 * Math.cos((A * r) / 2) * Math.cos((B * r) / 2) * Math.sin((C * r) / 2)
+          : 4 * Math.cos((A * r) / 2) * Math.cos((B * r) / 2) * Math.cos((C * r) / 2);
+        return {
+          scene: triangleCircleScene(A, B),
+          steps: [
+            ...q.steps,
+            {
+              title: 'Live Angle Check (A + B + C = 180°)',
+              body: `For ${T(`A=${A}^\\circ, B=${B}^\\circ \\Rightarrow C=${C}^\\circ`)}: ${T(`\\text{LHS} = ${lhs.toFixed(4)} = \\text{RHS} = ${rhs.toFixed(4)}`)}.`
+            }
+          ],
+          answer: `${q.answer} &nbsp;|&nbsp; Value at (${A}°, ${B}°, ${C}°) = ${lhs.toFixed(4)}`
+        };
+      }
+    };
+  }
+});

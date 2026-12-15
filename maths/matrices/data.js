@@ -26,6 +26,48 @@ function systemTex(A, b) {
 
 const vec = (v) => matrixTex(v.map((x) => [x]));
 
+/** Build a 3D plane-intersection scene for a 3x3 linear system Ax = b. */
+function systemPlanesScene(A, b, { point, line, extent = 4 } = {}) {
+  const styles = [
+    { fill: 'rgba(167,139,250,0.16)', stroke: 'rgba(167,139,250,0.65)' },
+    { fill: 'rgba(56,189,248,0.14)', stroke: 'rgba(56,189,248,0.65)' },
+    { fill: 'rgba(52,211,153,0.14)', stroke: 'rgba(52,211,153,0.65)' }
+  ];
+  const planes = A.map((row, i) => {
+    const n2 = row[0] ** 2 + row[1] ** 2 + row[2] ** 2 || 1;
+    const k = b[i] / n2;
+    return {
+      normal: row,
+      origin: [row[0] * k, row[1] * k, row[2] * k],
+      size: extent * 0.65,
+      ...styles[i],
+      toggleId: `p${i + 1}`
+    };
+  });
+  return {
+    extent,
+    axes: extent * 0.85,
+    grid: { halfSize: extent * 0.85, step: 1, toggleId: 'grid' },
+    planes,
+    ...(line ? { extraLines: [{ from: line[0], to: line[1], colorKey: 'amber', width: 3 }] } : {}),
+    ...(point ? { points: [{ point: point.coords, colorKey: 'rose', r: 5, label: point.label }] } : {})
+  };
+}
+
+const planeToggles = [
+  { id: 'p1', label: 'Plane 1', default: true },
+  { id: 'p2', label: 'Plane 2', default: true },
+  { id: 'p3', label: 'Plane 3', default: true },
+  { id: 'grid', label: 'XY Grid', default: false }
+];
+
+const planeLegend = (statusLabel) => [
+  { color: '#a78bfa', label: 'Equation 1' },
+  { color: '#38bdf8', label: 'Equation 2' },
+  { color: '#34d399', label: 'Equation 3' },
+  { color: '#fb7185', label: statusLabel }
+];
+
 /**
  * Steps for "solve by Cramer's rule, matrix inversion and Gauss–Jordan" (unique solution).
  * `stages`: [{ note, ops: [rowOp, …] }] reducing [A | B] to [I | X].
@@ -185,6 +227,8 @@ const romans = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
 const systemQuestions = romans.map((r, idx) => {
   const s = SYSTEMS[r];
   const delta = det3(s.A);
+  const solCoords = [0, 1, 2].map((c) => det3(replaceColumn(s.A, c, s.b)) / delta);
+  const maxCoord = Math.max(3, ...solCoords.map((v) => Math.ceil(Math.abs(v)) + 1));
   return {
     id: 10 + idx,
     ref: `Q10 (${r})`,
@@ -192,6 +236,12 @@ const systemQuestions = romans.map((r, idx) => {
     shortTitle: `Three Methods: System (${r})`,
     tag: "Cramer • Inverse • Gauss–Jordan",
     question: `Solve by Cramer's rule, matrix inversion and the Gauss–Jordan method: \\(${systemTex(s.A, s.b)}\\).`,
+    scene: systemPlanesScene(s.A, s.b, {
+      point: { coords: solCoords, label: `(${solCoords.join(',')})` },
+      extent: maxCoord
+    }),
+    legend: planeLegend(`Unique Intersection (${solCoords.join(', ')})`),
+    toggles: planeToggles,
     quiz: {
       type: 'mcq',
       prompt: 'What is the solution (x, y, z)?',
@@ -529,6 +579,9 @@ export const MODULE_DATA = {
       shortTitle: 'Gauss–Jordan: No Solution',
       tag: 'Gauss–Jordan • Inconsistent',
       question: 'By using the Gauss–Jordan method, show that the system \\(2x + 4y - z = 0,\\quad x + 2y + 2z = 5,\\quad 3x + 6y - 7z = 2\\) has no solution.',
+      scene: systemPlanesScene([[2, 4, -1], [1, 2, 2], [3, 6, -7]], [0, 5, 2], { extent: 4 }),
+      legend: planeLegend('No common intersection (Prism gap)'),
+      toggles: planeToggles,
       quiz: {
         type: 'mcq',
         prompt: 'What does the reduced matrix tell you about this system?',
@@ -558,6 +611,9 @@ export const MODULE_DATA = {
       shortTitle: 'Consistency (i): Inconsistent',
       tag: 'Rank • Consistency',
       question: 'Examine whether the system \\(2x + 6y = -11,\\quad 6x + 20y - 6z = -3,\\quad 6y - 18z = -1\\) is consistent or inconsistent. If consistent, find the complete solution.',
+      scene: systemPlanesScene([[2, 6, 0], [6, 20, -6], [0, 6, -18]], [-11, -3, -1], { extent: 4 }),
+      legend: planeLegend('Inconsistent (No common point)'),
+      toggles: planeToggles,
       quiz: {
         type: 'mcq',
         prompt: 'Is the system consistent?',
@@ -585,6 +641,17 @@ export const MODULE_DATA = {
       shortTitle: 'Consistency (ii): Infinite',
       tag: 'Rank • Consistency',
       question: 'Examine whether the system \\(x + y + z = 3,\\quad 2x + 2y - z = 3,\\quad x + y - z = 1\\) is consistent or inconsistent. If consistent, find the complete solution.',
+      scene: systemPlanesScene([[1, 1, 1], [2, 2, -1], [1, 1, -1]], [3, 3, 1], {
+        line: [[-1, 3, 1], [3, -1, 1]],
+        extent: 4
+      }),
+      legend: [
+        { color: '#a78bfa', label: 'Equation 1' },
+        { color: '#38bdf8', label: 'Equation 2' },
+        { color: '#34d399', label: 'Equation 3' },
+        { color: '#fbbf24', label: 'Line of solutions (2−k, k, 1)' }
+      ],
+      toggles: planeToggles,
       quiz: {
         type: 'mcq',
         prompt: 'Which describes the complete solution?',
@@ -618,6 +685,12 @@ export const MODULE_DATA = {
       shortTitle: 'Consistency (iii): Unique',
       tag: 'Rank • Consistency',
       question: 'Examine whether the system \\(2x - y + 3z = 8,\\quad -x + 2y + z = 4,\\quad 3x + y - 4z = 0\\) is consistent or inconsistent. If consistent, find the complete solution.',
+      scene: systemPlanesScene(SYSTEMS.vi.A, SYSTEMS.vi.b, {
+        point: { coords: [2, 2, 2], label: '(2, 2, 2)' },
+        extent: 4
+      }),
+      legend: planeLegend('Unique Intersection (2, 2, 2)'),
+      toggles: planeToggles,
       quiz: {
         type: 'mcq',
         prompt: 'Which describes the system?',

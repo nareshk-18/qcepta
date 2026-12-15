@@ -20,4 +20,4 @@ Detailed, task-by-task implementation plans for each feature milestone in **qcep
 | 7 | New Module: Lines & Planes in 3D | [07-lines-and-planes-module.md](plans/07-lines-and-planes-module.md) | Done |
 | 8 | New Module: Conic Sections | [08-conic-sections-module.md](plans/08-conic-sections-module.md) | Done |
 | 10 | Step-Synced Visuals & Calculus Rise/Run | [10-step-synced-and-calculus-visuals.md](plans/10-step-synced-and-calculus-visuals.md) | Done |
-| 11 | Concept Visuals for Matrices & Trigonometry | [11-matrices-and-trigonometry-visuals.md](plans/11-matrices-and-trigonometry-visuals.md) | Ready |
+| 11 | Concept Visuals for Matrices & Trigonometry | [11-matrices-and-trigonometry-visuals.md](plans/11-matrices-and-trigonometry-visuals.md) | Done |
