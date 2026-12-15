@@ -632,6 +632,8 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
   padding: 4px 0;
   -webkit-overflow-scrolling: touch;
 }
+/* KaTeX nests its own .katex-display inside ours: only the outer box should scroll */
+.katex-display .katex-display { overflow: visible; }
 
 .math-inline {
   font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
@@ -833,4 +835,6 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
     font-size: 0.95rem;
     -webkit-overflow-scrolling: touch;
   }
+  /* A touch smaller than KaTeX's 1.21em so stacked lines fit a phone width */
+  .katex-display .katex { font-size: 1.1em; }
 }
