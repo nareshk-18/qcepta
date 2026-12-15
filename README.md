@@ -66,16 +66,28 @@ qcepta/
 │   ├── quiz.js                 # Practice-mode answer checking
 │   ├── storage.js              # Safe localStorage helpers (progress, bookmarks, theme)
 │   ├── scene3d.js              # Reusable 3D canvas engine (orbit, pinch, zoom, conics)
+│   ├── shell.js                # Builds the shared lesson page (sidebar, cards, nav) from module data
 │   ├── viewer.js               # Shared step-by-step lesson controller
 │   └── vendor/katex/           # Self-hosted KaTeX (JS, CSS, fonts)
 ├── maths/
-│   ├── direction-cosines/      # Each module: index.html shell + data.js
+│   ├── direction-cosines/      # Each module: thin index.html + data.js
 │   ├── vectors-3d/
 │   ├── lines-and-planes/
 │   └── conic-sections/
 ├── tests/                      # node:test unit tests + module data validation
 └── docs/plans/                 # Milestone implementation plans
 ```
+
+## Adding a Module
+
+The lesson page itself (sidebar, question card, 3D canvas, solution card, footer nav) is built by `core/shell.js` from the module's data, so a new module needs only four things:
+
+1. **`maths/<id>/data.js`** exporting `MODULE_DATA` with `id`, `title`, `subtitle` and `questions`. The sidebar title, subtitle and "0 / N" progress count come from these.
+2. **`maths/<id>/index.html`**: copy an existing module's page and change only its `<title>`. It holds the `<head>` (early-theme script, stylesheets, KaTeX), an empty `<div id="app" class="app-shell">` with a `<noscript>` note, and a script that calls `initViewer(MODULE_DATA)`.
+3. **An entry in `modules.js`** so the module appears on the hub.
+4. **The id in `MODULE_DIRS` in `sw.js`** so it works offline, plus a bump of `CACHE_VERSION`.
+
+`npm test` checks that the page, the `modules.js` entry and the `sw.js` entry all exist and agree.
 
 ## Run Locally
 

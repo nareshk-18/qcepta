@@ -6,7 +6,7 @@
  *
  * Bump CACHE_VERSION when PRECACHE changes (tests/offline.test.mjs checks the list).
  */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = `qcepta-${CACHE_VERSION}`;
 
 const MODULE_DIRS = ['direction-cosines', 'vectors-3d', 'lines-and-planes', 'conic-sections'];
@@ -19,6 +19,7 @@ const PRECACHE = [
   './core/offline.js',
   './core/quiz.js',
   './core/scene3d.js',
+  './core/shell.js',
   './core/storage.js',
   './core/styles.css',
   './core/viewer.js',
