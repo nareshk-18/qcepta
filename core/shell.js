@@ -5,6 +5,7 @@
  */
 
 import { FILTER_THRESHOLD } from './nav.js';
+import { ICONS } from './icons.js';
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
@@ -14,32 +15,30 @@ export function shellMarkup(moduleData) {
   const { title = '', subtitle = '', questions = [] } = moduleData;
   return `
     <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="brand-home" href="../../" aria-label="qcepta home" title="All qcepta modules">
+          <span class="brand-mark">${ICONS.logo}</span>
+          <span>qcepta</span>
+        </a>
+        <button id="btn-collapse-sidebar" class="icon-ctrl sidebar-collapse-btn" type="button" title="Collapse sidebar ([)" aria-label="Collapse sidebar" aria-expanded="true">${ICONS.panelLeft}</button>
+      </div>
+
       <div class="brand">
-        <div>
-          <a class="home-link" href="../../" aria-label="Back to qcepta home">
-            <svg class="home-link-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M19 12H5"/>
-              <path d="M12 19l-7-7 7-7"/>
-            </svg>
-            <span>qcepta</span>
-          </a>
-          <div id="brand-title" class="brand-title">${escapeHtml(title)}</div>
-          <div id="brand-sub" class="brand-sub">${escapeHtml(subtitle)}</div>
-        </div>
-        <div class="brand-actions">
-          <button id="theme-toggle" class="theme-btn" type="button" title="Switch Light/Dark Mode">☀ Light</button>
-          <button id="btn-collapse-sidebar" class="theme-btn sidebar-collapse-btn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">«</button>
-        </div>
+        <div id="brand-title" class="brand-title">${escapeHtml(title)}</div>
+        <div id="brand-sub" class="brand-sub">${escapeHtml(subtitle)}</div>
       </div>
 
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel">
         <span class="nav-toggle-label">Questions</span>
         <span id="nav-toggle-current" class="nav-toggle-current"></span>
-        <span class="nav-toggle-chev" aria-hidden="true">▾</span>
+        <span class="nav-toggle-chev">${ICONS.chevronDown}</span>
       </button>
 
       <div id="nav-panel" class="nav-panel">
-        <input id="nav-filter" class="nav-filter" type="search" placeholder="Filter questions…" aria-label="Filter questions"${questions.length > FILTER_THRESHOLD ? '' : ' hidden'} />
+        <div class="nav-filter-wrap"${questions.length > FILTER_THRESHOLD ? '' : ' hidden'}>
+          <span class="nav-filter-icon">${ICONS.search}</span>
+          <input id="nav-filter" class="nav-filter" type="search" placeholder="Filter questions…" aria-label="Filter questions"${questions.length > FILTER_THRESHOLD ? '' : ' hidden'} />
+        </div>
         <div id="nav-list" class="nav-list"></div>
         <p id="nav-empty" class="nav-empty" hidden>No questions match this filter.</p>
       </div>
@@ -47,7 +46,10 @@ export function shellMarkup(moduleData) {
       <div class="progress-box">
         <div class="progress-head">
           <span>Study Progress</span>
-          <span id="progress-text">0 / ${questions.length}</span>
+          <div class="progress-head-right">
+            <span id="progress-text">0 / ${questions.length}</span>
+            <button id="theme-toggle" class="icon-ctrl theme-icon-btn" type="button" title="Switch Light/Dark Mode" aria-label="Switch Light/Dark Mode">${ICONS.sun}</button>
+          </div>
         </div>
         <div class="progress-bar-bg">
           <div id="progress-fill" class="progress-bar-fill"></div>
@@ -57,7 +59,13 @@ export function shellMarkup(moduleData) {
 
     <main class="main">
       <div class="main-topbar">
-        <button id="btn-expand-sidebar" class="btn btn-sm sidebar-expand-btn" type="button" aria-label="Show questions sidebar" aria-expanded="false">☰ Questions</button>
+        <button id="btn-expand-sidebar" class="icon-ctrl" type="button" title="Show sidebar ([)" aria-label="Show sidebar" aria-expanded="false">${ICONS.panelLeft}</button>
+        <a class="crumb-home" href="../../" title="All qcepta modules">
+          <span class="brand-mark brand-mark-sm">${ICONS.logo}</span>
+          <span>qcepta</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">${escapeHtml(title)}</span>
       </div>
       <div id="onboarding-tip" class="onboarding-tip" hidden>
         <span><strong>Tip:</strong> Drag or pinch the canvas to inspect, and click <strong>Next Step</strong> to build the visual step by step.</span>

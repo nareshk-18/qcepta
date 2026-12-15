@@ -1,5 +1,6 @@
 import { Scene3DRenderer } from './scene3d.js';
 import { renderConceptVisual, renderConceptPrimer } from './concept.js';
+import { ICONS } from './icons.js';
 import { checkQuizAnswer, resolveQuiz } from './quiz.js';
 import { renderMathIn, tex } from './math.js';
 import { resolveStepLayers } from './steps.js';
@@ -227,7 +228,10 @@ export function initViewer(moduleData) {
   }
   const syncThemeBtn = () => {
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-    themeBtn.textContent = isDark ? '☀ Light' : '🌙 Dark';
+    themeBtn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    themeBtn.title = label;
+    themeBtn.setAttribute('aria-label', label);
   };
   syncThemeBtn();
 
@@ -286,8 +290,8 @@ export function initViewer(moduleData) {
         <span class="nav-title">${q.shortTitle}</span>
         <span class="nav-tag">${q.ref ? `${q.ref} • ` : ''}${q.tag}</span>
       </span>
-      <span class="nav-flag" title="Flagged for review">⚑</span>
-      <span class="nav-done">✓</span>
+      <span class="nav-flag" title="Flagged for review">${ICONS.flag}</span>
+      <span class="nav-done">${ICONS.check}</span>
     `;
     btn.addEventListener('click', () => {
       loadQuestion(idx);
@@ -331,7 +335,7 @@ export function initViewer(moduleData) {
       head.innerHTML = `
         <span class="nav-group-title"></span>
         <span class="nav-group-count" title="Marked as understood">${done}/${g.items.length}</span>
-        <span class="nav-group-chev" aria-hidden="true">▾</span>
+        <span class="nav-group-chev">${ICONS.chevronDown}</span>
       `;
       head.querySelector('.nav-group-title').textContent = g.title ?? 'Questions';
       const body = document.createElement('div');
@@ -873,6 +877,8 @@ export function initViewer(moduleData) {
       loadQuestion(currentIdx + 1);
     } else if (e.key === 'ArrowLeft' && currentIdx > 0) {
       loadQuestion(currentIdx - 1);
+    } else if (e.key === '[' && appShell) {
+      setSidebarCollapsed(!appShell.classList.contains('sidebar-collapsed'));
     }
   });
 

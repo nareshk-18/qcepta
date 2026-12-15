@@ -5,7 +5,7 @@
  *
  * Bump CACHE_VERSION when PRECACHE changes (tests/offline.test.mjs checks the list).
  */
-const CACHE_VERSION = 'v11';
+const CACHE_VERSION = 'v12';
 const CACHE_NAME = `qcepta-${CACHE_VERSION}`;
 
 const MODULE_DIRS = ['direction-cosines', 'vectors-3d', 'lines-and-planes', 'conic-sections', 'matrices', 'product-of-vectors', 'trigonometry-transformations', 'differentiation', 'straight-lines'];
@@ -16,6 +16,7 @@ const PRECACHE = [
   './modules.js',
   './core/concept.js',
   './core/formulas.js',
+  './core/icons.js',
   './core/math.js',
   './core/matrix.js',
   './core/nav.js',
