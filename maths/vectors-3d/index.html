@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Apply the saved theme before first paint to avoid a dark/light flash
+    try {
+      var t = localStorage.getItem('qcepta-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
   <title>3D Vectors — Interactive 3D Solutions</title>
   <link rel="stylesheet" href="../../core/styles.css" />
   <link rel="stylesheet" href="../../core/vendor/katex/katex.min.css" />
@@ -81,7 +88,7 @@
 
           <div class="canvas-controls">
             <div id="layer-toggles" class="ctrl-group"></div>
-            <span>Drag to rotate • Pinch or scroll to zoom</span>
+            <span>Drag to rotate • Pinch or Ctrl+scroll to zoom • Arrow keys when focused</span>
           </div>
 
           <div id="visual-legend" class="legend"></div>

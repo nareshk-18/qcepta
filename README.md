@@ -43,12 +43,12 @@
 
 ## Features
 
-- **Real-Time 3D Canvas:** Drag to orbit, pinch-to-zoom on touchscreens, scroll-to-zoom on desktop, and one-tap camera reset.
+- **Real-Time 3D Canvas:** Drag to orbit, pinch-to-zoom on touchscreens, Ctrl+scroll (or click into the scene, then scroll) on desktop, arrow keys when the canvas is focused, and one-tap camera reset.
 - **Layer Controls:** Toggle geometric elements (cubes, diagonals, rays, planes, triangles) independently to build spatial intuition.
 - **Guided Proofs:** Reveal solutions step by step or expand all steps with intuition notes.
 - **Mobile-First UX:** Horizontal scrollable problem switcher, touch-friendly controls, and scrollable math blocks.
 - **Dark & Light Themes:** Persistent theme switcher synced across pages.
-- **100% Offline Ready:** Zero frameworks, bundlers, or CDN calls.
+- **Works Offline:** Zero frameworks, bundlers, or CDN calls; a service worker caches every module after the first visit.
 
 ## Project Structure
 
@@ -57,10 +57,12 @@ qcepta/
 ├── .nojekyll                   # Bypass Jekyll for direct static hosting
 ├── index.html                  # Data-driven landing page & module hub
 ├── modules.js                  # Central catalog of interactive modules
+├── sw.js                       # Service worker: offline cache (bump CACHE_VERSION when its file list changes)
 ├── package.json                # Test & local-server scripts (no runtime dependencies)
 ├── core/
 │   ├── styles.css              # Shared design tokens, themes & mobile layout
 │   ├── math.js                 # tex() helper + KaTeX auto-render wrapper
+│   ├── offline.js              # Registers the service worker
 │   ├── quiz.js                 # Practice-mode answer checking
 │   ├── storage.js              # Safe localStorage helpers (progress, bookmarks, theme)
 │   ├── scene3d.js              # Reusable 3D canvas engine (orbit, pinch, zoom, conics)
@@ -71,7 +73,7 @@ qcepta/
 │   ├── vectors-3d/
 │   ├── lines-and-planes/
 │   └── conic-sections/
-├── tests/                      # node:test unit tests
+├── tests/                      # node:test unit tests + module data validation
 └── docs/plans/                 # Milestone implementation plans
 ```
 
@@ -93,4 +95,6 @@ Requires Node.js 21 or newer:
 npm test
 ```
 
-Tests also run on every push and pull request via GitHub Actions.
+Tests also run on every push and pull request via GitHub Actions. `tests/modules-data.test.mjs` checks every module's content and runs each "Try Your Own Values" slider across all its values, so authoring mistakes in a `data.js` are caught before they ship.
+
+Note: the service worker serves cached files first and refreshes them in the background, so while developing locally a change may need a second reload to appear (or tick *Update on reload* in DevTools → Application).

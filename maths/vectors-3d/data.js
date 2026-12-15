@@ -194,11 +194,12 @@ export const MODULE_DATA = {
       },
       scene: {
         axes: 1.5,
-        parallelepiped: { a: [1.0, 0, 0], b: [0, 1.2, 0], v: [0, 0.4, 0.9], toggleId: 'box' },
+        // One uniform scale (0.35 per unit) so the box keeps its true proportions
+        parallelepiped: { a: [0.7, 0, 0], b: [0, 1.05, 0], v: [0, 0.35, 0.7], toggleId: 'box' },
         vectors: [
-          { to: [1.0, 0, 0], colorKey: 'blue', label: 'a' },
-          { to: [0, 1.2, 0], colorKey: 'green', label: 'b' },
-          { to: [0, 0.4, 0.9], colorKey: 'amber', label: 'c' }
+          { to: [0.7, 0, 0], colorKey: 'blue', label: 'a' },
+          { to: [0, 1.05, 0], colorKey: 'green', label: 'b' },
+          { to: [0, 0.35, 0.7], colorKey: 'amber', label: 'c' }
         ]
       },
       legend: [
@@ -229,15 +230,18 @@ export const MODULE_DATA = {
         ],
         compute: ({ ax, by, cz }) => {
           const vol = Math.abs(ax * by * cz);
-          const sa = ax * 0.45, sb = by * 0.4, sc = cz * 0.45;
+          const k = 0.35; // same scale on every axis
+          const sa = ax * k, sb = by * k, sc = cz * k;
           return {
+            question: `Find the volume of the parallelepiped spanned by a = (${ax}, 0, 0), b = (0, ${by}, 0), and c = (0, 1, ${cz}).`,
+            quiz: { correct: vol },
             scene: {
               axes: 1.5,
-              parallelepiped: { a: [sa, 0, 0], b: [0, sb, 0], v: [0, 0.35, sc], toggleId: 'box' },
+              parallelepiped: { a: [sa, 0, 0], b: [0, sb, 0], v: [0, k, sc], toggleId: 'box' },
               vectors: [
                 { to: [sa, 0, 0], colorKey: 'blue', label: `a(${ax},0,0)` },
                 { to: [0, sb, 0], colorKey: 'green', label: `b(0,${by},0)` },
-                { to: [0, 0.35, sc], colorKey: 'amber', label: `c(0,1,${cz})` }
+                { to: [0, k, sc], colorKey: 'amber', label: `c(0,1,${cz})` }
               ]
             },
             steps: [

@@ -40,6 +40,8 @@ export class Scene3DRenderer {
     this.isAutoRotating = false;
     this._onAutoRotateChange = () => {};
     this._onDrawRequest = () => {};
+    this._drawScheduled = false;
+    this._wheelArmed = false;
 
     this._bindEvents();
   }
@@ -47,6 +49,20 @@ export class Scene3DRenderer {
   /** Register callback invoked whenever camera or viewport changes. */
   onChange(cb) {
     this._onDrawRequest = cb;
+  }
+
+  /** Coalesce high-frequency redraws (drag, pinch, wheel, resize) into one per frame. */
+  _scheduleDraw() {
+    if (typeof requestAnimationFrame !== 'function') {
+      this._onDrawRequest();
+      return;
+    }
+    if (this._drawScheduled) return;
+    this._drawScheduled = true;
+    requestAnimationFrame(() => {
+      this._drawScheduled = false;
+      this._onDrawRequest();
+    });
   }
 
   /** Register callback invoked when auto-rotate starts or stops. */
@@ -498,6 +514,24 @@ export class Scene3DRenderer {
     this.line3D(pC, pA, c.amber, 2.6);
 
     const arr = [pA, pB, pC];
+    if (Number.isInteger(rightIdx) && rightIdx >= 0 && rightIdx <= 2) {
+      this._drawRightAngleMarker(arr, rightIdx, c);
+    }
+
+    this.point3D(pA, c.fg, 4.5, labels[0]);
+    this.point3D(pB, c.fg, 4.5, labels[1]);
+    this.point3D(pC, c.fg, 4.5, labels[2]);
+
+    if (showLengths) {
+      const mid = (p1, p2) => [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2];
+      this.point3D(mid(pA, pB), c.blue, 0.1, labels[3], 4, -4);
+      this.point3D(mid(pB, pC), c.green, 0.1, labels[4], 4, -4);
+      this.point3D(mid(pC, pA), c.amber, 0.1, labels[5], 4, -4);
+    }
+  }
+
+  /** Draw the small square marking a right angle at vertex arr[rightIdx]. */
+  _drawRightAngleMarker(arr, rightIdx, c) {
     const V = arr[rightIdx];
     const P1 = arr[(rightIdx + 1) % 3];
     const P2 = arr[(rightIdx + 2) % 3];
@@ -511,17 +545,6 @@ export class Scene3DRenderer {
     const q3 = V.map((v, i) => v + (u1[i] / l1) * d + (u2[i] / l2) * d);
     this.line3D(q1, q3, c.rose, 2);
     this.line3D(q2, q3, c.rose, 2);
-
-    this.point3D(pA, c.fg, 4.5, labels[0]);
-    this.point3D(pB, c.fg, 4.5, labels[1]);
-    this.point3D(pC, c.fg, 4.5, labels[2]);
-
-    if (showLengths) {
-      const mid = (p1, p2) => [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2];
-      this.point3D(mid(pA, pB), c.blue, 0.1, labels[3], 4, -4);
-      this.point3D(mid(pB, pC), c.green, 0.1, labels[4], 4, -4);
-      this.point3D(mid(pC, pA), c.amber, 0.1, labels[5], 4, -4);
-    }
   }
 
   /** Render a declarative 3D scene specification with active layer toggles. */
@@ -658,6 +681,7 @@ export class Scene3DRenderer {
     const canvas = this.canvas;
 
     canvas.addEventListener('pointerdown', (e) => {
+      this._wheelArmed = true;
       this.stopAutoRotate();
       this._activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       canvas.setPointerCapture(e.pointerId);
@@ -681,7 +705,7 @@ export class Scene3DRenderer {
         const dist = this._getPinchDistance();
         if (dist) {
           this.zoom = Math.max(0.6, Math.min(2.0, this._pinchStartZoom * (dist / this._pinchStartDist)));
-          this._onDrawRequest();
+          this._scheduleDraw();
         }
         return;
       }
@@ -691,7 +715,7 @@ export class Scene3DRenderer {
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + (e.clientY - this._lastY) * 0.01));
       this._lastX = e.clientX;
       this._lastY = e.clientY;
-      this._onDrawRequest();
+      this._scheduleDraw();
     });
 
     const endPointer = (e) => {
@@ -712,12 +736,24 @@ export class Scene3DRenderer {
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
 
+    // Let the page scroll past the canvas: the wheel zooms only after the user
+    // clicks into the scene, or with Ctrl/⌘ held (trackpad pinch sends ctrlKey).
+    canvas.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') this._wheelArmed = false;
+    });
     canvas.addEventListener('wheel', (e) => {
+      if (!this._wheelArmed && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       this.zoom = Math.max(0.6, Math.min(2.0, this.zoom - e.deltaY * 0.001));
-      this._onDrawRequest();
+      this._scheduleDraw();
     }, { passive: false });
 
-    window.addEventListener('resize', () => this._onDrawRequest());
+    // Redraw when the canvas itself changes size (not only on window resize),
+    // e.g. when a scrollbar appears after revealing more steps.
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => this._scheduleDraw()).observe(canvas);
+    } else {
+      window.addEventListener('resize', () => this._scheduleDraw());
+    }
   }
 }

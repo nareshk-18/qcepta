@@ -151,3 +151,38 @@ test('declarative multi-plane and points render safely', () => {
     });
   });
 });
+
+test('triangle without a right angle renders and draws no right-angle marker', () => {
+  const renderer = new Scene3DRenderer(createMockCanvas());
+  let markers = 0;
+  renderer._drawRightAngleMarker = () => { markers++; };
+  const tri = (rightIdx) => ({ triangle: { vertices: [[1, 4, 2], [3, 1, 2], [2, 3, -4]], rightIdx, labels: ['A', 'B', 'C', '', '', ''] } });
+  assert.doesNotThrow(() => renderer.render(tri(null)));
+  assert.equal(markers, 0);
+  renderer.render(tri(0));
+  assert.equal(markers, 1);
+});
+
+test('wheel only zooms (and blocks page scroll) after clicking the canvas or with Ctrl', () => {
+  const canvas = createMockCanvas();
+  const renderer = new Scene3DRenderer(canvas);
+  const wheel = (extra = {}) => {
+    let prevented = false;
+    const e = { deltaY: -100, ctrlKey: false, metaKey: false, preventDefault: () => { prevented = true; }, ...extra };
+    canvas.listeners.wheel.forEach((fn) => fn(e));
+    return prevented;
+  };
+
+  assert.equal(wheel(), false, 'plain wheel lets the page scroll');
+  assert.equal(renderer.zoom, 1.0);
+
+  assert.equal(wheel({ ctrlKey: true }), true, 'Ctrl+wheel (or trackpad pinch) zooms');
+  assert.ok(renderer.zoom > 1.0);
+
+  canvas.listeners.pointerdown.forEach((fn) => fn({ pointerId: 1, clientX: 0, clientY: 0 }));
+  canvas.listeners.pointerup.forEach((fn) => fn({ pointerId: 1 }));
+  assert.equal(wheel(), true, 'after clicking into the scene the wheel zooms');
+
+  canvas.listeners.pointerleave.forEach((fn) => fn({ pointerType: 'mouse' }));
+  assert.equal(wheel(), false, 'leaving the canvas disarms wheel zoom');
+});

@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Apply the saved theme before first paint to avoid a dark/light flash
+    try {
+      var t = localStorage.getItem('qcepta-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
   <title>qcepta — Interactive 3D Concept Visualizations</title>
   <style>
     :root {
@@ -520,6 +527,9 @@
   <script type="module">
     import { MODULES } from './modules.js';
     import { safeGet, safeSet, readIdList } from './core/storage.js';
+    import { registerOffline } from './core/offline.js';
+
+    registerOffline();
 
     // Theme handling
     const root = document.documentElement;
@@ -643,7 +653,8 @@
 
       gridEl.innerHTML = filtered
         .map((m) => {
-          const done = getCompletedCount(m.id);
+          // Clamp in case stored ids outlive renamed or removed questions
+          const done = Math.min(getCompletedCount(m.id), m.problemCount);
           const review = getReviewCount(m.id);
           const progressHtml =
             done > 0 ? `<span class="progress-pill">${done}/${m.problemCount} done</span>` : '';

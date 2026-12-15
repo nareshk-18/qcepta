@@ -150,6 +150,8 @@ export const MODULE_DATA = {
           const zScaled = pz * 0.35;
           const dist = Math.abs(pz);
           return {
+            question: `Find the foot of the perpendicular from P(1, 2, ${pz}) to the XY-plane (z = 0) and the perpendicular distance.`,
+            quiz: { correct: dist },
             scene: {
               axes: 1.5,
               grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },

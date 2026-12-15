@@ -83,7 +83,7 @@ export const MODULE_DATA = {
           const mag = Math.hypot(rx, ry, rz);
           const safe = mag < 1e-6 ? [0, 0, 1] : [rx / mag, ry / mag, rz / mag];
           const [l, m, n] = safe;
-          const ca = (l + m + n) / Math.SQRT3 || (l + m + n) / Math.sqrt(3);
+          const ca = (l + m + n) / Math.sqrt(3);
           const cb = (-l + m + n) / Math.sqrt(3);
           const cg = (l - m + n) / Math.sqrt(3);
           const cd = (l + m - n) / Math.sqrt(3);
@@ -320,8 +320,11 @@ export const MODULE_DATA = {
           const cosVal = Math.min(1, dot / (Math.sqrt(3) * mag2));
           const deg = (Math.acos(cosVal) * 180) / Math.PI;
           const isSameLine = Math.abs(cosVal - 1) < 1e-6;
+          const magSq = d2.reduce((sum, x) => sum + x * x, 0); // exact integer, avoids √2.9999…
 
           return {
+            // The MCQ asks for the acute angle between two different diagonals
+            ...(isSameLine ? { quiz: null } : {}),
             scene: {
               axes: 1.5,
               grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
@@ -348,7 +351,7 @@ export const MODULE_DATA = {
               {
                 title: 'Step 3: Apply the angle formula',
                 body: `<div class="math-block">
-                  cos θ = ${frac(`|1(${d2[0]}) + 1(${d2[1]}) + 1(${d2[2]})|`, `${sq(3)} · ${sq(mag2 * mag2)}`)} = ${cosVal.toFixed(4)}
+                  cos θ = ${frac(`|1(${d2[0]}) + 1(${d2[1]}) + 1(${d2[2]})|`, `${sq(3)} · ${sq(magSq)}`)} = ${cosVal.toFixed(4)}
                 </div>
                 ${isSameLine ? 'These lie along the <strong>same diagonal</strong> (θ = 0°).' : `Acute angle: <span class="math-inline">θ ≈ ${deg.toFixed(2)}°</span>.`}`
               }
@@ -488,9 +491,10 @@ export const MODULE_DATA = {
         }
       },
       legend: [
-        { color: '#fb7185', label: '∠A = 90° (Right Angle)' },
-        { color: '#38bdf8', label: '∠B ≈ 55.46°' },
-        { color: '#34d399', label: '∠C ≈ 34.54°' }
+        { color: '#fb7185', label: 'Right angle at A (∠A = 90°)' },
+        { color: '#38bdf8', label: 'AB = 3√2' },
+        { color: '#34d399', label: 'BC = 2√14' },
+        { color: '#fbbf24', label: 'CA = √38' }
       ],
       toggles: [
         { id: 'lengths', label: 'Show Side Lengths', default: true }
@@ -558,9 +562,14 @@ export const MODULE_DATA = {
           const degA = angleDeg(AB, AC);
           const degB = angleDeg(vec(B, A), BC);
           const degC = angleDeg(vec(C, A), vec(C, B));
-          const rightIdx = degA > 89.5 && degA < 90.5 ? 0 : (degB > 89.5 && degB < 90.5 ? 1 : (degC > 89.5 && degC < 90.5 ? 2 : 0));
+          const isRight = (d) => d > 89.5 && d < 90.5;
+          // null = no right angle, so no right-angle marker is drawn
+          const rightIdx = isRight(degA) ? 0 : isRight(degB) ? 1 : isRight(degC) ? 2 : null;
+          const rightName = rightIdx === null ? null : ['A', 'B', 'C'][rightIdx];
 
           return {
+            question: `The vertices of a triangle are A(1, 4, 2), B(${bx}, 1, 2), C(2, 3, ${cz}). Find ∠A, ∠B, ∠C.`,
+            quiz: { correct: degA },
             scene: {
               triangle: {
                 vertices: [A, B, C],
@@ -577,9 +586,10 @@ export const MODULE_DATA = {
               }
             },
             legend: [
-              { color: '#fb7185', label: `∠A ≈ ${degA.toFixed(2)}°` },
-              { color: '#38bdf8', label: `∠B ≈ ${degB.toFixed(2)}°` },
-              { color: '#34d399', label: `∠C ≈ ${degC.toFixed(2)}°` }
+              ...(rightName ? [{ color: '#fb7185', label: `Right angle at ${rightName}` }] : []),
+              { color: '#38bdf8', label: `AB ≈ ${lenAB.toFixed(2)}` },
+              { color: '#34d399', label: `BC ≈ ${lenBC.toFixed(2)}` },
+              { color: '#fbbf24', label: `CA ≈ ${lenAC.toFixed(2)}` }
             ],
             steps: [
               {

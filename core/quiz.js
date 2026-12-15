@@ -31,3 +31,16 @@ export function checkQuizAnswer(quiz, userInput) {
   const tol = quiz.tolerance ?? 0.02;
   return Math.abs(val - quiz.correct) <= tol;
 }
+
+/**
+ * Resolve the quiz that applies to the values currently shown.
+ * A sandbox may return `quiz` in its overrides:
+ *   - omitted:  the base quiz still applies unchanged
+ *   - null:     the base quiz no longer applies to these values
+ *   - object:   fields merged over the base quiz (e.g. a new `correct`)
+ */
+export function resolveQuiz(baseQuiz, overrides) {
+  if (!baseQuiz) return null;
+  if (!overrides || !Object.prototype.hasOwnProperty.call(overrides, 'quiz')) return baseQuiz;
+  return overrides.quiz ? { ...baseQuiz, ...overrides.quiz } : null;
+}

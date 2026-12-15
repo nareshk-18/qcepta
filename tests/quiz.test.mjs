@@ -33,3 +33,14 @@ test('All 8 Direction Cosines questions define valid quiz metadata', () => {
     }
   }
 });
+
+import { resolveQuiz } from '../core/quiz.js';
+
+test('resolveQuiz: base quiz, merged override, and not-applicable override', () => {
+  const base = { type: 'numeric', correct: 3, tolerance: 0.05, prompt: 'p' };
+  assert.equal(resolveQuiz(base, null), base);
+  assert.equal(resolveQuiz(base, { scene: {} }), base);
+  assert.deepEqual(resolveQuiz(base, { quiz: { correct: 2 } }), { ...base, correct: 2 });
+  assert.equal(resolveQuiz(base, { quiz: null }), null);
+  assert.equal(resolveQuiz(undefined, { quiz: { correct: 1 } }), null);
+});

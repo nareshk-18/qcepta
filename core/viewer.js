@@ -1,13 +1,15 @@
 import { Scene3DRenderer } from './scene3d.js';
-import { checkQuizAnswer } from './quiz.js';
+import { checkQuizAnswer, resolveQuiz } from './quiz.js';
 import { renderMathIn } from './math.js';
 import { safeGet, safeSet, readIdList } from './storage.js';
+import { registerOffline } from './offline.js';
 
 /**
  * Initialize a 3D lesson viewer from a module data object.
  * Supports progress persistence, #q=<n> deep-linking, keyboard navigation, and theme sync.
  */
 export function initViewer(moduleData) {
+  registerOffline();
   const { id: moduleId, title, subtitle, questions } = moduleData;
   const storageKey = `qcepta_progress_${moduleId}`;
   const reviewKey = `qcepta_review_${moduleId}`;
@@ -25,8 +27,11 @@ export function initViewer(moduleData) {
   let layerState = {};
   let activeOverrides = null;
   let sandboxValues = {};
-  const completedSet = new Set(readIdList(storageKey));
-  const reviewSet = new Set(readIdList(reviewKey));
+  const validIds = new Set(questions.map((q) => q.id));
+  const completedSet = new Set(readIdList(storageKey).filter((id) => validIds.has(id)));
+  const reviewSet = new Set(readIdList(reviewKey).filter((id) => validIds.has(id)));
+  const prefersReducedMotion = () =>
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // DOM references
   const brandTitle = document.getElementById('brand-title');
@@ -66,6 +71,43 @@ export function initViewer(moduleData) {
   if (brandSub && subtitle) brandSub.textContent = subtitle;
 
   const renderer = new Scene3DRenderer(canvas);
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('tabindex', '0');
+
+  // Map the dark-theme hex colours used in module data to theme-aware CSS variables
+  const LEGEND_VARS = {
+    '#38bdf8': 'var(--blue)',
+    '#34d399': 'var(--green)',
+    '#fbbf24': 'var(--amber)',
+    '#fb7185': 'var(--rose)',
+    '#a78bfa': 'var(--purple)'
+  };
+  const legendColor = (c) => LEGEND_VARS[String(c).toLowerCase()] || c;
+
+  function renderLegend(items) {
+    visualLegend.innerHTML = (items || []).map((item) => `
+      <span class="legend-item">
+        <span class="dot" style="background:${legendColor(item.color)}"></span>
+        ${item.label}
+      </span>
+    `).join('');
+    renderMathIn(visualLegend);
+  }
+
+  function updateCanvasLabel(q) {
+    const items = activeOverrides?.legend || q.legend || [];
+    const parts = items.map((i) => i.label.replace(/<[^>]*>/g, '')).join('; ');
+    canvas.setAttribute(
+      'aria-label',
+      `3D diagram for question ${q.id}, ${q.shortTitle}${parts ? `. Shows: ${parts}` : ''}. ` +
+      'Use arrow keys to rotate, plus and minus to zoom, 0 to reset the view.'
+    );
+  }
+
+  function renderQuestionText(q) {
+    qText.textContent = activeOverrides?.question || q.question;
+    renderMathIn(qText);
+  }
 
   const drawCurrentScene = () => {
     const sceneSpec = activeOverrides?.scene || questions[currentIdx].scene;
@@ -101,8 +143,8 @@ export function initViewer(moduleData) {
       btn.innerHTML = `
         <span class="nav-num">${q.id}</span>
         <span class="nav-meta">
-          <div class="nav-title">${q.shortTitle}</div>
-          <div class="nav-tag">${q.tag}</div>
+          <span class="nav-title">${q.shortTitle}</span>
+          <span class="nav-tag">${q.tag}</span>
         </span>
         <span class="nav-flag" title="Flagged for review">⚑</span>
         <span class="nav-done">✓</span>
@@ -113,7 +155,7 @@ export function initViewer(moduleData) {
 
     const activeBtn = navList.querySelector('.nav-item.active');
     if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      activeBtn.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'nearest', block: 'nearest' });
     }
 
     progressText.textContent = `${completedSet.size} / ${questions.length}`;
@@ -157,9 +199,16 @@ export function initViewer(moduleData) {
     selectedMcq = null;
     const box = document.createElement('div');
     box.className = 'quiz-box';
-    const promptText = q.quiz.prompt || 'Enter your answer to test yourself:';
+    const quiz = resolveQuiz(q.quiz, activeOverrides);
+    if (!quiz) {
+      box.innerHTML = '<div class="quiz-feedback">These values change the problem, so this quiz no longer applies. Press <strong>Reset Values</strong> to test yourself.</div>';
+      quizContainer.innerHTML = '';
+      quizContainer.appendChild(box);
+      return;
+    }
+    const promptText = quiz.prompt || 'Enter your answer to test yourself:';
 
-    if (q.quiz.type === 'mcq') {
+    if (quiz.type === 'mcq') {
       box.innerHTML = `
         <div style="font-size:0.86rem; font-weight:600;">${promptText}</div>
         <div class="quiz-options"></div>
@@ -170,7 +219,7 @@ export function initViewer(moduleData) {
         </div>
       `;
       const optsEl = box.querySelector('.quiz-options');
-      q.quiz.options.forEach((opt, i) => {
+      quiz.options.forEach((opt, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'quiz-option';
@@ -186,7 +235,7 @@ export function initViewer(moduleData) {
       box.innerHTML = `
         <div style="font-size:0.86rem; font-weight:600;">${promptText}</div>
         <div class="quiz-input-row">
-          <input id="quiz-numeric-input" class="quiz-input" type="text" placeholder="${q.quiz.placeholder || 'e.g. 4/3 or 60'}" />
+          <input id="quiz-numeric-input" class="quiz-input" type="text" placeholder="${quiz.placeholder || 'e.g. 4/3 or 60'}" />
           <button id="btn-check-quiz" class="btn btn-primary btn-sm" type="button">Check Answer</button>
           <button id="btn-hint-quiz" class="btn btn-sm" type="button">Hint (+1 Step)</button>
         </div>
@@ -196,8 +245,8 @@ export function initViewer(moduleData) {
 
     const feedbackEl = box.querySelector('#quiz-feedback');
     box.querySelector('#btn-check-quiz').addEventListener('click', () => {
-      const val = q.quiz.type === 'mcq' ? selectedMcq : box.querySelector('#quiz-numeric-input').value;
-      const ok = checkQuizAnswer(q.quiz, val);
+      const val = quiz.type === 'mcq' ? selectedMcq : box.querySelector('#quiz-numeric-input').value;
+      const ok = checkQuizAnswer(quiz, val);
       feedbackEl.className = `quiz-feedback ${ok ? 'ok' : 'err'}`;
       feedbackEl.textContent = ok
         ? 'Correct! Great job.'
@@ -228,15 +277,9 @@ export function initViewer(moduleData) {
       return;
     }
     activeOverrides = q.sandbox.compute({ ...sandboxValues });
-    if (activeOverrides?.legend) {
-      visualLegend.innerHTML = activeOverrides.legend.map((item) => `
-        <span class="legend-item">
-          <span class="dot" style="background:${item.color}"></span>
-          ${item.label}
-        </span>
-      `).join('');
-      renderMathIn(visualLegend);
-    }
+    renderLegend(activeOverrides?.legend || q.legend);
+    renderQuestionText(q);
+    updateCanvasLabel(q);
     if (activeOverrides?.intuition) {
       intuitionBox.innerHTML = activeOverrides.intuition;
       renderMathIn(intuitionBox);
@@ -282,6 +325,7 @@ export function initViewer(moduleData) {
         sandboxValues[p.id] = nextVal;
         valSpan.textContent = String(nextVal);
         applySandboxValues(q);
+        renderQuiz(q);
         renderSteps();
         drawCurrentScene();
       });
@@ -290,6 +334,7 @@ export function initViewer(moduleData) {
 
     bar.querySelector('#btn-reset-sandbox').addEventListener('click', () => {
       renderSandbox(q);
+      renderQuiz(q);
       renderSteps();
       drawCurrentScene();
     });
@@ -302,6 +347,7 @@ export function initViewer(moduleData) {
     if (idx < 0 || idx >= questions.length) return;
     currentIdx = idx;
     const q = questions[idx];
+    activeOverrides = null;
     revealedSteps = practiceMode ? 0 : 1;
     renderer.yaw = 0.65;
     renderer.pitch = 0.42;
@@ -313,8 +359,7 @@ export function initViewer(moduleData) {
     });
 
     qBadge.textContent = `Question ${q.id} of ${questions.length} • ${q.tag}`;
-    qText.textContent = q.question;
-    renderMathIn(qText);
+    renderQuestionText(q);
     chkComplete.checked = completedSet.has(q.id);
     if (chkReview) chkReview.checked = reviewSet.has(q.id);
 
@@ -330,16 +375,12 @@ export function initViewer(moduleData) {
       layerToggles.appendChild(lbl);
     });
 
-    visualLegend.innerHTML = (q.legend || []).map((item) => `
-      <span class="legend-item">
-        <span class="dot" style="background:${item.color}"></span>
-        ${item.label}
-      </span>
-    `).join('');
+    renderLegend(q.legend);
 
     intuitionBox.innerHTML = q.intuition;
     renderMathIn(intuitionBox);
     renderSandbox(q);
+    updateCanvasLabel(q);
     renderQuiz(q);
     renderSteps();
     renderSidebar();
@@ -441,10 +482,31 @@ export function initViewer(moduleData) {
     });
   }
 
+  // Keyboard camera control while the canvas has focus
+  canvas.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const stepAngle = 0.15;
+    const handled = {
+      ArrowLeft: () => renderer.setView(renderer.yaw - stepAngle, renderer.pitch),
+      ArrowRight: () => renderer.setView(renderer.yaw + stepAngle, renderer.pitch),
+      ArrowUp: () => renderer.setView(renderer.yaw, renderer.pitch - stepAngle),
+      ArrowDown: () => renderer.setView(renderer.yaw, renderer.pitch + stepAngle),
+      '+': () => renderer.setZoom(renderer.zoom + 0.15),
+      '=': () => renderer.setZoom(renderer.zoom + 0.15),
+      '-': () => renderer.setZoom(renderer.zoom - 0.15),
+      '0': () => renderer.resetCamera()
+    }[e.key];
+    if (!handled) return;
+    e.preventDefault();
+    renderer.stopAutoRotate();
+    handled();
+  });
+
   // Keyboard navigation (skip when typing in inputs)
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if (document.activeElement?.isContentEditable) return;
+    if (document.activeElement === canvas) return; // canvas has its own camera keys
     // Leave browser shortcuts (e.g. Alt+← for Back) alone
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === 'ArrowRight' && currentIdx < questions.length - 1) {
