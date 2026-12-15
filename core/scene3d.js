@@ -19,8 +19,25 @@ export function conicEccentricity(tiltDeg, coneHalfAngleDeg = 45) {
   return Math.sin(tiltRad) / Math.cos(coneRad);
 }
 
+const NO_DASH = [];
+
+// project() scales by 6 / (6 - depth * 0.35): a pinhole camera whose eye sits at
+// depth 6 / 0.35 on the axis through the screen centre.
+const EYE_DEPTH = 6 / 0.35;
+
+// Distances below this (scene units) count as lying in a plane.
+const PLANE_EPS = 1e-6;
+
 /**
  * Reusable 3D Canvas renderer with mouse/touch orbit, pinch-to-zoom, and wheel zoom.
+ *
+ * render() paints back to front: grid and axes first as a background, then the
+ * translucent fills (planes, parallelograms, triangles, cone rims) in order of
+ * mean depth, with every line, curve and arrowhead slotted between them. A stroke
+ * is drawn after a fill when it lies on the viewer's side of the fill's plane
+ * (or in the plane itself) and before it otherwise; strokes that cross a fill's
+ * plane are cut there first, so a line piercing a plane is hidden only where it
+ * is behind it. Points and labels come last so they stay readable.
  */
 export class Scene3DRenderer {
   constructor(canvas) {
@@ -42,6 +59,11 @@ export class Scene3DRenderer {
     this._onDrawRequest = () => {};
     this._drawScheduled = false;
     this._wheelArmed = false;
+
+    // While render() runs, drawing calls are queued here instead of painted.
+    this._frame = null;
+    this._queue = { fills: [], paths: [], heads: [], points: [], texts: [], items: [] };
+    this._cuts = [];
 
     this._bindEvents();
   }
@@ -161,13 +183,16 @@ export class Scene3DRenderer {
     const y2 = y1 * cp - z * sp;
     const z2 = y1 * sp + z * cp;
 
+    // Screen right is x1 and screen up is z2, so the viewer looks from the
+    // x1 × z2 = −y2 side: depth (larger = nearer the viewer) is −y2.
+    const depth = -y2;
     const scale = Math.min(w, h) * 0.25 * this.zoom;
-    const persp = 6 / (6 - y2 * 0.35);
+    const persp = 6 / (6 - depth * 0.35);
 
     return {
       x: w / 2 + x1 * scale * persp,
       y: h / 2 - z2 * scale * persp,
-      depth: y2
+      depth
     };
   }
 
@@ -178,55 +203,77 @@ export class Scene3DRenderer {
     const h = this.canvas.clientHeight;
     const a = this.project(p1[0], p1[1], p1[2], w, h);
     const b = this.project(p2[0], p2[1], p2[2], w, h);
+    if (this._frame) {
+      this._frame.paths.push({ pts: [p1, p2], color, width, dash: NO_DASH, cap: 'round' });
+      this._frame.heads.push({ tip: p2, a, b, color, headSize });
+      return;
+    }
+    this._strokeScreen([a, b], color, width, NO_DASH, 'round', 0);
+    this._drawArrowHead(a, b, color, headSize);
+  }
+
+  /** Filled arrowhead at screen point b, pointing away from screen point a. */
+  _drawArrowHead(a, b, color, headSize) {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const len2 = Math.hypot(dx, dy);
-
+    if (Math.hypot(dx, dy) < 4) return;
+    const ang = Math.atan2(dy, dx);
+    const spread = 0.42;
     const ctx = this.ctx;
     ctx.save();
-    ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-
-    if (len2 >= 4) {
-      const ang = Math.atan2(dy, dx);
-      const spread = 0.42;
-      ctx.beginPath();
-      ctx.moveTo(b.x, b.y);
-      ctx.lineTo(b.x - headSize * Math.cos(ang - spread), b.y - headSize * Math.sin(ang - spread));
-      ctx.lineTo(b.x - headSize * Math.cos(ang + spread), b.y - headSize * Math.sin(ang + spread));
-      ctx.closePath();
-      ctx.fill();
-    }
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - headSize * Math.cos(ang - spread), b.y - headSize * Math.sin(ang - spread));
+    ctx.lineTo(b.x - headSize * Math.cos(ang + spread), b.y - headSize * Math.sin(ang + spread));
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
-  line3D(p1, p2, color, width = 2, dash = []) {
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
-    const a = this.project(p1[0], p1[1], p1[2], w, h);
-    const b = this.project(p2[0], p2[1], p2[2], w, h);
+  /** Stroke an open polyline of already-projected points. */
+  _strokeScreen(pts, color, width, dash, cap, dashOffset) {
     const ctx = this.ctx;
     ctx.save();
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
+    ctx.lineCap = cap;
     ctx.setLineDash(dash);
+    ctx.lineDashOffset = dashOffset;
     ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.stroke();
     ctx.restore();
+  }
+
+  line3D(p1, p2, color, width = 2, dash = NO_DASH) {
+    this.polyline3D([p1, p2], color, width, dash);
+  }
+
+  /** Stroke a 3D polyline (queued for depth sorting while render() runs). */
+  polyline3D(pts, color, width = 2, dash = NO_DASH) {
+    if (pts.length < 2) return;
+    if (this._frame) {
+      this._frame.paths.push({ pts, color, width, dash, cap: 'butt' });
+      return;
+    }
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const screen = pts.map((p) => this.project(p[0], p[1], p[2], w, h));
+    this._strokeScreen(screen, color, width, dash, 'butt', 0);
   }
 
   point3D(p, color, r = 4, label = '', dx = 6, dy = -6) {
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     const pt = this.project(p[0], p[1], p[2], w, h);
+    const item = { pt, color, r, label, dx, dy };
+    if (this._frame) this._frame.points.push(item);
+    else this._drawPoint(item);
+  }
+
+  _drawPoint({ pt, color, r, label, dx, dy }) {
     const ctx = this.ctx;
     ctx.save();
     ctx.globalAlpha = Math.max(0.45, Math.min(1, 0.78 + pt.depth * 0.22));
@@ -238,6 +285,48 @@ export class Scene3DRenderer {
       ctx.font = '12px Inter, system-ui, sans-serif';
       ctx.fillText(label, pt.x + dx, pt.y + dy);
     }
+    ctx.restore();
+  }
+
+  /** Fill (and optionally outline) a planar 3D polygon; queued for depth sorting during render(). */
+  fill3D(verts, fillStyle, strokeStyle = null, lineWidth = 1.4) {
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const screen = verts.map((p) => this.project(p[0], p[1], p[2], w, h));
+    const item = { verts, screen, fillStyle, strokeStyle, lineWidth };
+    if (this._frame) this._frame.fills.push(item);
+    else this._drawFill(item);
+  }
+
+  _drawFill({ screen, fillStyle, strokeStyle, lineWidth }) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    screen.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    ctx.closePath();
+    ctx.fill();
+    if (strokeStyle) {
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** Screen-space text that always stays on top of the scene. */
+  _text(str, x, y, color, font) {
+    const item = { str, x, y, color, font };
+    if (this._frame) this._frame.texts.push(item);
+    else this._drawText(item);
+  }
+
+  _drawText({ str, x, y, color, font }) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font;
+    ctx.fillText(str, x, y);
     ctx.restore();
   }
 
@@ -258,21 +347,7 @@ export class Scene3DRenderer {
     const p1 = add(origin, a);
     const p2 = add(p1, b);
     const p3 = add(origin, b);
-
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
-    const s = [p0, p1, p2, p3].map((p) => this.project(p[0], p[1], p[2], w, h));
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.fillStyle = c.planeFill;
-    ctx.strokeStyle = c.planeStroke;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    s.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    this.fill3D([p0, p1, p2, p3], c.planeFill, c.planeStroke, 1.4);
   }
 
   /** Draw a wireframe parallelepiped spanned by vectors a, b, and v from origin. */
@@ -333,24 +408,13 @@ export class Scene3DRenderer {
   }
 
   drawCone(c, radius = 1.15, steps = 24) {
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
-    const ctx = this.ctx;
     for (const sign of [1, -1]) {
-      ctx.save();
-      ctx.strokeStyle = c.coneStroke;
-      ctx.fillStyle = c.coneFill;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      for (let i = 0; i <= steps; i++) {
+      const rim = [];
+      for (let i = 0; i < steps; i++) {
         const ang = (i / steps) * Math.PI * 2;
-        const pt = this.project(radius * Math.cos(ang), radius * Math.sin(ang), sign * radius, w, h);
-        if (i === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
+        rim.push([radius * Math.cos(ang), radius * Math.sin(ang), sign * radius]);
       }
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      this.fill3D(rim, c.coneFill, c.coneStroke, 1.2);
     }
     // Draw 4 slant generator lines to give clear 3D cone volume
     for (let i = 0; i < 4; i++) {
@@ -365,18 +429,10 @@ export class Scene3DRenderer {
   drawConicSlice(c, { tiltDeg = 20, offsetZ = 0.55, maxR = 1.15 } = {}) {
     const tiltRad = (tiltDeg * Math.PI) / 180;
     const tanTilt = Math.tan(tiltRad);
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
-    const ctx = this.ctx;
     const steps = 160;
 
     for (const nappe of [1, -1]) {
-      ctx.save();
-      ctx.strokeStyle = c.rose;
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      let penDown = false;
-
+      let run = [];
       for (let i = 0; i <= steps; i++) {
         const th = (i / steps) * Math.PI * 2;
         const cosT = Math.cos(th);
@@ -384,25 +440,17 @@ export class Scene3DRenderer {
         const r = Math.abs(denom) > 1e-4 ? (nappe === 1 ? offsetZ / denom : -offsetZ / denom) : -1;
 
         if (r > 0 && r <= maxR) {
-          const pt = this.project(r * cosT, r * Math.sin(th), nappe * r, w, h);
-          if (!penDown) {
-            ctx.moveTo(pt.x, pt.y);
-            penDown = true;
-          } else {
-            ctx.lineTo(pt.x, pt.y);
-          }
-        } else {
-          penDown = false;
+          run.push([r * cosT, r * Math.sin(th), nappe * r]);
+        } else if (run.length) {
+          this.polyline3D(run, c.rose, 2.8);
+          run = [];
         }
       }
-      ctx.stroke();
-      ctx.restore();
+      this.polyline3D(run, c.rose, 2.8);
     }
   }
 
   drawPlaneNormal(nx, ny, nz, c, options = {}) {
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
     const nLen = Math.hypot(nx, ny, nz);
     if (nLen < 1e-6) return;
     const n = [nx / nLen, ny / nLen, nz / nLen];
@@ -422,26 +470,12 @@ export class Scene3DRenderer {
 
     const s = options.size ?? 1.45;
     const origin = options.origin || [0, 0, 0];
-    const pts = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) =>
-      this.project(
-        origin[0] + a * u[0] + b * v[0],
-        origin[1] + a * u[1] + b * v[1],
-        origin[2] + a * u[2] + b * v[2],
-        w,
-        h
-      )
-    );
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.fillStyle = options.fill || c.planeFill;
-    ctx.strokeStyle = options.stroke || c.planeStroke;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    const verts = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) => [
+      origin[0] + a * u[0] + b * v[0],
+      origin[1] + a * u[1] + b * v[1],
+      origin[2] + a * u[2] + b * v[2]
+    ]);
+    this.fill3D(verts, options.fill || c.planeFill, options.stroke || c.planeStroke, 1.4);
   }
 
   drawTwoLines(d1, d2, c, angleLabel = '') {
@@ -457,29 +491,20 @@ export class Scene3DRenderer {
     this.point3D(u2.map((x) => x * 1.15), c.green, 4.5, `(${d2.join(',')})`);
 
     if (angleLabel) {
-      const w = this.canvas.clientWidth;
-      const h = this.canvas.clientHeight;
-      const ctx = this.ctx;
-      ctx.save();
-      ctx.strokeStyle = c.rose;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
+      const arc = [];
       for (let i = 0; i <= 18; i++) {
         const t = i / 18;
         const vec = [u1[0] * (1 - t) + u2[0] * t, u1[1] * (1 - t) + u2[1] * t, u1[2] * (1 - t) + u2[2] * t];
         const vl = Math.hypot(...vec);
-        const pt = this.project((vec[0] / vl) * 0.55, (vec[1] / vl) * 0.55, (vec[2] / vl) * 0.55, w, h);
-        if (i === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
+        arc.push(vec.map((x) => (x / vl) * 0.55));
       }
-      ctx.stroke();
+      this.polyline3D(arc, c.rose, 2.2);
+      const w = this.canvas.clientWidth;
+      const h = this.canvas.clientHeight;
       const mid = [u1[0] + u2[0], u1[1] + u2[1], u1[2] + u2[2]];
       const ml = Math.hypot(...mid);
       const lp = this.project((mid[0] / ml) * 0.72, (mid[1] / ml) * 0.72, (mid[2] / ml) * 0.72, w, h);
-      ctx.fillStyle = c.rose;
-      ctx.font = 'bold 12px Inter, system-ui, sans-serif';
-      ctx.fillText(angleLabel, lp.x - 14, lp.y + 4);
-      ctx.restore();
+      this._text(angleLabel, lp.x - 14, lp.y + 4, c.rose, 'bold 12px Inter, system-ui, sans-serif');
     }
   }
 
@@ -492,22 +517,7 @@ export class Scene3DRenderer {
     const s = 1.35 / maxR;
     const [pA, pB, pC] = pts.map((p) => p.map((v) => v * s));
 
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
-    const sA = this.project(...pA, w, h);
-    const sB = this.project(...pB, w, h);
-    const sC = this.project(...pC, w, h);
-
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.fillStyle = c.triFill;
-    ctx.beginPath();
-    ctx.moveTo(sA.x, sA.y);
-    ctx.lineTo(sB.x, sB.y);
-    ctx.lineTo(sC.x, sC.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    this.fill3D([pA, pB, pC], c.triFill);
 
     this.line3D(pA, pB, c.blue, 2.6);
     this.line3D(pB, pC, c.green, 2.6);
@@ -571,6 +581,19 @@ export class Scene3DRenderer {
       this.drawAxes(c, sceneSpec.axes);
     }
 
+    // Everything else is queued, then painted back to front by _flushFrame().
+    const q = this._queue;
+    q.fills.length = q.paths.length = q.heads.length = q.points.length = q.texts.length = 0;
+    this._frame = q;
+    try {
+      this._queueScene(sceneSpec, c, isVisible);
+    } finally {
+      this._frame = null;
+    }
+    this._flushFrame(q);
+  }
+
+  _queueScene(sceneSpec, c, isVisible) {
     if (sceneSpec.cube && isVisible(sceneSpec.cube.toggleId)) {
       this.drawUnitCube(c, sceneSpec.cube.offset || [-0.5, -0.5, -0.5], sceneSpec.cube.scale || 1.4);
     }
@@ -669,6 +692,159 @@ export class Scene3DRenderer {
         isVisible(lengthsToggleId)
       );
     }
+  }
+
+  /** The camera's eye position in world coordinates (inverse of project()'s rotation). */
+  _eyeWorld() {
+    // The view-space point (x1, y2, z2) = (0, -EYE_DEPTH, 0), rotated back to world space.
+    const cp = Math.cos(this.pitch);
+    return [-EYE_DEPTH * cp * Math.sin(this.yaw), -EYE_DEPTH * cp * Math.cos(this.yaw), EYE_DEPTH * Math.sin(this.pitch)];
+  }
+
+  /** Give a queued fill its plane (unit normal n, point q), eye side, mean depth and screen bounds. */
+  _prepareFill(F, eye) {
+    const v = F.verts;
+    let nx = 0, ny = 0, nz = 0, depth = 0;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < v.length; i++) {
+      // Newell's method: robust normal for any planar polygon.
+      const a = v[i];
+      const b = v[(i + 1) % v.length];
+      nx += (a[1] - b[1]) * (a[2] + b[2]);
+      ny += (a[2] - b[2]) * (a[0] + b[0]);
+      nz += (a[0] - b[0]) * (a[1] + b[1]);
+      const s = F.screen[i];
+      depth += s.depth;
+      if (s.x < minX) minX = s.x;
+      if (s.x > maxX) maxX = s.x;
+      if (s.y < minY) minY = s.y;
+      if (s.y > maxY) maxY = s.y;
+    }
+    const len = Math.hypot(nx, ny, nz);
+    F.n = len > 1e-12 ? [nx / len, ny / len, nz / len] : null;
+    F.q = v[0];
+    F.eyeSide = F.n ? this._planeDist(F, eye) : 0;
+    F.depth = depth / v.length;
+    F.minX = minX; F.minY = minY; F.maxX = maxX; F.maxY = maxY;
+  }
+
+  _planeDist(F, p) {
+    const n = F.n;
+    const q = F.q;
+    return n[0] * (p[0] - q[0]) + n[1] * (p[1] - q[1]) + n[2] * (p[2] - q[2]);
+  }
+
+  /**
+   * Index of the gap between depth-sorted fills where a stroke belongs: just after the
+   * last fill it overlaps on screen and lies in front of (or in the plane of), so no
+   * fill paints over anything nearer the viewer.
+   */
+  _slotFor(p, minX, minY, maxX, maxY, fills) {
+    let slot = 0;
+    for (let i = 0; i < fills.length; i++) {
+      const F = fills[i];
+      if (maxX < F.minX || minX > F.maxX || maxY < F.minY || minY > F.maxY) continue;
+      if (!F.n || Math.abs(F.eyeSide) < PLANE_EPS) { slot = i + 1; continue; }
+      const d = this._planeDist(F, p);
+      if (Math.abs(d) < PLANE_EPS || d * F.eyeSide > 0) slot = i + 1;
+    }
+    return slot;
+  }
+
+  /** Cut a queued polyline where it crosses any fill's plane and group the pieces into runs by slot. */
+  _splitPath(path, fills, w, h, out) {
+    const pts = path.pts;
+    const pad = path.width;
+    const cuts = this._cuts;
+    let A = pts[0];
+    let sA = this.project(A[0], A[1], A[2], w, h);
+    let run = null;
+    let dashOffset = 0;
+
+    for (let k = 1; k < pts.length; k++) {
+      const B = pts[k];
+      cuts.length = 0;
+      for (let i = 0; i < fills.length; i++) {
+        const F = fills[i];
+        if (!F.n) continue;
+        const dA = this._planeDist(F, A);
+        const dB = this._planeDist(F, B);
+        if ((dA > PLANE_EPS && dB < -PLANE_EPS) || (dA < -PLANE_EPS && dB > PLANE_EPS)) cuts.push(dA / (dA - dB));
+      }
+      if (cuts.length > 1) cuts.sort((x, y) => x - y);
+
+      let P0 = A;
+      let s0 = sA;
+      for (let j = 0; j <= cuts.length; j++) {
+        let P1 = B;
+        if (j < cuts.length) {
+          const t = cuts[j];
+          P1 = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t];
+        }
+        const s1 = j < cuts.length ? this.project(P1[0], P1[1], P1[2], w, h) : this.project(B[0], B[1], B[2], w, h);
+        const mid = [(P0[0] + P1[0]) / 2, (P0[1] + P1[1]) / 2, (P0[2] + P1[2]) / 2];
+        const slot = this._slotFor(
+          mid,
+          Math.min(s0.x, s1.x) - pad, Math.min(s0.y, s1.y) - pad,
+          Math.max(s0.x, s1.x) + pad, Math.max(s0.y, s1.y) + pad,
+          fills
+        );
+        if (!run || run.slot !== slot) {
+          if (run) out.push(run);
+          run = { kind: 'path', slot, depth: s0.depth, path, screen: [s0], dashOffset };
+        }
+        run.screen.push(s1);
+        run.depth += s1.depth;
+        dashOffset += Math.hypot(s1.x - s0.x, s1.y - s0.y);
+        P0 = P1;
+        s0 = s1;
+      }
+      A = B;
+      sA = s0;
+    }
+    if (run) out.push(run);
+  }
+
+  /** Paint a queued frame back to front. */
+  _flushFrame(q) {
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const eye = this._eyeWorld();
+    const { fills, items } = q;
+    items.length = 0;
+
+    for (const F of fills) this._prepareFill(F, eye);
+    fills.sort((a, b) => a.depth - b.depth);
+
+    for (const path of q.paths) this._splitPath(path, fills, w, h, items);
+    for (const run of items) run.depth /= run.screen.length;
+    for (const head of q.heads) {
+      const { b, tip, headSize } = head;
+      head.kind = 'head';
+      head.depth = b.depth;
+      head.slot = this._slotFor(tip, b.x - headSize, b.y - headSize, b.x + headSize, b.y + headSize, fills);
+      items.push(head);
+    }
+    items.sort((a, b) => a.slot - b.slot || a.depth - b.depth);
+
+    let i = 0;
+    for (let s = 0; s <= fills.length; s++) {
+      for (; i < items.length && items[i].slot === s; i++) {
+        const it = items[i];
+        if (it.kind === 'head') {
+          this._drawArrowHead(it.a, it.b, it.color, it.headSize);
+        } else {
+          const p = it.path;
+          this._strokeScreen(it.screen, p.color, p.width, p.dash, p.cap, it.dashOffset);
+        }
+      }
+      if (s < fills.length) this._drawFill(fills[s]);
+    }
+
+    q.points.sort((a, b) => a.pt.depth - b.pt.depth);
+    for (const pt of q.points) this._drawPoint(pt);
+    for (const t of q.texts) this._drawText(t);
+    items.length = 0;
   }
 
   _getPinchDistance() {

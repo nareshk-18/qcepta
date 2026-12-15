@@ -7,14 +7,27 @@ globalThis.document = globalThis.document || {
   documentElement: { getAttribute: () => 'dark' }
 };
 
-/** A canvas whose 2D context records nothing but accepts every call used by the renderer. */
-export function createMockCanvas() {
+/**
+ * A canvas whose 2D context accepts every call used by the renderer.
+ * With { record: true }, every fill() and stroke() is logged to canvas.paints as
+ * { op, style }, where style is the fillStyle or strokeStyle in effect, so tests
+ * can check the order in which shapes were painted.
+ */
+export function createMockCanvas({ record = false } = {}) {
   const listeners = {};
+  const paints = [];
   const ctx = new Proxy({}, {
-    get: (target, prop) => (prop in target ? target[prop] : () => {}),
+    get: (target, prop) => {
+      if (prop in target) return target[prop];
+      if (record && (prop === 'fill' || prop === 'stroke')) {
+        return () => paints.push({ op: prop, style: prop === 'fill' ? target.fillStyle : target.strokeStyle });
+      }
+      return () => {};
+    },
     set: (target, prop, value) => { target[prop] = value; return true; }
   });
   return {
+    paints,
     clientWidth: 400,
     clientHeight: 300,
     width: 400,
