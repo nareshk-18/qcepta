@@ -10,6 +10,7 @@ export const MODULE_DATA = {
       shortTitle: 'Ray & 4 Cube Diagonals',
       tag: 'Cube Geometry • Identity',
       question: 'If a ray makes the angles α, β, γ and δ with four diagonals of a cube, then find cos²α + cos²β + cos²γ + cos²δ.',
+      quiz: { type: 'numeric', prompt: 'Enter cos²α + cos²β + cos²γ + cos²δ (e.g. 4/3):', correct: 4 / 3, tolerance: 0.02 },
       scene: {
         axes: 1.5,
         grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
@@ -136,6 +137,7 @@ export const MODULE_DATA = {
       shortTitle: 'l+m+n=0 & l²+m²−n²=0',
       tag: 'Plane & Cone • 60°',
       question: 'Find the angle between the lines whose direction cosines satisfy the equations l + m + n = 0 and l² + m² − n² = 0.',
+      quiz: { type: 'numeric', prompt: 'Enter the angle θ in degrees:', correct: 60, tolerance: 0.5 },
       scene: {
         axes: 1.5,
         grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
@@ -204,6 +206,7 @@ export const MODULE_DATA = {
       shortTitle: '3l+m+5n=0 & 6mn−2nl+5lm=0',
       tag: 'Plane & Cone • Factoring',
       question: 'Find the angle between the lines whose direction cosines are given by the equations 3l + m + 5n = 0 and 6mn − 2nl + 5lm = 0.',
+      quiz: { type: 'mcq', prompt: 'Select the angle θ between the two lines:', options: ['cos⁻¹(1/3)', 'cos⁻¹(1/6)', 'cos⁻¹(1/2)', '90°'], correct: 1 },
       scene: {
         axes: 1.5,
         grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
@@ -264,6 +267,7 @@ export const MODULE_DATA = {
       shortTitle: 'Angle Between 2 Cube Diagonals',
       tag: 'Cube Geometry • Angle',
       question: 'Find the angle between two diagonals of a cube.',
+      quiz: { type: 'mcq', prompt: 'Select the acute angle between two cube diagonals:', options: ['cos⁻¹(1/2)', 'cos⁻¹(1/√3)', 'cos⁻¹(1/3)', 'cos⁻¹(2/3)'], correct: 2 },
       scene: {
         axes: 1.5,
         grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
@@ -361,6 +365,7 @@ export const MODULE_DATA = {
       shortTitle: 'l+m+n=0 & mn−2nl−2lm=0',
       tag: 'Direction Cosines • System',
       question: 'Find the direction cosines of two lines which are connected by the relations l + m + n = 0 and mn − 2nl − 2lm = 0.',
+      quiz: { type: 'mcq', prompt: 'Which pair of direction ratios satisfies both relations?', options: ['(1, 1, −2) & (1, −2, 1)', '(1, 1, 1) & (1, −1, 0)', '(1, 2, 3) & (−1, 1, 2)', '(2, 1, 0) & (0, 1, 2)'], correct: 0 },
       scene: {
         axes: 1.5,
         grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
@@ -415,6 +420,7 @@ export const MODULE_DATA = {
       shortTitle: 'l−5m+3n=0 & 7l²+5m²−3n²=0',
       tag: 'Direction Cosines • System',
       question: 'Find the direction cosines of two lines which are connected by the relations l − 5m + 3n = 0 and 7l² + 5m² − 3n² = 0.',
+      quiz: { type: 'mcq', prompt: 'Which pair of direction ratios satisfies both relations?', options: ['(1, 1, −2) & (1, −2, 1)', '(−1, 1, 2) & (1, 2, 3)', '(3, 1, 5) & (1, 2, −1)', '(1, 0, −1) & (0, 1, −1)'], correct: 1 },
       scene: {
         axes: 1.5,
         grid: { halfSize: 1.5, step: 0.5, toggleId: 'grid' },
@@ -472,6 +478,7 @@ export const MODULE_DATA = {
       shortTitle: 'Angles of Triangle A, B, C',
       tag: '3D Triangle • Right-Angled',
       question: 'The vertices of a triangle are A(1, 4, 2), B(−2, 1, 2), C(2, 3, −4). Find ∠A, ∠B, ∠C.',
+      quiz: { type: 'numeric', prompt: 'Enter ∠A in degrees:', correct: 90, tolerance: 0.5 },
       scene: {
         triangle: {
           vertices: [[1, 4, 2], [-2, 1, 2], [2, 3, -4]],
@@ -602,6 +609,7 @@ export const MODULE_DATA = {
       shortTitle: 'Classify Triangle by Sides',
       tag: '3D Triangle • Classification',
       question: 'If (6, 10, 10), (1, 0, −5), (6, −10, 0) are the vertices of a triangle, find the direction ratios of sides. Determine whether it is a right-angled triangle or isosceles.',
+      quiz: { type: 'mcq', prompt: 'How is triangle ABC classified?', options: ['Equilateral', 'Isosceles (not right-angled)', 'Right-angled and NOT isosceles', 'Right-angled and isosceles'], correct: 2 },
       scene: {
         triangle: {
           vertices: [[6, 10, 10], [1, 0, -5], [6, -10, 0]],

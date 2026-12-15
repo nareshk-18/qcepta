@@ -38,7 +38,12 @@
         <div class="q-header">
           <span id="q-badge" class="badge">Question 1</span>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button id="btn-practice-mode" class="btn btn-sm" type="button">Test Yourself</button>
             <button id="btn-copy-link" class="btn btn-sm" type="button" title="Copy direct link to this question">Copy Link</button>
+            <label style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input id="chk-review" type="checkbox" style="accent-color:var(--amber);" />
+              Flag for review
+            </label>
             <label style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input id="chk-complete" type="checkbox" style="accent-color:var(--green);" />
               Mark as understood
@@ -93,6 +98,7 @@
             </div>
           </div>
 
+          <div id="quiz-container"></div>
           <div id="steps-container" class="steps-container"></div>
           <div id="answer-banner" class="answer-banner" style="display:none;"></div>
           <div id="intuition-box" class="intuition-box"></div>

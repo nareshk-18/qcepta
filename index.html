@@ -366,6 +366,16 @@
       border-radius: 999px;
     }
 
+    .review-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
     .card h2 {
       margin: 0;
       font-size: 1.22rem;
@@ -565,6 +575,16 @@
       }
     };
 
+    const getReviewCount = (modId) => {
+      const raw = localStorage.getItem(`qcepta_review_${modId}`);
+      if (!raw) return 0;
+      try {
+        return JSON.parse(raw).length || 0;
+      } catch {
+        return 0;
+      }
+    };
+
     const categories = ['All', ...new Set(MODULES.map((m) => m.category))];
     let activeCategory = 'All';
     let searchQuery = '';
@@ -610,8 +630,11 @@
       gridEl.innerHTML = filtered
         .map((m) => {
           const done = getCompletedCount(m.id);
+          const review = getReviewCount(m.id);
           const progressHtml =
             done > 0 ? `<span class="progress-pill">${done}/${m.problemCount} done</span>` : '';
+          const reviewHtml =
+            review > 0 ? `<span class="review-pill">⚑ ${review} review</span>` : '';
           const tagsHtml = m.tags.map((t) => `<span class="pill">${t}</span>`).join('');
           const previewHtml = PREVIEWS[m.preview] || PREVIEWS['cube-ray'];
 
@@ -621,7 +644,7 @@
               <div class="card-body">
                 <div class="card-top-row">
                   <span class="tag">${m.subject} • ${m.category}</span>
-                  ${progressHtml}
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">${reviewHtml}${progressHtml}</div>
                 </div>
                 <h2>${m.title}</h2>
                 <p>${m.description}</p>

@@ -1,4 +1,5 @@
 import { Scene3DRenderer } from './scene3d.js';
+import { checkQuizAnswer } from './quiz.js';
 
 /**
  * Initialize a 3D lesson viewer from a module data object.
@@ -7,6 +8,7 @@ import { Scene3DRenderer } from './scene3d.js';
 export function initViewer(moduleData) {
   const { id: moduleId, title, subtitle, questions } = moduleData;
   const storageKey = `qcepta_progress_${moduleId}`;
+  const reviewKey = `qcepta_review_${moduleId}`;
 
   // Migrate legacy dcr_completed key if present for direction-cosines
   if (moduleId === 'direction-cosines' && !localStorage.getItem(storageKey)) {
@@ -16,10 +18,13 @@ export function initViewer(moduleData) {
 
   let currentIdx = 0;
   let revealedSteps = 1;
+  let practiceMode = false;
+  let selectedMcq = null;
   let layerState = {};
   let activeOverrides = null;
   let sandboxValues = {};
   const completedSet = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
+  const reviewSet = new Set(JSON.parse(localStorage.getItem(reviewKey) || '[]'));
 
   // DOM references
   const brandTitle = document.getElementById('brand-title');
@@ -28,6 +33,9 @@ export function initViewer(moduleData) {
   const qBadge = document.getElementById('q-badge');
   const qText = document.getElementById('q-text');
   const chkComplete = document.getElementById('chk-complete');
+  const chkReview = document.getElementById('chk-review');
+  const btnPracticeMode = document.getElementById('btn-practice-mode');
+  const quizContainer = document.getElementById('quiz-container');
   const stepsContainer = document.getElementById('steps-container');
   const answerBanner = document.getElementById('answer-banner');
   const intuitionBox = document.getElementById('intuition-box');
@@ -87,13 +95,14 @@ export function initViewer(moduleData) {
     questions.forEach((q, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `nav-item ${idx === currentIdx ? 'active' : ''} ${completedSet.has(q.id) ? 'completed' : ''}`;
+      btn.className = `nav-item ${idx === currentIdx ? 'active' : ''} ${completedSet.has(q.id) ? 'completed' : ''} ${reviewSet.has(q.id) ? 'flagged' : ''}`;
       btn.innerHTML = `
         <span class="nav-num">${q.id}</span>
         <span class="nav-meta">
           <div class="nav-title">${q.shortTitle}</div>
           <div class="nav-tag">${q.tag}</div>
         </span>
+        <span class="nav-flag" title="Flagged for review">⚑</span>
         <span class="nav-done">✓</span>
       `;
       btn.addEventListener('click', () => loadQuestion(idx));
@@ -132,6 +141,80 @@ export function initViewer(moduleData) {
       answerBanner.style.display = 'none';
       btnNextStep.disabled = false;
     }
+  }
+
+  function renderQuiz(q) {
+    if (!quizContainer) return;
+    if (!practiceMode || !q.quiz) {
+      quizContainer.innerHTML = '';
+      return;
+    }
+
+    selectedMcq = null;
+    const box = document.createElement('div');
+    box.className = 'quiz-box';
+    const promptText = q.quiz.prompt || 'Enter your answer to test yourself:';
+
+    if (q.quiz.type === 'mcq') {
+      box.innerHTML = `
+        <div style="font-size:0.86rem; font-weight:600;">${promptText}</div>
+        <div class="quiz-options"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button id="btn-check-quiz" class="btn btn-primary btn-sm" type="button">Check Answer</button>
+          <button id="btn-hint-quiz" class="btn btn-sm" type="button">Hint (+1 Step)</button>
+          <span id="quiz-feedback" class="quiz-feedback"></span>
+        </div>
+      `;
+      const optsEl = box.querySelector('.quiz-options');
+      q.quiz.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-option';
+        b.textContent = opt;
+        b.addEventListener('click', () => {
+          selectedMcq = i;
+          optsEl.querySelectorAll('.quiz-option').forEach((el) => el.classList.remove('selected'));
+          b.classList.add('selected');
+        });
+        optsEl.appendChild(b);
+      });
+    } else {
+      box.innerHTML = `
+        <div style="font-size:0.86rem; font-weight:600;">${promptText}</div>
+        <div class="quiz-input-row">
+          <input id="quiz-numeric-input" class="quiz-input" type="text" placeholder="${q.quiz.placeholder || 'e.g. 4/3 or 60'}" />
+          <button id="btn-check-quiz" class="btn btn-primary btn-sm" type="button">Check Answer</button>
+          <button id="btn-hint-quiz" class="btn btn-sm" type="button">Hint (+1 Step)</button>
+        </div>
+        <div id="quiz-feedback" class="quiz-feedback"></div>
+      `;
+    }
+
+    const feedbackEl = box.querySelector('#quiz-feedback');
+    box.querySelector('#btn-check-quiz').addEventListener('click', () => {
+      const val = q.quiz.type === 'mcq' ? selectedMcq : box.querySelector('#quiz-numeric-input').value;
+      const ok = checkQuizAnswer(q.quiz, val);
+      feedbackEl.className = `quiz-feedback ${ok ? 'ok' : 'err'}`;
+      feedbackEl.textContent = ok
+        ? 'Correct! Great job.'
+        : 'Not quite — try a hint or check your calculation.';
+      if (ok) {
+        const steps = activeOverrides?.steps || q.steps;
+        revealedSteps = steps.length;
+        renderSteps();
+      }
+    });
+
+    box.querySelector('#btn-hint-quiz').addEventListener('click', () => {
+      const steps = activeOverrides?.steps || q.steps;
+      if (revealedSteps < steps.length) {
+        revealedSteps++;
+        renderSteps();
+      }
+    });
+
+    quizContainer.innerHTML = '';
+    quizContainer.appendChild(box);
   }
 
   function applySandboxValues(q) {
@@ -212,7 +295,7 @@ export function initViewer(moduleData) {
     if (idx < 0 || idx >= questions.length) return;
     currentIdx = idx;
     const q = questions[idx];
-    revealedSteps = 1;
+    revealedSteps = practiceMode ? 0 : 1;
     renderer.yaw = 0.65;
     renderer.pitch = 0.42;
     renderer.zoom = 1.0;
@@ -225,6 +308,7 @@ export function initViewer(moduleData) {
     qBadge.textContent = `Question ${q.id} of ${questions.length} • ${q.tag}`;
     qText.textContent = q.question;
     chkComplete.checked = completedSet.has(q.id);
+    if (chkReview) chkReview.checked = reviewSet.has(q.id);
 
     layerToggles.innerHTML = '';
     (q.toggles || []).forEach((t) => {
@@ -247,6 +331,7 @@ export function initViewer(moduleData) {
 
     intuitionBox.innerHTML = q.intuition;
     renderSandbox(q);
+    renderQuiz(q);
     renderSteps();
     renderSidebar();
     drawCurrentScene();
@@ -324,6 +409,28 @@ export function initViewer(moduleData) {
     localStorage.setItem(storageKey, JSON.stringify([...completedSet]));
     renderSidebar();
   });
+
+  if (chkReview) {
+    chkReview.addEventListener('change', (e) => {
+      const id = questions[currentIdx].id;
+      if (e.target.checked) reviewSet.add(id);
+      else reviewSet.delete(id);
+      localStorage.setItem(reviewKey, JSON.stringify([...reviewSet]));
+      renderSidebar();
+    });
+  }
+
+  if (btnPracticeMode) {
+    btnPracticeMode.addEventListener('click', () => {
+      practiceMode = !practiceMode;
+      btnPracticeMode.classList.toggle('active', practiceMode);
+      btnPracticeMode.textContent = practiceMode ? 'Exit Practice' : 'Test Yourself';
+      const q = questions[currentIdx];
+      revealedSteps = practiceMode ? 0 : 1;
+      renderQuiz(q);
+      renderSteps();
+    });
+  }
 
   // Keyboard navigation (skip when typing in inputs)
   window.addEventListener('keydown', (e) => {
