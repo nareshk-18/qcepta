@@ -547,6 +547,14 @@ canvas#scene3d:active { cursor: grabbing; }
   max-width: 100%;
 }
 
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 4px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
 .math-inline {
   font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
   font-size: 1.02em;

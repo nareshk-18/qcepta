@@ -1,5 +1,6 @@
 import { Scene3DRenderer } from './scene3d.js';
 import { checkQuizAnswer } from './quiz.js';
+import { renderMathIn } from './math.js';
 
 /**
  * Initialize a 3D lesson viewer from a module data object.
@@ -141,6 +142,8 @@ export function initViewer(moduleData) {
       answerBanner.style.display = 'none';
       btnNextStep.disabled = false;
     }
+    renderMathIn(stepsContainer);
+    renderMathIn(answerBanner);
   }
 
   function renderQuiz(q) {
@@ -215,6 +218,7 @@ export function initViewer(moduleData) {
 
     quizContainer.innerHTML = '';
     quizContainer.appendChild(box);
+    renderMathIn(quizContainer);
   }
 
   function applySandboxValues(q) {
@@ -307,6 +311,7 @@ export function initViewer(moduleData) {
 
     qBadge.textContent = `Question ${q.id} of ${questions.length} • ${q.tag}`;
     qText.textContent = q.question;
+    renderMathIn(qText);
     chkComplete.checked = completedSet.has(q.id);
     if (chkReview) chkReview.checked = reviewSet.has(q.id);
 
@@ -330,6 +335,7 @@ export function initViewer(moduleData) {
     `).join('');
 
     intuitionBox.innerHTML = q.intuition;
+    renderMathIn(intuitionBox);
     renderSandbox(q);
     renderQuiz(q);
     renderSteps();
