@@ -29,6 +29,7 @@ export function initViewer(moduleData) {
 
   let currentIdx = 0;
   let revealedSteps = 1;
+  let showAllSteps = false;
   let practiceMode = false;
   let selectedMcq = null;
   let layerState = {};
@@ -484,11 +485,11 @@ export function initViewer(moduleData) {
     let prevGroup = null;
     let activeEl = null;
     steps.forEach((s, idx) => {
-      const hidden = idx >= revealedSteps;
-      const isActive = !hidden && idx === revealedSteps - 1 && revealedSteps > 1;
-      if (s.group && s.group !== prevGroup) {
+      const hidden = showAllSteps ? false : idx !== revealedSteps - 1;
+      const isActive = !hidden && !showAllSteps;
+      if (s.group && (showAllSteps ? s.group !== prevGroup : !hidden)) {
         const heading = document.createElement('div');
-        heading.className = `step-group ${hidden ? 'hidden-step' : ''}`;
+        heading.className = 'step-group';
         heading.textContent = s.group;
         stepsContainer.appendChild(heading);
       }
@@ -509,19 +510,25 @@ export function initViewer(moduleData) {
       stepsContainer.appendChild(div);
     });
 
-    const stepText = `Step ${Math.min(revealedSteps, steps.length)} / ${steps.length}`;
+    const stepText = showAllSteps
+      ? `All ${steps.length} Steps`
+      : `Step ${Math.min(revealedSteps, steps.length)} / ${steps.length}`;
     if (stepCounter) stepCounter.textContent = stepText;
     if (topbarStepCounter) topbarStepCounter.textContent = stepText;
+    if (btnShowAll) {
+      btnShowAll.textContent = showAllSteps ? 'Focus One' : 'Show All';
+      btnShowAll.classList.toggle('active', showAllSteps);
+    }
     const minStep = practiceMode ? 0 : 1;
-    const atStart = revealedSteps <= minStep;
+    const atStart = showAllSteps || revealedSteps <= minStep;
     if (btnPrevStep) btnPrevStep.disabled = atStart;
     if (btnTopPrevStep) btnTopPrevStep.disabled = atStart;
     if (btnMobPrevStep) btnMobPrevStep.disabled = atStart;
     if (btnResetSteps) {
-      btnResetSteps.disabled = revealedSteps <= 1;
+      btnResetSteps.disabled = !showAllSteps && revealedSteps <= 1;
     }
 
-    const atEnd = revealedSteps >= steps.length;
+    const atEnd = showAllSteps || revealedSteps >= steps.length;
     if (atEnd) {
       answerBanner.style.display = 'block';
       answerBanner.innerHTML = `Final Answer: ${answer}`;
@@ -697,6 +704,7 @@ export function initViewer(moduleData) {
     currentIdx = idx;
     const q = questions[idx];
     activeOverrides = null;
+    showAllSteps = false;
     revealedSteps = practiceMode ? 0 : 1;
     applyVisualMode(q);
     if (!renderer.viewLock) {
@@ -762,18 +770,20 @@ export function initViewer(moduleData) {
   const prevStep = () => {
     const minStep = practiceMode ? 0 : 1;
     if (revealedSteps > minStep) {
+      showAllSteps = false;
       revealedSteps--;
       syncStepLayers(questions[currentIdx], true);
-      renderSteps(true);
+      renderSteps(false);
     }
   };
 
   const advanceStep = () => {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;
     if (revealedSteps < steps.length) {
+      showAllSteps = false;
       revealedSteps++;
       syncStepLayers(questions[currentIdx], true);
-      renderSteps(true);
+      renderSteps(false);
     }
   };
 
@@ -805,13 +815,20 @@ export function initViewer(moduleData) {
 
   btnShowAll.addEventListener('click', () => {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;
-    revealedSteps = steps.length;
-    syncStepLayers(questions[currentIdx], true);
+    showAllSteps = !showAllSteps;
+    if (showAllSteps) {
+      revealedSteps = steps.length;
+      syncStepLayers(questions[currentIdx], true);
+    } else {
+      revealedSteps = practiceMode ? 0 : 1;
+      syncStepLayers(questions[currentIdx], false);
+    }
     renderSteps();
   });
 
   if (btnResetSteps) {
     btnResetSteps.addEventListener('click', () => {
+      showAllSteps = false;
       revealedSteps = 1;
       syncStepLayers(questions[currentIdx], false);
       renderSteps();
