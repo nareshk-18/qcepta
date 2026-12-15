@@ -47,19 +47,24 @@ export function shellMarkup(moduleData) {
     </aside>
 
     <main class="main">
+      <div id="onboarding-tip" class="onboarding-tip" hidden>
+        <span><strong>Tip:</strong> Drag or pinch the canvas to inspect, and click <strong>Next Step</strong> to build the visual step by step.</span>
+        <button id="btn-dismiss-tip" class="btn btn-sm" type="button" aria-label="Dismiss tip">Got it</button>
+      </div>
+
       <section class="card">
         <div class="q-header">
           <span id="q-badge" class="badge">Question 1</span>
           <div class="q-actions">
-            <button id="btn-practice-mode" class="btn btn-sm" type="button">Test Yourself</button>
-            <button id="btn-copy-link" class="btn btn-sm" type="button" title="Copy direct link to this question">Copy Link</button>
+            <button id="btn-practice-mode" class="btn btn-sm mode-pill" type="button" title="Switch between Study and Practice mode">Study | Practice</button>
+            <button id="btn-copy-link" class="btn btn-sm" type="button" title="Copy direct link to this question">🔗 Copy</button>
             <label class="check-label check-review">
               <input id="chk-review" type="checkbox" />
-              Flag for review
+              ⚑ Review
             </label>
             <label class="check-label check-complete">
               <input id="chk-complete" type="checkbox" />
-              Mark as understood
+              ✓ Understood
             </label>
           </div>
         </div>
@@ -87,9 +92,10 @@ export function shellMarkup(moduleData) {
             </div>
           </div>
 
-          <div class="canvas-wrap">
+          <div id="canvas-wrap" class="canvas-wrap">
             <canvas id="scene3d"></canvas>
           </div>
+          <div id="visual-caption" class="visual-caption" hidden></div>
 
           <div class="canvas-controls">
             <div id="layer-toggles" class="ctrl-group"></div>
@@ -102,10 +108,14 @@ export function shellMarkup(moduleData) {
 
         <section class="card">
           <div class="sol-header">
-            <h2 class="card-title">Step-by-Step Solution</h2>
+            <div class="sol-title-row">
+              <h2 class="card-title">Step-by-Step Solution</h2>
+              <span id="step-counter" class="step-counter"></span>
+            </div>
             <div class="sol-actions">
               <button id="btn-next-step" class="btn btn-primary" type="button">Next Step</button>
               <button id="btn-show-all" class="btn" type="button">Show All</button>
+              <button id="btn-reset-steps" class="btn btn-sm" type="button" title="Collapse back to Step 1">Reset</button>
             </div>
           </div>
 
@@ -119,6 +129,12 @@ export function shellMarkup(moduleData) {
       <div class="footer-nav">
         <button id="btn-prev" class="btn" type="button">← Previous Question</button>
         <button id="btn-next" class="btn btn-primary" type="button">Next Question →</button>
+      </div>
+
+      <div class="mobile-action-bar" aria-label="Quick navigation">
+        <button id="btn-mob-prev" class="btn btn-sm" type="button">← Prev</button>
+        <button id="btn-mob-next-step" class="btn btn-primary btn-sm" type="button">Next Step</button>
+        <button id="btn-mob-next" class="btn btn-sm" type="button">Next →</button>
       </div>
     </main>`;
 }

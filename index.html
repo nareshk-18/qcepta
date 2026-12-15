@@ -301,6 +301,27 @@
       border-color: var(--accent);
     }
 
+    .resume-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border-strong);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .resume-banner:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .resume-meta { display: flex; flex-direction: column; gap: 2px; }
+    .resume-eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-2); }
+    .resume-title { font-size: 1rem; font-weight: 700; }
+    .resume-cta { font-size: 0.88rem; font-weight: 700; color: var(--accent-2); white-space: nowrap; }
+
     /* Module Grid */
     .grid {
       display: grid;
@@ -506,6 +527,8 @@
       </div>
     </section>
 
+    <div id="resume-container"></div>
+
     <section aria-labelledby="topics-heading">
       <div class="toolbar">
         <h2 id="topics-heading" class="section-title">Available Modules</h2>
@@ -664,14 +687,39 @@
     const filterPillsEl = document.getElementById('filter-pills');
     const searchInputEl = document.getElementById('search-input');
     const gridEl = document.getElementById('module-grid');
+    const resumeEl = document.getElementById('resume-container');
+
+    const renderResumeBanner = () => {
+      if (!resumeEl) return;
+      const raw = safeGet('qcepta_last_visited');
+      if (!raw) { resumeEl.innerHTML = ''; return; }
+      try {
+        const last = JSON.parse(raw);
+        const mod = MODULES.find((m) => m.id === last?.moduleId);
+        if (!mod || !last.questionId) { resumeEl.innerHTML = ''; return; }
+        const esc = (s) => String(s || '').replace(/[<>&"]/g, '');
+        resumeEl.innerHTML = `
+          <a class="resume-banner" href="${mod.path}#q=${Number(last.questionId)}">
+            <div class="resume-meta">
+              <span class="resume-eyebrow">Continue Where You Left Off</span>
+              <span class="resume-title">${esc(mod.title)} — Q${Number(last.questionId)}: ${esc(last.shortTitle)}</span>
+            </div>
+            <span class="resume-cta">Resume →</span>
+          </a>`;
+      } catch {
+        resumeEl.innerHTML = '';
+      }
+    };
 
     const renderFilters = () => {
       filterPillsEl.innerHTML = '';
-      categories.forEach((cat) => {
+      const flaggedTotal = MODULES.reduce((sum, m) => sum + getReviewCount(m.id), 0);
+      const pills = flaggedTotal > 0 ? [...categories, 'Flagged'] : categories;
+      pills.forEach((cat) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `filter-pill ${cat === activeCategory ? 'active' : ''}`;
-        btn.textContent = cat;
+        btn.textContent = cat === 'Flagged' ? `⚑ Flagged (${flaggedTotal})` : cat;
         btn.addEventListener('click', () => {
           activeCategory = cat;
           renderFilters();
@@ -684,7 +732,9 @@
     const renderGrid = () => {
       const q = searchQuery.trim().toLowerCase();
       const filtered = MODULES.filter((m) => {
-        const matchesCat = activeCategory === 'All' || m.category === activeCategory;
+        const matchesCat =
+          activeCategory === 'All' ||
+          (activeCategory === 'Flagged' ? getReviewCount(m.id) > 0 : m.category === activeCategory);
         const matchesText =
           !q ||
           m.title.toLowerCase().includes(q) ||
@@ -737,6 +787,7 @@
       renderGrid();
     });
 
+    renderResumeBanner();
     renderFilters();
     renderGrid();
 
@@ -746,6 +797,8 @@
       const t = safeGet('qcepta-theme');
       if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
       syncLabel();
+      renderResumeBanner();
+      renderFilters();
       renderGrid();
     });
   </script>

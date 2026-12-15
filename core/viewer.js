@@ -64,6 +64,15 @@ export function initViewer(moduleData) {
   const btnNext = document.getElementById('btn-next');
   const btnNextStep = document.getElementById('btn-next-step');
   const btnShowAll = document.getElementById('btn-show-all');
+  const btnResetSteps = document.getElementById('btn-reset-steps');
+  const stepCounter = document.getElementById('step-counter');
+  const visualCaption = document.getElementById('visual-caption');
+  const canvasWrap = document.getElementById('canvas-wrap');
+  const onboardingTip = document.getElementById('onboarding-tip');
+  const btnDismissTip = document.getElementById('btn-dismiss-tip');
+  const btnMobPrev = document.getElementById('btn-mob-prev');
+  const btnMobNextStep = document.getElementById('btn-mob-next-step');
+  const btnMobNext = document.getElementById('btn-mob-next');
   const btnResetCam = document.getElementById('btn-reset-cam');
   const btnViewIso = document.getElementById('btn-view-iso');
   const btnViewXy = document.getElementById('btn-view-xy');
@@ -279,10 +288,41 @@ export function initViewer(moduleData) {
     progressFill.style.width = `${(completedSet.size / questions.length) * 100}%`;
   }
 
-  function syncStepLayers(q) {
+  // First-visit onboarding tip
+  if (onboardingTip && !safeGet('qcepta_tip_dismissed')) {
+    onboardingTip.hidden = false;
+  }
+  if (btnDismissTip && onboardingTip) {
+    btnDismissTip.addEventListener('click', () => {
+      onboardingTip.hidden = true;
+      safeSet('qcepta_tip_dismissed', '1');
+    });
+  }
+
+  function pulseCanvas(captionText) {
+    if (visualCaption) {
+      if (captionText) {
+        visualCaption.textContent = captionText;
+        visualCaption.hidden = false;
+      } else {
+        visualCaption.hidden = true;
+      }
+    }
+    if (canvasWrap && captionText) {
+      canvasWrap.classList.remove('pulse');
+      void canvasWrap.offsetWidth;
+      canvasWrap.classList.add('pulse');
+    }
+  }
+
+  function syncStepLayers(q, announce = false) {
     const steps = activeOverrides?.steps || q.steps;
     const hasStepLayers = steps.some((s) => s.layers);
-    if (!hasStepLayers) return;
+    if (!hasStepLayers) {
+      if (visualCaption) visualCaption.hidden = true;
+      return;
+    }
+    const prev = { ...layerState };
     layerState = resolveStepLayers({ ...q, steps }, revealedSteps, layerState);
     if (layerToggles) {
       layerToggles.querySelectorAll('input[type="checkbox"][data-toggle-id]').forEach((cb) => {
@@ -290,17 +330,26 @@ export function initViewer(moduleData) {
         if (id && id in layerState) cb.checked = Boolean(layerState[id]);
       });
     }
+    const changed = Object.keys(layerState).some((k) => layerState[k] !== prev[k]);
+    if (announce && changed && revealedSteps > 0) {
+      const activeStep = steps[Math.min(revealedSteps, steps.length) - 1];
+      pulseCanvas(`Visual updated: ${activeStep.title}`);
+    } else if (!announce && visualCaption) {
+      visualCaption.hidden = true;
+    }
     drawCurrentScene();
   }
 
-  function renderSteps() {
+  function renderSteps(scrollToNew = false) {
     const q = questions[currentIdx];
     const steps = activeOverrides?.steps || q.steps;
     const answer = activeOverrides?.answer || q.answer;
     stepsContainer.innerHTML = '';
     let prevGroup = null;
+    let activeEl = null;
     steps.forEach((s, idx) => {
       const hidden = idx >= revealedSteps;
+      const isActive = !hidden && idx === revealedSteps - 1 && revealedSteps > 1;
       if (s.group && s.group !== prevGroup) {
         const heading = document.createElement('div');
         heading.className = `step-group ${hidden ? 'hidden-step' : ''}`;
@@ -309,24 +358,37 @@ export function initViewer(moduleData) {
       }
       prevGroup = s.group || null;
       const div = document.createElement('div');
-      div.className = `step-box ${hidden ? 'hidden-step' : ''}`;
+      div.className = `step-box ${hidden ? 'hidden-step' : ''} ${isActive ? 'active-step' : ''}`;
       div.innerHTML = `
         <div class="step-title">${s.title}</div>
         <div class="step-body">${s.body}</div>
       `;
+      if (isActive) activeEl = div;
       stepsContainer.appendChild(div);
     });
+
+    if (stepCounter) {
+      stepCounter.textContent = `Step ${Math.min(revealedSteps, steps.length)} / ${steps.length}`;
+    }
+    if (btnResetSteps) {
+      btnResetSteps.disabled = revealedSteps <= 1;
+    }
 
     if (revealedSteps >= steps.length) {
       answerBanner.style.display = 'block';
       answerBanner.innerHTML = `Final Answer: ${answer}`;
       btnNextStep.disabled = true;
+      if (btnMobNextStep) btnMobNextStep.disabled = true;
     } else {
       answerBanner.style.display = 'none';
       btnNextStep.disabled = false;
+      if (btnMobNextStep) btnMobNextStep.disabled = false;
     }
     renderMathIn(stepsContainer);
     renderMathIn(answerBanner);
+    if (scrollToNew && activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   function renderQuiz(q) {
@@ -532,35 +594,56 @@ export function initViewer(moduleData) {
 
     btnPrev.disabled = idx === 0;
     btnNext.disabled = idx === questions.length - 1;
+    if (btnMobPrev) btnMobPrev.disabled = idx === 0;
+    if (btnMobNext) btnMobNext.disabled = idx === questions.length - 1;
+
+    safeSet('qcepta_last_visited', JSON.stringify({
+      moduleId,
+      questionId: q.id,
+      shortTitle: q.shortTitle
+    }));
 
     if (updateHash) {
       history.replaceState(null, '', `#q=${q.id}`);
     }
   }
 
-  btnNextStep.addEventListener('click', () => {
+  const advanceStep = () => {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;
     if (revealedSteps < steps.length) {
       revealedSteps++;
-      syncStepLayers(questions[currentIdx]);
-      renderSteps();
+      syncStepLayers(questions[currentIdx], true);
+      renderSteps(true);
     }
-  });
+  };
+
+  btnNextStep.addEventListener('click', advanceStep);
+  if (btnMobNextStep) btnMobNextStep.addEventListener('click', advanceStep);
 
   btnShowAll.addEventListener('click', () => {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;
     revealedSteps = steps.length;
-    syncStepLayers(questions[currentIdx]);
+    syncStepLayers(questions[currentIdx], true);
     renderSteps();
   });
+
+  if (btnResetSteps) {
+    btnResetSteps.addEventListener('click', () => {
+      revealedSteps = 1;
+      syncStepLayers(questions[currentIdx], false);
+      renderSteps();
+    });
+  }
 
   btnPrev.addEventListener('click', () => {
     if (currentIdx > 0) loadQuestion(currentIdx - 1);
   });
+  if (btnMobPrev) btnMobPrev.addEventListener('click', () => { if (currentIdx > 0) loadQuestion(currentIdx - 1); });
 
   btnNext.addEventListener('click', () => {
     if (currentIdx < questions.length - 1) loadQuestion(currentIdx + 1);
   });
+  if (btnMobNext) btnMobNext.addEventListener('click', () => { if (currentIdx < questions.length - 1) loadQuestion(currentIdx + 1); });
 
   btnResetCam.addEventListener('click', () => renderer.resetCamera());
 
@@ -620,7 +703,7 @@ export function initViewer(moduleData) {
     btnPracticeMode.addEventListener('click', () => {
       practiceMode = !practiceMode;
       btnPracticeMode.classList.toggle('active', practiceMode);
-      btnPracticeMode.textContent = practiceMode ? 'Exit Practice' : 'Test Yourself';
+      btnPracticeMode.textContent = practiceMode ? 'Exit Practice' : 'Study | Practice';
       const q = questions[currentIdx];
       revealedSteps = practiceMode ? 0 : 1;
       renderQuiz(q);

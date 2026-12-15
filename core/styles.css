@@ -787,6 +787,70 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
   margin-top: 6px;
 }
 
+.onboarding-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  font-size: 0.84rem;
+}
+.onboarding-tip[hidden] { display: none; }
+
+.visual-caption {
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.visual-caption[hidden] { display: none; }
+
+.canvas-wrap {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.canvas-wrap.pulse {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.sol-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.step-counter {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.step-box.active-step {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.mode-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.mobile-action-bar {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .app-shell { grid-template-columns: 1fr; }
   .sidebar {
@@ -815,8 +879,26 @@ canvas#scene3d:focus-visible { outline: 2px solid var(--accent); outline-offset:
   .nav-item { padding: 8px 10px; }
   .progress-box { padding: 10px 12px; }
   .main {
-    padding: 14px 12px 32px;
+    padding: 14px 12px 82px;
     gap: 14px;
+  }
+  .mobile-action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .mobile-action-bar .btn {
+    flex: 1;
+    min-height: 42px;
   }
   .card {
     padding: 14px 16px;

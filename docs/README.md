@@ -21,6 +21,6 @@ Detailed, task-by-task implementation plans for each feature milestone in **qcep
 | 8 | New Module: Conic Sections | [08-conic-sections-module.md](plans/08-conic-sections-module.md) | Done |
 | 10 | Step-Synced Visuals & Calculus Rise/Run | [10-step-synced-and-calculus-visuals.md](plans/10-step-synced-and-calculus-visuals.md) | Done |
 | 11 | Concept Visuals for Matrices & Trigonometry | [11-matrices-and-trigonometry-visuals.md](plans/11-matrices-and-trigonometry-visuals.md) | Done |
-| 12 | Step-to-Graph Feedback & Toolbar Polish | [12-step-feedback-and-toolbar-polish.md](plans/12-step-feedback-and-toolbar-polish.md) | Ready |
-| 13 | Mobile Question Drawer & Sticky Thumb Bar | [13-mobile-drawer-and-sticky-bar.md](plans/13-mobile-drawer-and-sticky-bar.md) | Planned |
-| 14 | Home Hub Continue Learning & Review Filter | [14-hub-continue-and-review-filter.md](plans/14-hub-continue-and-review-filter.md) | Planned |
+| 12 | Step-to-Graph Feedback & Toolbar Polish | [12-step-feedback-and-toolbar-polish.md](plans/12-step-feedback-and-toolbar-polish.md) | Done |
+| 13 | Mobile Question Drawer & Sticky Thumb Bar | [13-mobile-drawer-and-sticky-bar.md](plans/13-mobile-drawer-and-sticky-bar.md) | Done |
+| 14 | Home Hub Continue Learning & Review Filter | [14-hub-continue-and-review-filter.md](plans/14-hub-continue-and-review-filter.md) | Done |
