@@ -76,5 +76,18 @@ export const MODULES = [
     tags: ['Skew Lines', 'Triple Products', 'Tetrahedron Volume'],
     path: './maths/product-of-vectors/',
     preview: 'product-of-vectors'
+  },
+  {
+    id: 'trigonometry-transformations',
+    title: 'Trigonometry up to Transformations',
+    subject: 'Mathematics',
+    category: 'Trigonometry',
+    problemCount: 34,
+    description:
+      'Conditional identities for A + B + C = π, 2S, π/2 and 0, compound angles, cosine-doubling products and special-angle values, each proved step by step.',
+    tags: ['Conditional Identities', 'Sum to Product', 'Special Angles'],
+    path: './maths/trigonometry-transformations/',
+    preview: 'trigonometry',
+    visual: 'text'
   }
 ];

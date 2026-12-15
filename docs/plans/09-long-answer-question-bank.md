@@ -103,13 +103,18 @@ Same schema as `maths/vectors-3d/data.js`, plus four optional fields:
   - `tests/product-of-vectors.test.mjs` checks the transcribed inputs, every numeric answer, every MCQ distractor, the scene geometry (perpendicular feet, altitudes meeting at O, coplanar points, results lying in their planes) and the general identities at random vectors.
   - The page uses the generated shell from `core/shell.js`. `sw.js` cache is at v4.
 
-## Task 4: Trigonometry up to Transformations (`maths/trigonometry-transformations/`), 34 entries, text-only
+## Task 4: Trigonometry up to Transformations (`maths/trigonometry-transformations/`), 34 entries, text-only — Done
 
-- [ ] Q1–Q9, Q11–Q14: conditional identities (A + B + C = π, 2S, 3π/2, π/2, 0). Use a consistent step pattern: pair the terms → sum-to-product → substitute the constraint → simplify.
-- [ ] Q10 (i), (ii); Q16 (i)–(iii); Q19 (i)–(iv); Q21 (i)–(iii); Q22 (i), (ii) as separate entries. "Hence deduce" parts reference the earlier entry in the step text.
-- [ ] Q15, Q17, Q18, Q20, Q23, Q24, Q25.
-- [ ] Quiz: `numeric` for value results (Q17 = 1/16, Q19 (iii) = 3/16, Q20, Q21, Q22, Q23 = 5/16). No quiz for pure identities.
-- [ ] **Verification test:** for each identity, sample 50 random angle sets that satisfy the stated constraint (for example C = π − A − B) and check that LHS ≈ RHS. Evaluate every numeric product directly.
+- [x] Q1–Q9, Q11–Q14: conditional identities (A + B + C = π, 2S, 3π/2, π/2, 0). Use a consistent step pattern: pair the terms → sum-to-product → substitute the constraint → simplify.
+- [x] Q10 (i), (ii); Q16 (i)–(iii); Q19 (i)–(iv); Q21 (i)–(iii); Q22 (i), (ii) as separate entries. "Hence deduce" parts reference the earlier entry in the step text.
+- [x] Q15, Q17, Q18, Q20, Q23, Q24, Q25.
+- [x] Quiz: `numeric` for value results (Q17 = 1/16, Q19 (iii) = 3/16, Q20, Q21, Q22, Q23 = 5/16). No quiz for pure identities.
+- [x] **Verification test:** for each identity, sample 50 random angle sets that satisfy the stated constraint (for example C = π − A − B) and check that LHS ≈ RHS. Evaluate every numeric product directly.
+- *Done notes:*
+  - All 34 parts, in six sidebar sections. Every identity and value was checked numerically first, and none of the PDF statements has a misprint.
+  - Every question has a quiz. Identities ask for one side evaluated at a simple angle set that satisfies the condition (for example A = B = C = 60°), value questions ask for the value, and four questions use key-step MCQs.
+  - `tests/trigonometry.test.mjs` re-states each identity and checks it on 50 random angle sets that satisfy its condition, and it recomputes every quiz answer.
+  - **Mobile formulas:** `core/math.js` `stackLongMath()` stacks long display formulas at 640 px and below. It breaks at top-level relations first, then at binary + and −, never inside braces, parentheses, `\left…\right` or environments. Trigonometry and Product of Vectors fit a 375 px screen with no sideways scrolling. In Matrices, 11 of 156 formulas (full 3×3 determinants and augmented matrices) still scroll inside their own box.
 
 ## Task 5: Differentiation (`maths/differentiation/`), 13 entries, text-only
 
