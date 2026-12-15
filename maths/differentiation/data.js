@@ -8,8 +8,8 @@ const S1 = 'Implicit & Algebraic (Q1–Q5)';
 const S2 = 'Inverse Trig & Parametric (Q6–Q10)';
 const S3 = 'Logarithmic Differentiation (Q11–Q13)';
 
-/** Build a locked 2D curve + tangent-line scene for y = fn(x) at x = x0. */
-function curveScene(fn, df, { minX, maxX, extent = 3, x0 = 0.5, steps = 48, extraCurve } = {}) {
+/** Build a locked 2D curve + tangent-line + Rise/Run slope triangle scene. */
+function curveScene(fn, df, { minX, maxX, extent = 3, x0 = 0.5, steps = 48, extraCurve, hSecant = null } = {}) {
   const pts = [];
   for (let i = 0; i <= steps; i++) {
     const x = minX + (i / steps) * (maxX - minX);
@@ -21,9 +21,35 @@ function curveScene(fn, df, { minX, maxX, extent = 3, x0 = 0.5, steps = 48, extr
   const lines2d = Number.isFinite(y0) && Number.isFinite(m)
     ? [{ a: m, b: -1, c: y0 - m * x0, colorKey: 'rose', width: 2, dash: [5, 4], toggleId: 'tangent', label: `m=${m.toFixed(2)}` }]
     : [];
+  const extraLines = [];
   const points = Number.isFinite(y0)
     ? [{ point: [x0, y0, 0], colorKey: 'amber', label: `(${x0.toFixed(1)}, ${y0.toFixed(2)})` }]
     : [];
+
+  // Rise / Run slope triangle at (x0, y0)
+  if (Number.isFinite(y0) && Number.isFinite(m)) {
+    const dx = Math.max(0.2, extent * 0.18);
+    const dy = m * dx;
+    if (Math.abs(dy) <= extent * 1.1) {
+      extraLines.push(
+        { from: [x0, y0, 0], to: [x0 + dx, y0, 0], colorKey: 'green', width: 2, toggleId: 'tangent' },
+        { from: [x0 + dx, y0, 0], to: [x0 + dx, y0 + dy, 0], colorKey: 'amber', width: 2, toggleId: 'tangent' }
+      );
+      points.push({ point: [x0 + dx, y0 + dy * 0.5, 0], colorKey: 'amber', r: 0.1, label: `Δy=${dy.toFixed(2)}`, toggleId: 'tangent' });
+    }
+  }
+
+  // Optional Secant -> Tangent visualization when hSecant > 0
+  if (hSecant !== null && hSecant > 0 && Number.isFinite(y0)) {
+    const x1 = x0 + hSecant;
+    const y1 = fn(x1);
+    if (Number.isFinite(y1)) {
+      const mSec = (y1 - y0) / hSecant;
+      lines2d.push({ a: mSec, b: -1, c: y0 - mSec * x0, colorKey: 'green', width: 2.2, toggleId: 'tangent', label: `sec=${mSec.toFixed(2)}` });
+      points.push({ point: [x1, y1, 0], colorKey: 'green', r: 4, label: `x₀+h`, toggleId: 'tangent' });
+    }
+  }
+
   const curves2d = [{ points: pts, colorKey: 'blue', width: 2.5 }];
   if (extraCurve) curves2d.push(extraCurve);
 
@@ -34,6 +60,7 @@ function curveScene(fn, df, { minX, maxX, extent = 3, x0 = 0.5, steps = 48, extr
     grid: { halfSize: extent * 0.9, step: extent >= 4 ? 1 : 0.5, toggleId: 'grid' },
     curves2d,
     lines2d,
+    extraLines,
     points
   };
 }
@@ -701,5 +728,35 @@ MODULE_DATA.questions.forEach((q) => {
     return;
   }
   const spec = SANDBOX_SPECS[q.id];
-  if (spec) q.sandbox = curveSandbox(spec[0], spec[1], spec[2], q.steps, q.answer);
+  if (spec) {
+    if (q.id === 5 || q.id === 9) {
+      // Secant -> Tangent (h -> 0) + movable x0 sandbox
+      const [fn, df, opts] = spec;
+      q.sandbox = {
+        params: [
+          { id: 'x0', label: 'Point x₀', min: opts.sMin, max: opts.sMax, step: opts.sStep, default: opts.x0 },
+          { id: 'h', label: 'Secant step h', min: 0.05, max: 1.0, step: 0.15, default: 0.5 }
+        ],
+        compute: ({ x0, h }) => {
+          const y0 = fn(x0);
+          const y1 = fn(x0 + h);
+          const mTan = df(x0);
+          const mSec = (y1 - y0) / h;
+          return {
+            scene: curveScene(fn, df, { ...opts, x0, hSecant: h }),
+            steps: [
+              ...q.steps,
+              {
+                title: 'Secant → Tangent Limit (h → 0)',
+                body: `At ${T(`x_0=${x0.toFixed(2)}`)}, secant slope ${T(`\\frac{\\Delta y}{h} = ${mSec.toFixed(3)}`)} approaches tangent slope ${T(`\\frac{dy}{dx} = ${mTan.toFixed(3)}`)} as ${T('h \\to 0')}.`
+              }
+            ],
+            answer: `${q.answer} &nbsp;|&nbsp; Secant=${mSec.toFixed(3)} → Tangent=${mTan.toFixed(3)}`
+          };
+        }
+      };
+    } else {
+      q.sandbox = curveSandbox(spec[0], spec[1], spec[2], q.steps, q.answer);
+    }
+  }
 });

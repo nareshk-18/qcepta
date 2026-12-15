@@ -1,6 +1,7 @@
 import { Scene3DRenderer } from './scene3d.js';
 import { checkQuizAnswer, resolveQuiz } from './quiz.js';
 import { renderMathIn } from './math.js';
+import { resolveStepLayers } from './steps.js';
 import { safeGet, safeSet, readIdList } from './storage.js';
 import { registerOffline } from './offline.js';
 import { buildShell } from './shell.js';
@@ -278,6 +279,20 @@ export function initViewer(moduleData) {
     progressFill.style.width = `${(completedSet.size / questions.length) * 100}%`;
   }
 
+  function syncStepLayers(q) {
+    const steps = activeOverrides?.steps || q.steps;
+    const hasStepLayers = steps.some((s) => s.layers);
+    if (!hasStepLayers) return;
+    layerState = resolveStepLayers({ ...q, steps }, revealedSteps, layerState);
+    if (layerToggles) {
+      layerToggles.querySelectorAll('input[type="checkbox"][data-toggle-id]').forEach((cb) => {
+        const id = cb.getAttribute('data-toggle-id');
+        if (id && id in layerState) cb.checked = Boolean(layerState[id]);
+      });
+    }
+    drawCurrentScene();
+  }
+
   function renderSteps() {
     const q = questions[currentIdx];
     const steps = activeOverrides?.steps || q.steps;
@@ -495,7 +510,7 @@ export function initViewer(moduleData) {
     (q.toggles || []).forEach((t) => {
       const lbl = document.createElement('label');
       lbl.style.cssText = 'display:inline-flex; align-items:center; gap:5px; cursor:pointer;';
-      lbl.innerHTML = `<input type="checkbox" ${t.default ? 'checked' : ''} style="accent-color:var(--accent);" /> <span>${t.label}</span>`;
+      lbl.innerHTML = `<input type="checkbox" data-toggle-id="${t.id}" ${t.default ? 'checked' : ''} style="accent-color:var(--accent);" /> <span>${t.label}</span>`;
       lbl.querySelector('input').addEventListener('change', (e) => {
         layerState[t.id] = e.target.checked;
         drawCurrentScene();
@@ -512,6 +527,7 @@ export function initViewer(moduleData) {
     renderQuiz(q);
     renderSteps();
     renderSidebar();
+    syncStepLayers(q);
     drawCurrentScene();
 
     btnPrev.disabled = idx === 0;
@@ -526,6 +542,7 @@ export function initViewer(moduleData) {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;
     if (revealedSteps < steps.length) {
       revealedSteps++;
+      syncStepLayers(questions[currentIdx]);
       renderSteps();
     }
   });
@@ -533,6 +550,7 @@ export function initViewer(moduleData) {
   btnShowAll.addEventListener('click', () => {
     const steps = activeOverrides?.steps || questions[currentIdx].steps;
     revealedSteps = steps.length;
+    syncStepLayers(questions[currentIdx]);
     renderSteps();
   });
 

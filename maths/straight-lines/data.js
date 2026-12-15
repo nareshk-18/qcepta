@@ -75,6 +75,7 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Equate SA² = SB²',
+          layers: { radii: false },
           body: D(R`(x+2)^2 + (y-3)^2 = (x-2)^2 + (y+1)^2 \;\Rightarrow\; 8x - 8y + 8 = 0 \;\Rightarrow\; x - y + 1 = 0`)
         },
         {
@@ -83,6 +84,7 @@ export const MODULE_DATA = {
         },
         {
           title: 'Step 3: Solve the two linear equations',
+          layers: { radii: true },
           body: D(R`y = x + 1 \;\Rightarrow\; 4x + 2(x+1) = 11 \;\Rightarrow\; 6x = 9 \;\Rightarrow\; x = \tfrac{3}{2},\; y = \tfrac{5}{2}`)
         }
       ],
@@ -184,10 +186,12 @@ export const MODULE_DATA = {
       steps: [
         {
           title: 'Step 1: Altitude from C onto horizontal side AB (y = −1)',
+          layers: { alt: false },
           body: `Since ${T('AB')} is horizontal, the altitude from ${T('C(2, 5)')} is vertical: ${T('x = 2')}.`
         },
         {
           title: 'Step 2: Altitude from A onto BC',
+          layers: { alt: true },
           body: D(R`m_{BC} = \frac{5 - (-1)}{2 - 6} = -\frac{3}{2} \;\Rightarrow\; m_{\perp} = \frac{2}{3}`)
             + D(R`y + 1 = \frac{2}{3}(x + 2)`)
         },

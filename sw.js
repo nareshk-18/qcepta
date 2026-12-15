@@ -21,6 +21,7 @@ const PRECACHE = [
   './core/quiz.js',
   './core/scene3d.js',
   './core/shell.js',
+  './core/steps.js',
   './core/storage.js',
   './core/styles.css',
   './core/viewer.js',
